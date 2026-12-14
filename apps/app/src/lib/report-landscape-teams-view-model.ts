@@ -1,5 +1,5 @@
 import type { GridRow } from "@planetnik/report-ui/tables/ReportDataGrid.types"
-import { formatReportDate } from "@planetnik/report-ui/utils/reportDates"
+import { formatReportDate } from "@planetnik/report-data/lib/reportDates"
 import type { RuntimeReportLandscapeTeams } from "./runtime-client.js"
 
 type ReportLandscapeTeamsCard = {

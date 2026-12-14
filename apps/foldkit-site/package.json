@@ -17,7 +17,6 @@
     "@opsydyn/foldkit-zloz": "0.13.0",
     "@planetnik/common": "workspace:*",
     "@planetnik/report-data": "workspace:*",
-    "@planetnik/report-ui": "workspace:*",
     "@planetnik/report-view-foldkit": "workspace:*",
     "astro": "7.4.11",
     "astro-icon": "^1.2.0",

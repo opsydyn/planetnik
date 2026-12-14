@@ -1,4 +1,4 @@
-import { formatReportDate } from "@planetnik/report-ui/utils/reportDates"
+import { formatReportDate } from "@planetnik/report-data/lib/reportDates"
 import { getHostedReportRepositoryContributorHref } from "./hosted-routes.js"
 import type { RuntimeReportLandscapeRepository } from "./runtime-client.js"
 

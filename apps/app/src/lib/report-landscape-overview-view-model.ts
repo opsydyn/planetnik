@@ -1,6 +1,6 @@
 import type { DonutItem } from "@planetnik/report-ui/charts/DonutChart"
 import type { HorizontalBarItem } from "@planetnik/report-ui/charts/HorizontalBarChart"
-import { formatReportDate } from "@planetnik/report-ui/utils/reportDates"
+import { formatReportDate } from "@planetnik/report-data/lib/reportDates"
 import { getHostedReportRepositoryHref } from "./hosted-routes.js"
 import type { RuntimeReportLandscapeOverview } from "./runtime-client.js"
 

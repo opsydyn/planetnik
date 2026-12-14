@@ -1,15 +1,15 @@
 ---
 // Ported from apps/site/src/layouts/Dashboard.astro. The search and the
 // intelligence panel are Effect UI islands.
-import "@planetnik/report-ui/theme/dashboard-shell.css";
+import "@planetnik/report-view-foldkit/styles/dashboard-shell.css";
 import "@planetnik/report-view-foldkit/styles/charts.css";
 import "@planetnik/report-view-foldkit/styles/dataGrid.css";
 import "@planetnik/report-view-foldkit/styles/globalSearch.css";
 import "@planetnik/report-view-foldkit/styles/intelligencePanel.css";
 import "@planetnik/report-view-foldkit/styles/intelligenceChat.css";
-import SystemIcon from "@planetnik/report-ui/icons/SystemIcon";
-import type { SystemIconName } from "@planetnik/report-ui/icons/systemIconMarkup";
-import ThemeSwitcher from "@planetnik/report-ui/theme-switcher/ThemeSwitcher";
+import SystemIcon from "@planetnik/report-view-foldkit/shell/SystemIcon";
+import type { SystemIconName } from "@planetnik/report-view-foldkit/shell/systemIconMarkup";
+import ThemeSwitcher from "@planetnik/report-view-foldkit/shell/ThemeSwitcher";
 import { Font, Image } from "astro:assets";
 import { getEntry } from "astro:content";
 import { ClientRouter } from "astro:transitions";

@@ -16,7 +16,7 @@ import {
   useTable,
 } from "@tanstack/react-table"
 import { startTransition, useDeferredValue, useEffect, useId, useMemo, useState } from "react"
-import { formatReportDate, normalizeReportDate } from "../utils/reportDates.js"
+import { formatReportDate, normalizeReportDate } from "@planetnik/report-data/lib/reportDates"
 import type { GridCellValue, GridColumnConfig, GridRow, ReportDataGridProps } from "./ReportDataGrid.types"
 
 const features = tableFeatures({

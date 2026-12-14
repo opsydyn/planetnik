@@ -2,7 +2,11 @@ import { describe, expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { SystemIcon } from "@planetnik/report-ui/icons/SystemIcon.react"
-import { SYSTEM_ICON_MARKUP, type SystemIconName, systemIconSvg } from "@planetnik/report-ui/icons/systemIconMarkup"
+import {
+  SYSTEM_ICON_MARKUP,
+  type SystemIconName,
+  systemIconSvg,
+} from "@planetnik/report-view-foldkit/shell/systemIconMarkup"
 
 const names = Object.keys(SYSTEM_ICON_MARKUP) as ReadonlyArray<SystemIconName>
 

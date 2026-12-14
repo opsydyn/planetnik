@@ -1,6 +1,6 @@
 /**
  * The inner SVG markup of each system icon: Phosphor's regular weight on a
- * 256 grid, as `SystemIcon.tsx` renders it. Generated from those React
+ * 256 grid, as report-ui's React `SystemIcon.tsx` renders it. Generated from those React
  * icons, so `SystemIcon.astro` can draw them without React; a test keeps the
  * two in step.
  */
