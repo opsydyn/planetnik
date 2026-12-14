@@ -1,5 +1,5 @@
 import type { IFuseOptions } from "fuse.js"
-import type { SearchDocument } from "./types"
+import type { SearchDocument } from "./types.js"
 
 const searchKeys = [
   { name: "title", weight: 0.42 },

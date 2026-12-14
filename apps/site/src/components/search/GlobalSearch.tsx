@@ -6,8 +6,8 @@ import { shouldBypassClientRouter } from "@planetnik/report-data/lib/reloadRoute
 import { route } from "@planetnik/report-data/lib/route"
 import Fuse, { type FuseResultMatch } from "fuse.js"
 import { startTransition, useDeferredValue, useEffect, useId, useRef, useState } from "react"
-import { fuseOptions } from "../../lib/search/fuseConfig"
-import type { SearchDocument, SearchDocumentKind, SearchIndexPayload } from "../../lib/search/types"
+import { fuseOptions } from "@planetnik/report-data/lib/search/fuseConfig"
+import type { SearchDocument, SearchDocumentKind, SearchIndexPayload } from "@planetnik/report-data/lib/search/types"
 import "./GlobalSearch.css"
 
 type SearchResult = {
@@ -15,10 +15,10 @@ type SearchResult = {
   matches?: readonly FuseResultMatch[]
 }
 
-let searchDocumentsCache: SearchDocument[] | null = null
+let searchDocumentsCache: readonly SearchDocument[] | null = null
 let searchFuseCache: Fuse<SearchDocument> | null = null
 let searchLoadPromise: Promise<{
-  documents: SearchDocument[]
+  documents: readonly SearchDocument[]
   fuse: Fuse<SearchDocument>
 }> | null = null
 
@@ -33,7 +33,7 @@ const kindLabels: Record<SearchDocumentKind, string> = {
   team: "Teams",
 }
 
-function getDefaultResults(documents: SearchDocument[]): SearchResult[] {
+function getDefaultResults(documents: readonly SearchDocument[]): SearchResult[] {
   return documents.slice(0, 12).map((item) => ({ item }))
 }
 
@@ -124,7 +124,7 @@ export default function GlobalSearch({ projectName }: { projectName: string }) {
   const [shortcutLabel, setShortcutLabel] = useState("Ctrl K")
   const inputRef = useRef<HTMLInputElement | null>(null)
   const resultRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const documentsRef = useRef<SearchDocument[]>([])
+  const documentsRef = useRef<readonly SearchDocument[]>([])
   const fuseRef = useRef<Fuse<SearchDocument> | null>(null)
   const deferredQuery = useDeferredValue(query.trim())
   const dialogTitleId = useId()
