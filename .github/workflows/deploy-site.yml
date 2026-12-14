@@ -1,0 +1,175 @@
+name: Deploy the site to Cloudflare
+
+# The Alchemy stack in infra/site deploys apps/foldkit-site as an assets-only Worker.
+# See docs/cloudflare-site-deploy-plan.md.
+#
+# - pr-<number>: a preview for a PR labelled `preview`, analysing planetnik itself at the PR's
+#   branch. Removing the label or closing the PR destroys it.
+# - prod: by hand from the Actions tab for now, analysing as planetnik.config.json says. Pushes
+#   to main and the weekly run join once prod is live (step 5 of the plan).
+
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.PLANETNIK_CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.PLANETNIK_CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  deploy:
+    # prod by hand; a preview for a labelled, open PR.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action != 'closed' && github.event.action != 'unlabeled' &&
+       contains(github.event.pull_request.labels.*.name, 'preview'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      STAGE: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'prod' }}
+    concurrency:
+      group: deploy-site-${{ github.event_name == 'pull_request' && github.event.number || 'prod' }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout Planetnik
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Cache Bun download cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-cache-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-cache-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check the Cloudflare credentials are set
+        working-directory: infra/site
+        run: bunx alchemy provider check-env --no-input
+
+      - name: Resolve what to analyse
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            MODE=single_repository
+          else
+            MODE=$(jq -r '.mode // "single_repository"' planetnik.config.json 2>/dev/null || echo "single_repository")
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "### Stage $STAGE, mode $MODE" >> "$GITHUB_STEP_SUMMARY"
+
+      # ── Single repository: planetnik itself, at the PR's branch for a preview ──
+
+      - name: Analyze repository
+        if: steps.mode.outputs.mode == 'single_repository'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+        run: |
+          git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+          bun run apps/cli/src/index.ts analyzeRemote --repo "${{ github.repository }}" --ref "$REF" --outputFolder _reports
+          echo "PLANETNIK_DATA_DIR=${{ github.workspace }}/_reports/data" >> "$GITHUB_ENV"
+
+      # ── Landscape ──
+
+      - name: Prepare landscape config
+        if: steps.mode.outputs.mode == 'landscape'
+        env:
+          LANDSCAPE_GITHUB_TOKEN: ${{ secrets.LANDSCAPE_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$LANDSCAPE_GITHUB_TOKEN" ]; then
+            echo "LANDSCAPE_GITHUB_TOKEN secret is required for landscape analysis."
+            exit 1
+          fi
+          bun -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const config = JSON.parse(readFileSync("landscape-config.json", "utf-8"));
+            config.githubToken = process.env.LANDSCAPE_GITHUB_TOKEN;
+            writeFileSync("_landscape-config.json", JSON.stringify(config, null, 2), "utf-8");
+          '
+          git config --global url."https://x-access-token:${LANDSCAPE_GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      - name: Run landscape analysis
+        if: steps.mode.outputs.mode == 'landscape'
+        run: |
+          bun run apps/cli/src/index.ts analyzeLandscape --config _landscape-config.json --outputFolder _landscape --concurrency 4
+          echo "PLANETNIK_LANDSCAPE_DATA_DIR=${{ github.workspace }}/_landscape/_planetnik_landscape/reports/data" >> "$GITHUB_ENV"
+
+      # ── Build, check and deploy ──
+
+      - name: Build the site for the root
+        working-directory: apps/foldkit-site
+        env:
+          PLANETNIK_BASE: /
+        run: bun run build
+
+      - name: Check the build fits Cloudflare
+        working-directory: infra/site
+        run: bun run check-dist
+
+      - name: Deploy
+        id: deploy
+        working-directory: infra/site
+        # `shell: bash` adds pipefail, so a failed deploy fails the step despite the tee.
+        shell: bash
+        run: |
+          bunx alchemy deploy --stage "$STAGE" --yes --no-input | tee deploy.log
+          # The stack's output, `{ url: '…' }`.
+          url=$(grep -oE "url: 'https://[^']+'" deploy.log | tail -n 1 | grep -oE "https://[^']+" || true)
+          echo "Deployed $STAGE: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment the preview's address on the PR
+        if: github.event_name == 'pull_request' && github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: gh pr comment ${{ github.event.number }} --repo "${{ github.repository }}" --body "Preview deployed to $URL (stage \`$STAGE\`). Remove the \`preview\` label or close the PR to destroy it."
+
+  destroy-preview:
+    # A preview goes when its PR closes or loses the label. Never prod.
+    if: >-
+      github.event_name == 'pull_request' &&
+      ((github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')) ||
+       (github.event.action == 'unlabeled' && github.event.label.name == 'preview'))
+    runs-on: ubuntu-latest
+    env:
+      STAGE: pr-${{ github.event.number }}
+    concurrency:
+      group: deploy-site-${{ github.event.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout Planetnik
+        uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Destroy the preview
+        working-directory: infra/site
+        run: |
+          case "$STAGE" in pr-[0-9]*) ;; *) echo "Refusing to destroy stage $STAGE"; exit 1 ;; esac
+          bunx alchemy destroy --stage "$STAGE" --yes --no-input

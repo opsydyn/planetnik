@@ -137,9 +137,9 @@ address is `site.url`. Alchemy names the stage you deploy by hand `live_$USER`.
 
 ## CI: `deploy-site.yml` (alongside `deploy.yml`, then replacing it)
 
-- **Triggers:** push to `main` (site, packages, stack, lockfile), the Monday cron,
-  `workflow_dispatch`, and PR `labeled` / `unlabeled` / `synchronize` / `closed` events for
-  previews.
+- **Triggers:** PR `labeled` / `unlabeled` / `synchronize` / `closed` events for previews,
+  and `workflow_dispatch` for prod (step 4). Step 5 adds push to `main` (site, packages,
+  stack, lockfile) and the Monday cron, once prod is live.
 - **Steps:**
   1. Install.
   2. Analyse: landscape for prod, single repository for previews.
@@ -175,7 +175,8 @@ address is `site.url`. Alchemy names the stage you deploy by hand `live_$USER`.
    - Add `deploy-site.yml` and the two secrets.
    - Prove it on one PR labelled `preview`.
 5. **Go live on prod.**
-   - Deploy `prod` with the custom domain.
+   - Deploy `prod` with the custom domain, by hand from the Actions tab.
+   - Add push to `main` and the Monday cron to `deploy-site.yml`.
    - Run alongside Pages for a week and compare the two sites page by page.
 6. **Retire Pages.**
    - Remove the Pages job from `deploy.yml`, or delete the file.
