@@ -5,10 +5,25 @@ name: Deploy the site to Cloudflare
 #
 # - pr-<number>: a preview for a PR labelled `preview`, analysing planetnik itself at the PR's
 #   branch. Removing the label or closing the PR destroys it.
-# - prod: by hand from the Actions tab for now, analysing as planetnik.config.json says. Pushes
-#   to main and the weekly run join once prod is live (step 5 of the plan).
+# - prod: on pushes to main that change the site, its data config, its stack or the packages it
+#   uses; every Monday at 06:00 UTC, for fresh analysis; and by hand from the Actions tab. It
+#   analyses as planetnik.config.json says, and answers at https://planetnik.opsydyn.xyz/.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/foldkit-site/**"
+      - "packages/**"
+      - "infra/site/**"
+      - "apps/cli/**"
+      - "planetnik.config.json"
+      - "landscape-config.json"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/deploy-site.yml"
+  schedule:
+    - cron: "0 6 * * 1" # Every Monday at 06:00 UTC, as the Pages deploy
   pull_request:
     types: [labeled, unlabeled, synchronize, closed]
   workflow_dispatch:
@@ -22,7 +37,7 @@ env:
 
 jobs:
   deploy:
-    # prod by hand; a preview for a labelled, open PR.
+    # prod on push, schedule or by hand; a preview for a labelled, open PR.
     if: >-
       github.event_name != 'pull_request' ||
       (github.event.action != 'closed' && github.event.action != 'unlabeled' &&
