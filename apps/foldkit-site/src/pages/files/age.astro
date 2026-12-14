@@ -1,0 +1,133 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Distribution from "../../apps/distribution/app";
+import Donut from "../../apps/donut/app";
+import DataGrid from "../../apps/dataGrid/app";
+import Dashboard from "../../layouts/Dashboard.astro";
+import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+
+const summary = await getEntry("analysis", "summary");
+const metrics = await getCollection("metrics");
+const projectName = summary?.data.metadata.name ?? "Unknown";
+
+function getMetric(id: string): number | null {
+	const m = metrics.find((m) => m.data.id === id);
+	return m?.data.value ?? null;
+}
+
+const ageInDays = getMetric("FILE_CHANGE_HISTORY_TOTAL_AGE_DAYS");
+const activeDays = getMetric("FILE_CHANGE_HISTORY_ACTIVE_DAYS");
+const weeks = getMetric("FILE_CHANGE_HISTORY_WEEKS");
+
+const ageCategories = [
+	{ label: "Negligible Risk", metric: "FILE_AGE_NEGLIGIBLE_RISK_COUNT" },
+	{ label: "Low Risk", metric: "FILE_AGE_LOW_RISK_COUNT" },
+	{ label: "Medium Risk", metric: "FILE_AGE_MEDIUM_RISK_COUNT" },
+	{ label: "High Risk", metric: "FILE_AGE_HIGH_RISK_COUNT" },
+	{ label: "Very High Risk", metric: "FILE_AGE_VERY_HIGH_RISK_COUNT" },
+];
+
+const riskColors = ["#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444"];
+const distData = ageCategories
+	.map((cat, i) => {
+		const val = getMetric(cat.metric);
+		return {
+			label: cat.label,
+			value: val ?? 0,
+			detail: (val ?? 0).toLocaleString() + " files",
+			color: riskColors[i],
+		};
+	})
+	.filter((d) => d.value > 0);
+
+const ageDetailRows = ageCategories
+	.map((cat) => {
+		const val = getMetric(cat.metric);
+		return val === null
+			? null
+			: {
+					id: cat.metric,
+					category: cat.label,
+					files: val,
+				};
+	})
+	.filter((row): row is NonNullable<typeof row> => row !== null);
+---
+
+<Dashboard title="File Age" projectName={projectName}>
+  <h2>File Age &amp; Freshness</h2>
+
+  <div class="cards">
+    {ageInDays !== null && (
+      <div class="card">
+        <div class="card-value">{ageInDays.toLocaleString()}</div>
+        <div class="card-label">Age (Days)</div>
+      </div>
+    )}
+    {activeDays !== null && (
+      <div class="card">
+        <div class="card-value">{activeDays.toLocaleString()}</div>
+        <div class="card-label">Active Days</div>
+      </div>
+    )}
+    {weeks !== null && (
+      <div class="card">
+        <div class="card-value">{weeks.toLocaleString()}</div>
+        <div class="card-label">Weeks</div>
+      </div>
+    )}
+  </div>
+
+  {distData.length > 0 && (
+    <>
+    <section class="section">
+      <h3>Age Risk Overview</h3>
+      <Donut
+      title="Age Risk Overview"
+      data={distData.map((d) => ({ label: d.label, value: d.value }))}
+      valueLabel="files"
+      description={chartHelp.fileAge.overview}
+    />
+    </section>
+    <section class="section">
+      <h3>File Age Distribution</h3>
+      <Distribution title="File Age Distribution" data={distData} description={chartHelp.fileAge.distribution} />
+    </section>
+    </>
+  )}
+
+  <section class="section">
+    <h3>File Age Detail</h3>
+    <DataGrid
+      title="Age Categories"
+      description="Search and sort age-risk categories without losing the summary charts above."
+      searchPlaceholder="Search age category"
+      rows={ageDetailRows}
+      columns={[
+        { field: "category", headerName: "Category", minWidth: 240 },
+        { field: "files", headerName: "Files", type: "number", minWidth: 140, sort: "desc" },
+      ]}
+      paginationPageSize={10}
+      client:visible
+    />
+    {ageInDays === null && (
+      <div class="empty">
+        <p>No file history data available.</p>
+        <p class="hint">Run <code>planetnik extractGitHistory</code> then <code>planetnik generateReports</code> to populate file age data.</p>
+      </div>
+    )}
+  </section>
+</Dashboard>
+
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.25rem; }
+  .card-value { font-size: 1.75rem; font-weight: 700; color: var(--color-accent); line-height: 1; }
+  .card-label { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .section { margin-bottom: 2rem; }
+  .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .empty { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 2rem; text-align: center; }
+  .empty p { color: var(--color-text-muted); margin-bottom: 0.5rem; }
+  .hint { font-size: 0.85rem; }
+  code { font-family: "SF Mono", "Fira Code", monospace; font-size: 0.85em; background: var(--color-surface-muted, #f1f5f9); color: var(--color-text, inherit); padding: 0.15em 0.4em; border-radius: var(--radius-inline); }
+</style>
