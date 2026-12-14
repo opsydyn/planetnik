@@ -397,7 +397,13 @@ export const DataGrid = Html.component({
                 .children(emptyMessage),
             ),
           ]
-        : page.rows.map((row) => h.tr.children(...props.columns.map((column) => cell(h, column, row))))),
+        : page.rows.map((row) => {
+            const tone = row["rowTone"]
+            // A row may name a tone, which tints it as the React grid's rows were tinted.
+            const tr =
+              typeof tone === "string" && tone !== "" ? h.tr.class(`report-grid__row report-grid__row--${tone}`) : h.tr
+            return tr.children(...props.columns.map((column) => cell(h, column, row)))
+          })),
     )
 
     const footer = h.div.class("report-grid-footer").children(

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import "./SecurityActionCenter.css"
+import "@planetnik/report-view-foldkit/styles/securityActionCenter.css"
 
 type ActionFilter = "all" | "kev" | "critical" | "patch" | "exploit"
 

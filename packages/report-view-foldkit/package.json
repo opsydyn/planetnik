@@ -19,7 +19,9 @@
     "./topology/*": "./src/topology/*.ts",
     "./styles/topology.css": "./src/topology/topology.css",
     "./codeCity/*": "./src/codeCity/*.ts",
-    "./styles/codeCity.css": "./src/codeCity/codeCity.css"
+    "./styles/codeCity.css": "./src/codeCity/codeCity.css",
+    "./security/*": "./src/security/*.ts",
+    "./styles/securityActionCenter.css": "./src/security/securityActionCenter.css"
   },
   "scripts": {
     "test": "bun test",

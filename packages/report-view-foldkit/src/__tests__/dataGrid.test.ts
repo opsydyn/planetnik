@@ -146,4 +146,15 @@ describe("data grid, server-rendered", () => {
     expect(html).toMatch(/<button(?![^>]*disabled)[^>]*>Column filters<\/button>/)
     expect(html).toContain("1 to 3 of 3. Page 1 of 1")
   })
+
+  test("tints a row by its rowTone, as the React grid did", async () => {
+    const toned = [
+      { unit: "hot", mcCabeIndex: 9, rowTone: "critical" },
+      { unit: "calm", mcCabeIndex: 1, rowTone: null },
+    ]
+    const html = await serverRender(HtmlServer.renderToHtml(DataGrid, { rows: toned, columns }))
+
+    expect(html).toMatch(/<tr class="report-grid__row report-grid__row--critical"><td[^>]*>hot</)
+    expect(html).toMatch(/<tr><td[^>]*>calm</)
+  })
 })

@@ -42,6 +42,18 @@ describe("donut chart, server-rendered", () => {
     expect(html).toContain("75.0%")
     expect(html).toContain("25.0%")
   })
+
+  test("paints slices and swatches from a given palette, cycling it", async () => {
+    const three = [...data, { label: "mid", value: 5 }]
+    const html = await serverRender(
+      HtmlServer.renderToHtml(Donut.Donut, { data: three, colors: ["#111111", "#222222"] }),
+    )
+
+    expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-0"/)
+    expect(html).toMatch(/fill="#222222"[^>]*data-testid="donut-slice-1"/)
+    expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-2"/)
+    expect(html).toContain('style="background:#222222"')
+  })
 })
 
 describe("distribution chart, server-rendered", () => {

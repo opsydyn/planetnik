@@ -1,0 +1,111 @@
+import { describe, expect, test } from "bun:test"
+import { HtmlServer } from "effect/ui/html"
+
+import {
+  type AdvisoryGroup,
+  type ActionItem,
+  Message,
+  type Props,
+  SecurityActionCenter,
+  matchesFilter,
+  update,
+} from "../security/securityActionCenter.js"
+import { serverRender } from "./serverRender.js"
+
+const item = (id: string, overrides: Partial<ActionItem> = {}): ActionItem => ({
+  id,
+  advisory: `GHSA-${id}`,
+  advisoryHref: `https://github.com/advisories/GHSA-${id}`,
+  repo: "api",
+  repoHref: "/landscape/repositories/api",
+  manifestPath: "package.json",
+  severity: "high",
+  package: "lodash",
+  ecosystem: "npm",
+  ageDays: 12,
+  sharedRepoCount: 2,
+  action: "Upgrade lodash",
+  patchedVersion: "4.17.21",
+  summary: "Prototype pollution",
+  ...overrides,
+})
+
+const group = (id: string, overrides: Partial<AdvisoryGroup> = {}): AdvisoryGroup => ({
+  id,
+  advisory: `GHSA-${id}`,
+  advisoryHref: `https://github.com/advisories/GHSA-${id}`,
+  severity: "high",
+  summary: "Prototype pollution",
+  packageCount: 1,
+  repoCount: 2,
+  openCount: 2,
+  patchAvailableCount: 1,
+  affectedRepos: [
+    {
+      id: `${id}-web`,
+      repo: "web",
+      manifestPath: "apps/web/package.json",
+      package: "lodash",
+      ecosystem: "npm",
+      ageDays: 30,
+      action: "Upgrade lodash",
+      patchedVersion: "4.17.21",
+    },
+  ],
+  ...overrides,
+})
+
+const props: Props = {
+  items: [
+    item("a", { severity: "critical", knownExploited: true, hasPatch: true, epssPercentileLabel: "97th" }),
+    item("b", { hasPatch: true, isExploitLikely: true }),
+    item("c", { severity: "low", patchedVersion: "—", repoHref: undefined }),
+  ],
+  advisoryGroups: [group("a", { severity: "critical", knownExploited: true }), group("c", { patchAvailableCount: 0 })],
+}
+
+const render = () => serverRender(HtmlServer.renderToHtml(SecurityActionCenter, props))
+
+describe("security action center, state", () => {
+  test("a chip selects its filter", () => {
+    expect(update("all", Message.SelectedFilter({ filter: "kev" }))).toBe("kev")
+  })
+})
+
+describe("security action center, server-rendered", () => {
+  test("counts each filter's matches on its chip, with All pressed", async () => {
+    const html = await render()
+    expect(html).toMatch(
+      /aria-pressed="true"[^>]*><span>All<\/span><span class="security-action-center__chip-count">3</,
+    )
+    expect(html).toMatch(/<span>KEV<\/span><span class="security-action-center__chip-count">1</)
+    expect(html).toMatch(/<span>Patch ready<\/span><span class="security-action-center__chip-count">2</)
+    expect(html).toMatch(/<span>Exploit likely<\/span><span class="security-action-center__chip-count">2</)
+  })
+
+  test("draws a card per item with its badges and patch target", async () => {
+    const html = await render()
+    expect(html).toContain('class="security-action-card security-action-card--critical"')
+    expect(html).toContain('<span class="security-badge security-badge--kev">KEV</span>')
+    expect(html).toContain('<span class="security-badge security-badge--epss">EPSS 97th</span>')
+    expect(html).toContain('<a href="/landscape/repositories/api">api</a>')
+    expect(html).toContain('<span class="security-action-card__metric-value">Review</span>')
+  })
+
+  test("groups advisories into drilldowns of the affected repositories", async () => {
+    const html = await render()
+    expect(html).toContain('<details class="security-advisory-group">')
+    expect(html).toContain('<span class="security-badge security-badge--patch">1 patch-ready</span>')
+    expect(html).toContain("lodash · npm · open 30d")
+  })
+})
+
+describe("security action center, filters", () => {
+  test("KEV and exploit-likely filters match what each claims", () => {
+    const kev = { severity: "low", knownExploited: true }
+    const likely = { severity: "low", isExploitLikely: true }
+    expect([matchesFilter("kev", kev), matchesFilter("kev", likely)]).toEqual([true, false])
+    expect([matchesFilter("exploit", kev), matchesFilter("exploit", likely)]).toEqual([true, true])
+    expect(matchesFilter("critical", { severity: "CRITICAL" })).toBe(true)
+  })
+})

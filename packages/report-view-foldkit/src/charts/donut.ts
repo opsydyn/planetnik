@@ -28,6 +28,8 @@ export const Props = Schema.Struct({
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
   valueLabel: Schema.optionalKey(Schema.String),
+  /** Slice colours, cycled; the series palette when absent. */
+  colors: Schema.optionalKey(Schema.Array(Schema.String)),
 })
 export type Props = typeof Props.Type
 
@@ -70,6 +72,9 @@ export const Donut = Html.component({
     const innerRadius = Math.max(radius - THICKNESS, radius * 0.58)
     const arcs = pie([...data], { value: (item) => item.value, sort: null, padAngle: PAD_ANGLE })
     const isActive = (index: number): boolean => Option.contains(active, index)
+    const palette = h.props.colors
+    const colorOf = (index: number): string =>
+      palette !== undefined && palette.length > 0 ? palette[index % palette.length]! : seriesColor(index)
 
     const slices = arcs.map((datum, index) =>
       h
@@ -84,7 +89,7 @@ export const Donut = Html.component({
             endAngle: datum.endAngle,
             padAngle: datum.padAngle,
           }),
-          fill: seriesColor(index),
+          fill: colorOf(index),
           "data-testid": `donut-slice-${index}`,
         })
         .on("pointerenter", Message.HoveredSlice({ index }))
@@ -116,7 +121,7 @@ export const Donut = Html.component({
           .on("pointerenter", Message.HoveredSlice({ index }))
           .on("pointerleave", Message.LeftChart())
           .children(
-            h.span.class("chart-legend__swatch").attr("style", `background:${seriesColor(index)}`),
+            h.span.class("chart-legend__swatch").attr("style", `background:${colorOf(index)}`),
             h.span.class("chart-legend__label").children(item.label),
             h.span.class("chart-legend__value").children(`${share(item.value, total).toFixed(1)}%`),
           ),
