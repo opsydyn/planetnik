@@ -54,6 +54,24 @@ async function collect(loader: { load?: (context: unknown) => Promise<void> }) {
     parseData: async ({ data }: StoredEntry) => data,
     store: {
       set: (entry: StoredEntry) => entries.push(entry),
+      clear: () => entries.splice(0),
+    },
+  })
+  return entries
+}
+
+const STALE_ID = "stale-from-previous-dataset"
+
+// Astro keeps a collection's store between builds. A loader that only adds
+// entries leaves the last dataset's behind, so this runs a loader over a store
+// that already holds one.
+async function loadOver(loader: { load?: (context: unknown) => Promise<void> }) {
+  const entries = new Map<string, StoredEntry>([[STALE_ID, { id: STALE_ID, data: {} }]])
+  await loader.load?.({
+    parseData: async ({ data }: StoredEntry) => data,
+    store: {
+      set: (entry: StoredEntry) => entries.set(entry.id, entry),
+      clear: () => entries.clear(),
     },
   })
   return entries
@@ -543,5 +561,55 @@ describe("static compatibility projection removal matrix", () => {
       const entries = await collect(loader)
       expect(entries.length, route).toBeGreaterThan(0)
     }
+  })
+})
+
+describe("switching datasets", () => {
+  const loaders = [
+    ["report context", reportContextLoader()],
+    ["landscape overview", landscapeOverviewLoader()],
+    ["landscape repositories", landscapeRepositoriesLoader()],
+    ["landscape contributors", landscapeContributorsLoader()],
+    ["landscape teams", landscapeTeamsLoader()],
+    ["landscape topology", landscapeTopologyLoader()],
+    ["landscape tags", landscapeTagsLoader()],
+    ["landscape tag matrix", landscapeTagMatrixLoader()],
+    ["analysis", analysisLoader()],
+    ["files main", filesLoader("main")],
+    ["files test", filesLoader("test")],
+    ["units", unitsLoader()],
+    ["duplicates", duplicatesLoader()],
+    ["dependencies", dependenciesLoader()],
+    ["metrics", metricsLoader()],
+    ["controls", controlsLoader()],
+    ["hotspots", hotspotsLoader()],
+    ["impact", impactLoader()],
+    ["findings", findingsLoader()],
+    ["contributors", contributorsLoader()],
+    ["people dependencies", peopleDependenciesLoader()],
+    ["commits per extension", commitsPerExtensionLoader()],
+    ["contributor timeline", contributorTimelineLoader()],
+    ["contributor details", contributorDetailsLoader()],
+    ["contributor impact", contributorImpactLoader()],
+    ["landscape dependency alerts", landscapeDependencyAlertsLoader()],
+    ["landscape dependency health", landscapeDependencyHealthLoader()],
+    ["temporal dependencies", temporalDepsLoader()],
+  ] as const
+
+  test("drops the previous dataset's entries when the new one lacks the file", async () => {
+    createDataDir()
+
+    for (const [collection, loader] of loaders) {
+      expect((await loadOver(loader)).has(STALE_ID), collection).toBe(false)
+    }
+  })
+
+  test("drops the previous dataset's entries when the new one has the file", async () => {
+    writeStaticSingleRepositoryJsonFixture(createDataDir())
+
+    const entries = await loadOver(unitsLoader())
+
+    expect(entries.has(STALE_ID)).toBe(false)
+    expect(entries.size).toBeGreaterThan(0)
   })
 })

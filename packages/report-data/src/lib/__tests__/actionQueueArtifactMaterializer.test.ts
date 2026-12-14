@@ -116,7 +116,7 @@ describe("action queue artifact materializer", () => {
     expect(
       JSON.parse(readFileSync(join(outputDir, "current/2.json"), "utf8")).items.map((item: { id: string }) => item.id),
     ).toEqual(["third"])
-    expect(readdirSync(join(outputDir, "current"))).toEqual(["1.json", "2.json"])
+    expect(readdirSync(join(outputDir, "current")).toSorted()).toEqual(["1.json", "2.json"])
   })
 
   test("changes only the affected window fingerprint when queue content changes", async () => {

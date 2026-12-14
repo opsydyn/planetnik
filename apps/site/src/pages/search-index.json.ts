@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
-import { buildSearchDocuments } from "../lib/search/buildSearchDocuments"
-import type { SearchIndexPayload } from "../lib/search/types"
+import { getCollection } from "astro:content"
+import { buildSearchDocuments } from "@planetnik/report-data/lib/search/buildSearchDocuments"
+import type { SearchIndexPayload } from "@planetnik/report-data/lib/search/types"
 
 export const prerender = true
 
@@ -15,7 +16,7 @@ export const GET: APIRoute = async () => {
     })
   }
 
-  const documents = await buildSearchDocuments()
+  const documents = await buildSearchDocuments({ getCollection })
 
   cachedPayload = {
     version: 1,
