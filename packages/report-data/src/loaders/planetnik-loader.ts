@@ -229,10 +229,16 @@ function getFallbackReportContext(): Record<string, unknown> {
   }
 }
 
+// Every loader below starts with `store.clear()`. Astro keeps a collection's
+// store between builds, so a loader that only adds entries would keep the last
+// dataset's entries when PLANETNIK_DATA_DIR points somewhere else, or when the
+// new dataset has no file for the collection at all.
+
 export function reportContextLoader(): Loader {
   return {
     name: "planetnik-report-context",
     async load({ store, parseData }) {
+      store.clear()
       const dataDir = resolveDataDir()
       const candidate = readJsonFile("report_context.json") as Record<string, unknown> | null
       const raw =
@@ -249,6 +255,7 @@ export function landscapeOverviewLoader(): Loader {
   return {
     name: "planetnik-landscape-overview",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("landscape_overview.json") as Record<string, unknown> | null
       if (!raw) return
       const data = await parseData({ id: "overview", data: raw })
@@ -261,6 +268,7 @@ export function landscapeRepositoriesLoader(): Loader {
   return {
     name: "planetnik-landscape-repositories",
     async load({ store, parseData }) {
+      store.clear()
       for (const item of readJsonArrayItems("landscape_repositories.json", "repositories")) {
         const data = await parseData(item)
         store.set({ id: item.id, data })
@@ -273,6 +281,7 @@ export function landscapeContributorsLoader(): Loader {
   return {
     name: "planetnik-landscape-contributors",
     async load({ store, parseData }) {
+      store.clear()
       for (const item of readJsonArrayItems("landscape_contributors.json", "contributors")) {
         const data = await parseData(item)
         store.set({ id: item.id, data })
@@ -285,6 +294,7 @@ export function landscapeTeamsLoader(): Loader {
   return {
     name: "planetnik-landscape-teams",
     async load({ store, parseData }) {
+      store.clear()
       for (const item of readJsonArrayItems("landscape_teams.json", "teams")) {
         const data = await parseData(item)
         store.set({ id: item.id, data })
@@ -297,6 +307,7 @@ export function landscapeTopologyLoader(): Loader {
   return {
     name: "planetnik-landscape-topology",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("landscape_topology.json") as Record<string, unknown> | null
       if (!raw) return
       const data = await parseData({ id: "topology", data: raw })
@@ -309,6 +320,7 @@ export function landscapeTagsLoader(): Loader {
   return {
     name: "planetnik-landscape-tags",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("landscape_tags.json") as Record<string, unknown> | null
       if (!raw) return
       const data = await parseData({ id: "tags", data: raw })
@@ -321,6 +333,7 @@ export function landscapeTagMatrixLoader(): Loader {
   return {
     name: "planetnik-landscape-tag-matrix",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("landscape_tag_matrix.json") as Record<string, unknown> | null
       if (!raw) return
       const data = await parseData({ id: "tag-matrix", data: raw })
@@ -348,6 +361,7 @@ export function analysisLoader(): Loader {
   return {
     name: "planetnik-analysis",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("analysisResults.json")
       if (!raw) return
       const data = await parseData({
@@ -363,6 +377,7 @@ export function filesLoader(variant: "main" | "test"): Loader {
   return {
     name: `planetnik-files-${variant}`,
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile(`files_${variant}.json`) as {
         files?: unknown[]
       } | null
@@ -381,6 +396,7 @@ export function unitsLoader(): Loader {
   return {
     name: "planetnik-units",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("units.json") as { units?: unknown[] } | null
       if (!raw?.units) return
       for (const unit of raw.units) {
@@ -397,6 +413,7 @@ export function duplicatesLoader(): Loader {
   return {
     name: "planetnik-duplicates",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("duplicates.json") as {
         duplicates?: unknown[]
       } | null
@@ -415,6 +432,7 @@ export function dependenciesLoader(): Loader {
   return {
     name: "planetnik-dependencies",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("component_dependencies.json") as {
         dependencies?: unknown[]
       } | null
@@ -433,6 +451,7 @@ export function metricsLoader(): Loader {
   return {
     name: "planetnik-metrics",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("metrics.json") as {
         metrics?: unknown[]
       } | null
@@ -459,6 +478,7 @@ export function controlsLoader(): Loader {
   return {
     name: "planetnik-controls",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("controls.json") as {
         goals?: Array<{
           goal?: string
@@ -506,6 +526,7 @@ export function hotspotsLoader(): Loader {
   return {
     name: "planetnik-hotspots",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("hotspots.json") as {
         fileHotspots?: Array<Record<string, unknown>>
         unitHotspots?: Array<Record<string, unknown>>
@@ -531,6 +552,7 @@ export function impactLoader(): Loader {
   return {
     name: "planetnik-impact",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("impact.json")
       if (!raw || typeof raw !== "object") return
       const data = await parseData({
@@ -546,6 +568,7 @@ export function findingsLoader(): Loader {
   return {
     name: "planetnik-findings",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("findings.json") as {
         items?: Array<Record<string, unknown>>
       } | null
@@ -565,6 +588,7 @@ export function contributorsLoader(): Loader {
   return {
     name: "planetnik-contributors",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("contributors.json") as {
         contributors?: unknown[]
       } | null
@@ -611,6 +635,7 @@ export function peopleDependenciesLoader(): Loader {
   return {
     name: "planetnik-people-deps",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("people_dependencies.json") as Array<{
         from: string
         to: string
@@ -631,6 +656,7 @@ export function commitsPerExtensionLoader(): Loader {
   return {
     name: "planetnik-commits-per-extension",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("commits_per_extension.json") as Array<Record<string, unknown>> | null
       if (!raw || !Array.isArray(raw)) return
       for (const entry of raw) {
@@ -647,6 +673,7 @@ export function contributorTimelineLoader(): Loader {
   return {
     name: "planetnik-contributor-timeline",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("contributor_timeline.json") as {
         perYear?: Array<Record<string, unknown>>
         perMonth?: Array<Record<string, unknown>>
@@ -677,6 +704,7 @@ export function contributorDetailsLoader(): Loader {
   return {
     name: "planetnik-contributor-details",
     async load({ store, parseData }) {
+      store.clear()
       const records = readJsonFilesInDirectory("contributor_details")
       for (const record of records) {
         const data = await parseData({ id: record.id, data: record.data })
@@ -690,6 +718,7 @@ export function contributorImpactLoader(): Loader {
   return {
     name: "planetnik-contributor-impact",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("contributor_impact.json") as {
         periods?: Array<{
           period_key?: string
@@ -716,6 +745,7 @@ export function landscapeDependencyAlertsLoader(): Loader {
   return {
     name: "planetnik-landscape-dependency-alerts",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("landscape_dependency_alerts.json") as Record<string, unknown[]> | null
       if (!raw) return
 
@@ -735,6 +765,7 @@ export function landscapeDependencyHealthLoader(): Loader {
   return {
     name: "planetnik-landscape-dependency-health",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("landscape_dependency_health.json") as Record<string, unknown> | null
       if (!raw) return
       const data = await parseData({ id: "health", data: raw })
@@ -747,6 +778,7 @@ export function temporalDepsLoader(): Loader {
   return {
     name: "planetnik-temporal-deps",
     async load({ store, parseData }) {
+      store.clear()
       const raw = readJsonFile("temporal_dependencies.json") as {
         dependencies?: unknown[]
       } | null
