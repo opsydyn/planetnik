@@ -1,0 +1,172 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Donut from "../apps/donut/app";
+import HorizontalBar from "../apps/horizontalBar/app";
+import Treemap from "../apps/treemap/app";
+import TechnologyIcon from "../components/icons/TechnologyIcon.astro";
+import StaticReportTable from "../components/tables/StaticReportTable.astro";
+import Dashboard from "../layouts/Dashboard.astro";
+import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+
+const summary = await getEntry("analysis", "summary");
+const filesMain = await getCollection("filesMain");
+const filesTest = await getCollection("filesTest");
+const metrics = await getCollection("metrics");
+const projectName = summary?.data.metadata.name ?? "Unknown";
+
+const totalLoc = summary?.data.linesOfCode ?? 0;
+
+// Extension breakdown
+const extMap = new Map<string, { files: number; loc: number }>();
+for (const f of filesMain) {
+	const ext = f.data.extension;
+	const entry = extMap.get(ext) ?? { files: 0, loc: 0 };
+	entry.files++;
+	entry.loc += f.data.linesOfCode;
+	extMap.set(ext, entry);
+}
+const extensions = [...extMap.entries()].sort((a, b) => b[1].loc - a[1].loc);
+
+// Test extension breakdown
+const testExtMap = new Map<string, { files: number; loc: number }>();
+for (const f of filesTest) {
+	const ext = f.data.extension;
+	const entry = testExtMap.get(ext) ?? { files: 0, loc: 0 };
+	entry.files++;
+	entry.loc += f.data.linesOfCode;
+	testExtMap.set(ext, entry);
+}
+const testExtensions = [...testExtMap.entries()].sort(
+	(a, b) => b[1].loc - a[1].loc,
+);
+
+function getMetric(id: string): number | null {
+	const m = metrics.find((m) => m.data.id === id);
+	return m?.data.value ?? null;
+}
+
+const mainBarData = extensions.map(([ext, s]) => ({
+	label: `.${ext}`,
+	value: s.loc,
+}));
+const testBarData = testExtensions.map(([ext, s]) => ({
+	label: `.${ext}`,
+	value: s.loc,
+}));
+const treemapData = extensions.map(([ext, s]) => ({
+	label: `.${ext}`,
+	value: s.loc,
+}));
+const donutData = extensions.map(([ext, s]) => ({
+	label: `.${ext}`,
+	value: s.loc,
+}));
+---
+
+<Dashboard title="Source Code Overview" projectName={projectName}>
+  <h2>Source Code Overview</h2>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-value">{filesMain.length.toLocaleString()}</div>
+      <div class="card-label">Main Files</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{totalLoc.toLocaleString()}</div>
+      <div class="card-label">Main LOC</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{filesTest.length.toLocaleString()}</div>
+      <div class="card-label">Test Files</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{getMetric("LINES_OF_CODE_TEST")?.toLocaleString() ?? "—"}</div>
+      <div class="card-label">Test LOC</div>
+    </div>
+  </div>
+
+  <section class="section">
+    <h3>Main Scope — By Language</h3>
+    <Donut
+      title="Main scope language mix"
+      data={donutData}
+      valueLabel="LOC"
+      description={chartHelp.overview.mainLanguageMix}
+    />
+    <Treemap
+      title="Main scope language map"
+      data={treemapData}
+      valueLabel="LOC"
+      description={chartHelp.overview.mainLanguageTreemap}
+    />
+    <HorizontalBar
+      title="Main scope lines of code by language"
+      rows={mainBarData}
+      valueLabel="LOC"
+      description={chartHelp.overview.mainLanguageBars}
+    />
+    <StaticReportTable ariaLabel="Main scope by language">
+      <thead>
+        <tr><th><span>Extension</span></th><th><span>Files</span></th><th><span>LOC</span></th><th><span>%</span></th></tr>
+      </thead>
+      <tbody>
+        {extensions.map(([ext, s]) => (
+          <tr>
+            <td>
+              <span class="language-cell">
+                <TechnologyIcon extension={ext} size={18} class="language-icon" />
+                <code class="report-static-table__code">.{ext}</code>
+              </span>
+            </td>
+            <td class="report-static-table__num">{s.files.toLocaleString()}</td>
+            <td class="report-static-table__num">{s.loc.toLocaleString()}</td>
+            <td class="report-static-table__num">{totalLoc > 0 ? ((s.loc / totalLoc) * 100).toFixed(1) : 0}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </StaticReportTable>
+  </section>
+
+  {testExtensions.length > 0 && (
+    <section class="section">
+      <h3>Test Scope — By Language</h3>
+      <HorizontalBar
+      title="Test Scope — By Language"
+      rows={testBarData}
+      valueLabel="LOC"
+      barColor="#8b5cf6"
+      description={chartHelp.overview.testLanguageBars}
+    />
+      <StaticReportTable ariaLabel="Test scope by language">
+        <thead>
+          <tr><th><span>Extension</span></th><th><span>Files</span></th><th><span>LOC</span></th></tr>
+        </thead>
+        <tbody>
+          {testExtensions.map(([ext, s]) => (
+            <tr>
+              <td>
+                <span class="language-cell">
+                  <TechnologyIcon extension={ext} size={18} class="language-icon" />
+                  <code class="report-static-table__code">.{ext}</code>
+                </span>
+              </td>
+              <td class="report-static-table__num">{s.files.toLocaleString()}</td>
+              <td class="report-static-table__num">{s.loc.toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </StaticReportTable>
+    </section>
+  )}
+</Dashboard>
+
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.25rem; }
+  .card-value { font-size: 1.75rem; font-weight: 700; color: var(--color-accent); line-height: 1; }
+  .card-label { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .section { margin-bottom: 2rem; }
+  .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .language-cell { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .language-icon { flex: none; }
+</style>

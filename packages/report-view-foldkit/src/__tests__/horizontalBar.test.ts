@@ -65,6 +65,19 @@ describe("horizontal bar chart, the React chart's options", () => {
   })
 })
 
+describe("horizontal bar chart, colour", () => {
+  test("fills every bar with barColor when it is given", async () => {
+    const html = await render({ title: "Test scope", rows, barColor: "#8b5cf6" })
+    expect(html.match(/fill="#8b5cf6"/g)).toHaveLength(2)
+    expect(html).not.toContain("var(--chart-bar,")
+  })
+
+  test("uses the theme's bar colour otherwise", async () => {
+    const html = await render({ title: "Main scope", rows })
+    expect(html).toContain('fill="var(--chart-bar, #6366f1)"')
+  })
+})
+
 describe("horizontal bar chart, layout", () => {
   test("keeps its data table for screen readers, off-screen like the other charts'", async () => {
     const html = await render({ title: "Largest units", rows })

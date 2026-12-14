@@ -43,6 +43,8 @@ export const Props = Schema.Struct({
   valueLabel: Schema.optionalKey(Schema.String),
   /** How many rows to show, from the first. Defaults to 15. */
   maxItems: Schema.optionalKey(Schema.Number),
+  /** One colour for every bar, as the React chart's `barColor` set; the theme's otherwise. */
+  barColor: Schema.optionalKey(Schema.String),
 })
 export type Props = typeof Props.Type
 
@@ -71,7 +73,7 @@ export const HorizontalBar = Html.component({
   init: () => Option.none(),
   update: ($, message) => update($.model, message),
   view: (h, active) => {
-    const { title, description, valueLabel } = h.props
+    const { title, description, valueLabel, barColor } = h.props
     const rows = h.props.rows.slice(0, h.props.maxItems ?? DEFAULT_MAX_ITEMS)
     const withUnit = (value: number) => (valueLabel === undefined ? String(value) : `${value} ${valueLabel}`)
     const height = heightForRows(rows.length, ROW_HEIGHT)
@@ -98,7 +100,9 @@ export const HorizontalBar = Html.component({
             width: String(axis.scale(row.value)),
             height: String(slot.size),
             rx: "2",
-            fill: isActive ? BAR_ACTIVE : BAR,
+            fill: barColor ?? (isActive ? BAR_ACTIVE : BAR),
+            // A given colour has no darker shade to hover to, so it dims instead.
+            "fill-opacity": barColor !== undefined && isActive ? "0.8" : undefined,
             "data-testid": `bar-${index}`,
           })
           .on("pointerenter", Message.HoveredBar({ index }))
