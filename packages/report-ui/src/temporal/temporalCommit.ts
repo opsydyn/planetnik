@@ -1,4 +1,4 @@
-import { normalizeReportDate } from "../utils/reportDates.js"
+import { normalizeReportDate } from "@planetnik/report-data/lib/reportDates"
 
 export type TemporalCommitValue = string | Date | number | null | undefined
 

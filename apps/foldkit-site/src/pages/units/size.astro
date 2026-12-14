@@ -1,0 +1,99 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Distribution from "../../apps/distribution/app";
+import Donut from "../../apps/donut/app";
+import DataGrid from "../../apps/dataGrid/app";
+import Dashboard from "../../layouts/Dashboard.astro";
+import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+
+const summary = await getEntry("analysis", "summary");
+const units = await getCollection("units");
+const projectName = summary?.data.metadata.name ?? "Unknown";
+
+// Sort by LOC descending
+const sorted = [...units].sort(
+	(a, b) => b.data.linesOfCode - a.data.linesOfCode,
+);
+const totalLoc = sorted.reduce((sum, u) => sum + u.data.linesOfCode, 0);
+
+// Size distribution
+const buckets = [
+	{ label: "1-10", min: 1, max: 10, count: 0, loc: 0 },
+	{ label: "11-20", min: 11, max: 20, count: 0, loc: 0 },
+	{ label: "21-50", min: 21, max: 50, count: 0, loc: 0 },
+	{ label: "51-100", min: 51, max: 100, count: 0, loc: 0 },
+	{ label: "101+", min: 101, max: Infinity, count: 0, loc: 0 },
+];
+
+for (const u of sorted) {
+	for (const b of buckets) {
+		if (u.data.linesOfCode >= b.min && u.data.linesOfCode <= b.max) {
+			b.count++;
+			b.loc += u.data.linesOfCode;
+			break;
+		}
+	}
+}
+
+const distData = buckets.map((b) => ({
+	label: b.label + " LOC",
+	value: b.loc,
+	detail: b.count + " units",
+	detailSecondary: b.loc.toLocaleString() + " LOC",
+}));
+
+const riskData = [
+	{ label: "Low (1-20 LOC)", value: buckets[0].count + buckets[1].count },
+	{ label: "Medium (21-50 LOC)", value: buckets[2].count },
+	{ label: "High (51-100 LOC)", value: buckets[3].count },
+	{ label: "Very High (101+ LOC)", value: buckets[4].count },
+].filter((d) => d.value > 0);
+
+const unitSizeRows = sorted.map((u) => ({
+	id: u.id,
+	unit: u.data.shortName,
+	file: u.data.relativeFileName,
+	linesOfCode: u.data.linesOfCode,
+	mcCabeIndex: u.data.mcCabeIndex,
+	numberOfParameters: u.data.numberOfParameters,
+}));
+---
+
+<Dashboard title="Unit Size" projectName={projectName}>
+  <h2>Unit Size</h2>
+  <p class="subtitle">{sorted.length.toLocaleString()} units, {totalLoc.toLocaleString()} total lines in units</p>
+
+  <section class="section">
+    <h3>Size Risk</h3>
+    <Donut title="Size Risk" data={riskData} valueLabel="units" description={chartHelp.unitSize.risk} />
+  </section>
+
+  <section class="section">
+    <h3>Size Distribution</h3>
+    <Distribution title="Size Distribution" data={distData} description={chartHelp.unitSize.distribution} />
+  </section>
+
+  <section class="section">
+    <h3>Largest Units</h3>
+    <DataGrid
+      title="Unit Size Table"
+      description="Search across the full unit inventory instead of a fixed top-50 snapshot."
+      searchPlaceholder="Search unit or file path"
+      rows={unitSizeRows}
+      columns={[
+        { field: "unit", headerName: "Unit", minWidth: 260 },
+        { field: "file", headerName: "File", type: "path", minWidth: 320 },
+        { field: "linesOfCode", headerName: "LOC", type: "number", minWidth: 110, sort: "desc" },
+        { field: "mcCabeIndex", headerName: "McCabe", type: "number", minWidth: 120 },
+        { field: "numberOfParameters", headerName: "Params", type: "number", minWidth: 120 },
+      ]}
+      client:visible
+    />
+  </section>
+</Dashboard>
+
+<style>
+  .subtitle { color: var(--color-text-muted); margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .section { margin-bottom: 2rem; }
+  .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
+</style>

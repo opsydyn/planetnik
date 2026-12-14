@@ -10,7 +10,26 @@
     "./styles/charts.css": "./src/scaffold/charts.css",
     "./styles/dataGrid.css": "./src/tables/dataGrid.css",
     "./search/*": "./src/search/*.ts",
-    "./styles/globalSearch.css": "./src/search/globalSearch.css"
+    "./styles/globalSearch.css": "./src/search/globalSearch.css",
+    "./public/*": "./src/public/*.ts",
+    "./coupling/*": "./src/coupling/*.ts",
+    "./graphs/*": "./src/graphs/*.ts",
+    "./temporal/*": "./src/temporal/*.ts",
+    "./styles/temporal.css": "./src/temporal/temporal.css",
+    "./topology/*": "./src/topology/*.ts",
+    "./styles/topology.css": "./src/topology/topology.css",
+    "./codeCity/*": "./src/codeCity/*.ts",
+    "./styles/codeCity.css": "./src/codeCity/codeCity.css",
+    "./security/*": "./src/security/*.ts",
+    "./styles/securityActionCenter.css": "./src/security/securityActionCenter.css",
+    "./intelligence/*": "./src/intelligence/*.ts",
+    "./styles/intelligencePanel.css": "./src/intelligence/intelligencePanel.css",
+    "./styles/intelligenceChat.css": "./src/intelligence/intelligenceChat.css",
+    "./shell/SystemIcon": "./src/shell/SystemIcon.astro",
+    "./shell/ThemeSwitcher": "./src/shell/ThemeSwitcher.astro",
+    "./shell/Breadcrumb": "./src/shell/Breadcrumb.astro",
+    "./shell/systemIconMarkup": "./src/shell/systemIconMarkup.ts",
+    "./styles/dashboard-shell.css": "./src/shell/dashboard-shell.css"
   },
   "scripts": {
     "test": "bun test",
@@ -18,12 +37,18 @@
   },
   "dependencies": {
     "@opsydyn/foldkit-viz": "3.0.0",
+    "@opsydyn/foldkit-zloz": "0.13.0",
+    "@opsydyn/foldkit-zloz-elk": "0.13.0",
+    "@opsydyn/foldkit-zloz-force": "0.13.0",
+    "@planetnik/common": "workspace:*",
     "@planetnik/report-data": "workspace:*",
     "effect": "catalog:effect",
-    "fuse.js": "^7.5.0"
+    "fuse.js": "^7.5.0",
+    "three": "^0.186.1"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
+    "@types/three": "^0.186.0",
     "typescript": "^6.0.3"
   }
 }

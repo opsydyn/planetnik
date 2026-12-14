@@ -1,0 +1,167 @@
+---
+import { getEntry } from "astro:content";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import TopologyGraph from "../apps/topologyGraph/app";
+import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+import { getContributorHref } from "@planetnik/report-data/lib/contributors";
+import Dashboard from "../layouts/Dashboard.astro";
+import { route } from "@planetnik/report-data/lib/route";
+// Import triggers .env side-effect, ensuring PLANETNIK_DATA_DIR is set
+import { resolveDataDir } from "@planetnik/report-data/loaders/planetnik-loader";
+
+const reportContext = await getEntry("reportContext", "context");
+if (reportContext?.data.reportMode === "landscape") {
+	return Astro.redirect(route("/landscape/topology"));
+}
+
+const summary = await getEntry("analysis", "summary");
+const projectName = summary?.data.metadata.name ?? "Unknown";
+
+const dataDir = resolveDataDir();
+
+type PeopleDep = { from: string; to: string; count: number; files: string[] };
+type ContributorImpactDimensionKey =
+	| "complexity_reduction"
+	| "boundary_shaping"
+	| "knowledge_spread"
+	| "coordination_relief"
+	| "change_enablement";
+
+type ContributorImpactContributor = {
+	email: string;
+	display_name: string;
+	glue_score: number;
+	snacking_score: number;
+	structural_impact_score: number;
+	visible_activity_score: number;
+	collaborator_count: number;
+	shared_files_count: number;
+	commits_count: number;
+	files_touched: number;
+	components_touched: number;
+	dominant_dimension: ContributorImpactDimensionKey;
+	dimensions: Record<ContributorImpactDimensionKey, number>;
+	top_components: Array<{ name: string; files: number; commits: number }>;
+	top_routes: string[];
+	reasons: string[];
+	is_glue: boolean;
+	is_snacking: boolean;
+};
+
+type ContributorImpactPeriod = {
+	period_key: "all_time" | "30d" | "90d" | "180d" | "365d";
+	period_label: string;
+	contributors: ContributorImpactContributor[];
+};
+
+type ContributorImpactExport = {
+	periods?: ContributorImpactPeriod[];
+};
+
+function loadPeriod(filename: string): PeopleDep[] {
+	const path = join(dataDir, filename);
+	if (!existsSync(path)) return [];
+	try {
+		const raw = JSON.parse(readFileSync(path, "utf-8"));
+		return Array.isArray(raw) ? raw : [];
+	} catch {
+		return [];
+	}
+}
+
+function loadContributorImpact(): Record<
+	string,
+	ContributorImpactContributor[]
+> {
+	const path = join(dataDir, "contributor_impact.json");
+	if (!existsSync(path)) return {};
+
+	const labelByPeriodKey: Record<
+		ContributorImpactPeriod["period_key"],
+		string
+	> = {
+		all_time: "All Time",
+		"365d": "1 Year",
+		"180d": "6 Months",
+		"90d": "Quarter",
+		"30d": "Month",
+	};
+
+	try {
+		const raw = JSON.parse(
+			readFileSync(path, "utf-8"),
+		) as ContributorImpactExport;
+		const periods = raw.periods ?? [];
+		return Object.fromEntries(
+			periods.map((period) => [
+				labelByPeriodKey[period.period_key],
+				period.contributors ?? [],
+			]),
+		);
+	} catch {
+		return {};
+	}
+}
+
+const periods: Record<string, PeopleDep[]> = {
+	"All Time": loadPeriod("people_dependencies.json"),
+	"1 Year": loadPeriod("people_dependencies_365d.json"),
+	"6 Months": loadPeriod("people_dependencies_180d.json"),
+	Quarter: loadPeriod("people_dependencies_90d.json"),
+	Month: loadPeriod("people_dependencies_30d.json"),
+};
+
+// Filter out empty periods
+const availablePeriods: Record<string, PeopleDep[]> = {};
+for (const [key, value] of Object.entries(periods)) {
+	if (value.length > 0) availablePeriods[key] = value;
+}
+
+const contributorImpactPeriods = loadContributorImpact();
+const availableImpactPeriods = Object.fromEntries(
+	Object.keys(availablePeriods).map((key) => [
+		key,
+		contributorImpactPeriods[key] ?? [],
+	]),
+) as Record<string, ContributorImpactContributor[]>;
+
+const hasData = Object.keys(availablePeriods).length > 0;
+
+// The island cannot take a function, so each contributor's page is resolved here.
+const contributorHrefs = Object.fromEntries(
+	[...new Set(Object.values(availablePeriods).flat().flatMap((dep) => [dep.from, dep.to]))].map((email) => [
+		email,
+		getContributorHref(email, { source: "topology" }),
+	]),
+);
+---
+
+<Dashboard title="Team Topology" projectName={projectName}>
+  <h2>Team Topology</h2>
+  <p class="subtitle">Contributors connected by shared file modifications</p>
+
+  {!hasData ? (
+    <div class="empty">
+      <p>No people dependency data available.</p>
+      <p class="hint">Run <code>planetnik extractGitHistory</code> then <code>planetnik generateReports</code> to generate contributor topology data.</p>
+    </div>
+  ) : (
+    <TopologyGraph
+      client:load
+      periods={availablePeriods}
+      impactPeriods={availableImpactPeriods}
+      contributorHrefs={contributorHrefs}
+      componentsHref={route("/components")}
+      forceGraphHelp={chartHelp.topology.forceGraph}
+    />
+  )}
+</Dashboard>
+
+<style>
+  .subtitle { color: var(--color-text-muted); margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .empty { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 2rem; text-align: center; }
+  .empty p { color: var(--color-text-muted); margin-bottom: 0.5rem; }
+  .hint { font-size: 0.85rem; }
+  code { font-family: "SF Mono", "Fira Code", monospace; font-size: 0.85em; background: var(--color-surface-muted); color: var(--color-text); padding: 0.15em 0.4em; border-radius: var(--radius-inline); }
+</style>

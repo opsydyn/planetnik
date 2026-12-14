@@ -12,19 +12,19 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { numericAxis } from "../scaffold/axes.js"
-import { chartLayout } from "../scaffold/layout.js"
+import { CARD_WIDTH, chartLayout, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
 import { chartColors } from "../scaffold/palette.js"
 import { svgRoot } from "../scaffold/render.js"
 
 const MIN_LABEL_WIDTH = 110
-const LABEL_CHAR_WIDTH = 6.4
 const LABEL_GAP = 12
 const DETAIL_WIDTH = 80
 const DETAIL_SECONDARY_WIDTH = 100
+/** Details are set at 12px rather than the labels' 11. */
+const DETAIL_CHAR_WIDTH = (LABEL_CHAR_WIDTH * 12) / 11
 const ROW_HEIGHT = 32
 const BAR_HEIGHT = 18
 const BAR_PADDING = (ROW_HEIGHT - BAR_HEIGHT) / 2
-const WIDTH = 720
 
 export const Item = Schema.Struct({
   label: Schema.String,
@@ -40,6 +40,8 @@ export const Props = Schema.Struct({
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
   barColor: Schema.optionalKey(Schema.String),
+  /** The width to draw at: the card's width when it is narrower than a full one. */
+  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -73,20 +75,33 @@ export const Distribution = Html.component({
   update: ($, message) => update($.model, message),
   view: (h, active) => {
     const { data, description } = h.props
+    const width = h.props.width ?? CARD_WIDTH
     const title = h.props.title ?? "Distribution"
     const barColor = h.props.barColor ?? chartColors.accent
     const hasSecondary = data.some((item) => item.detailSecondary !== undefined)
-    const detailWidth = DETAIL_WIDTH + (hasSecondary ? DETAIL_SECONDARY_WIDTH : 0)
+    // Each detail column is at least its old fixed width, and wide enough for
+    // its longest text: "balanced contributors" overran 80px into the second
+    // column, and "2808 hotspots" ran off the chart's right edge.
+    const columnFor = (texts: ReadonlyArray<string>, minimum: number) =>
+      Math.max(minimum, texts.reduce((running, text) => Math.max(running, text.length), 0) * DETAIL_CHAR_WIDTH + 8)
+    const detailColumn = columnFor(
+      data.map((item) => item.detail),
+      DETAIL_WIDTH,
+    )
+    const secondaryColumn = hasSecondary
+      ? columnFor(
+          data.flatMap((item) => (item.detailSecondary === undefined ? [] : [item.detailSecondary])),
+          DETAIL_SECONDARY_WIDTH,
+        )
+      : 0
+    const detailWidth = detailColumn + secondaryColumn
     const height = data.length * ROW_HEIGHT
     // The label column is sized to its longest label. A fixed width clipped
     // "26+ (very complex)" against the viewBox edge, because an SVG clips to its
     // viewport and the label is anchored at the plot's left edge.
     const longestLabel = data.reduce((running, item) => Math.max(running, item.label.length), 0)
     const labelWidth = Math.max(MIN_LABEL_WIDTH, longestLabel * LABEL_CHAR_WIDTH + LABEL_GAP)
-    const layout = chartLayout(
-      { width: WIDTH, height },
-      { top: 0, right: detailWidth + 16, bottom: 0, left: labelWidth },
-    )
+    const layout = chartLayout({ width, height }, { top: 0, right: detailWidth + 16, bottom: 0, left: labelWidth })
     const trackWidth = Math.max(layout.plot.width, 40)
     const max = data.reduce((running, item) => Math.max(running, item.value), 0)
     const axis = numericAxis(max, trackWidth)
@@ -137,7 +152,7 @@ export const Distribution = Html.component({
             .children(h.el("title").children(readoutText(item))),
           label(trackWidth + 8, item.detail, "start", "12"),
           hasSecondary && item.detailSecondary !== undefined
-            ? label(trackWidth + DETAIL_WIDTH + 8, item.detailSecondary, "start", "12")
+            ? label(trackWidth + detailColumn + 8, item.detailSecondary, "start", "12")
             : null,
         ),
     )

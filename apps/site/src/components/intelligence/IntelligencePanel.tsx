@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import IntelligenceChat from "./IntelligenceChat"
-import "./IntelligencePanel.css"
-import { buildIntelligenceCapabilities, buildIntelligenceHeaderHint } from "./intelligenceUx"
+import "@planetnik/report-view-foldkit/styles/intelligencePanel.css"
+import {
+  buildIntelligenceCapabilities,
+  buildIntelligenceHeaderHint,
+} from "@planetnik/report-view-foldkit/intelligence/intelligenceUx"
 import type { AnalysisContextProps } from "./useAnalysisContext"
 
 interface Props extends AnalysisContextProps {

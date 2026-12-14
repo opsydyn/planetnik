@@ -1,4 +1,4 @@
-import type { CodeCityAudienceId } from "./audience.js"
+import type { CodeCityAudienceId } from "@planetnik/report-view-foldkit/codeCity/audience"
 
 export type CodeCityAudienceSwitchProps = {
   readonly audience: CodeCityAudienceId

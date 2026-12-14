@@ -5,26 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "materialize-action-queue": "bun scripts/materialize-action-queue.ts",
+    "prebuild": "bun run materialize-action-queue",
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.8",
+    "@iconify-json/devicon": "^1.2.71",
     "@opsydyn/astro-effect-ui": "1.0.0-next.6",
+    "@opsydyn/foldkit-zloz": "0.13.0",
+    "@planetnik/common": "workspace:*",
     "@planetnik/report-data": "workspace:*",
-    "@planetnik/report-ui": "workspace:*",
     "@planetnik/report-view-foldkit": "workspace:*",
     "astro": "7.4.11",
-    "effect": "catalog:effect",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "astro-icon": "^1.2.0",
+    "effect": "catalog:effect"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/bun": "^1.4.4",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
   },
   "engines": {

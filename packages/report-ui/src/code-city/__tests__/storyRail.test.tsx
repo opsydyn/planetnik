@@ -10,7 +10,7 @@ import {
   resolveCodeCityStoryCompletionAction,
   resolveCodeCityStoryFocusAction,
 } from "../CodeCityView.js"
-import type { CodeCityStory, CodeCityStoryEvent } from "../story.js"
+import type { CodeCityStory, CodeCityStoryEvent } from "@planetnik/report-view-foldkit/codeCity/story"
 
 type ButtonProps = {
   readonly children?: ReactNode

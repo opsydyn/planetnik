@@ -1,4 +1,4 @@
-import type { CodeCityArchitectureBrief as CodeCityArchitectureBriefModel } from "./brief.js"
+import type { CodeCityArchitectureBrief as CodeCityArchitectureBriefModel } from "@planetnik/report-view-foldkit/codeCity/brief"
 
 export type CodeCityArchitectureBriefProps = {
   readonly brief: CodeCityArchitectureBriefModel

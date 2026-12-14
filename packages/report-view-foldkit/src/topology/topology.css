@@ -1,0 +1,396 @@
+/* Team topology: the React page's inline styles, as classes. */
+.topology {
+  display: grid;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.topology h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.topology-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.topology-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.topology-card,
+.topology-panel {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.topology-card__value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.topology-card__value--name {
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topology-card__label {
+  margin-top: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.topology-section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.topology-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.topology-section__heading {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.topology-note {
+  max-width: 52rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.topology-controls,
+.topology-layouts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.topology-layouts {
+  gap: 0;
+}
+
+.topology-layout,
+.topology-period {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.topology-layouts .topology-layout:first-child {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+.topology-layouts .topology-layout:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.topology-layout[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.topology-layout:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.topology-canvas {
+  position: relative;
+  height: 600px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+}
+
+.topology-canvas > :first-child {
+  width: 100%;
+  height: 100%;
+}
+
+.topology-canvas[data-arranging="true"] > :first-child {
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.topology-canvas__notice {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+/* The contributor cards: a colour by shared files, glue and snacking rings, a halo when selected. */
+.topology-node {
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  color: #fff;
+  text-align: center;
+}
+
+.topology-node * {
+  color: inherit;
+}
+
+/* The title is ZLOZ's select button: it fills the card, so a click anywhere selects. */
+.topology-node .topology-node__title {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 600;
+}
+
+.topology-node__face {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+}
+
+.topology-node[data-glue="true"] {
+  border: 2px solid var(--chart-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chart-green) 26%, transparent);
+}
+
+.topology-node[data-snack="true"] {
+  border: 2px solid var(--chart-orange);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chart-orange) 24%, transparent);
+}
+
+.topology-node[data-selected="true"] {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.topology-node__pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.topology-node__pill,
+.topology-chip {
+  padding: 0.18rem 0.38rem;
+  border-radius: var(--radius-badge);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.topology-node__pill--glue,
+.topology-chip--glue {
+  background: var(--chart-green);
+  color: #052e16;
+}
+
+.topology-node__pill--snack,
+.topology-chip--snack {
+  background: var(--chart-orange);
+  color: #431407;
+}
+
+.topology-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.topology-panel {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+}
+
+.topology-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.topology-panel__who {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.topology-panel__name {
+  overflow: hidden;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topology-panel__email {
+  color: var(--color-text-muted);
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 0.8rem;
+}
+
+.topology-panel__body {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.topology-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.topology-chip {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.topology-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.topology-metric {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.topology-metric__value {
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.topology-metric__value--glue {
+  color: var(--chart-green);
+}
+
+.topology-metric__value--snack {
+  color: var(--chart-orange);
+}
+
+.topology-metric__value--accent {
+  color: var(--color-accent-strong);
+}
+
+.topology-metric__label {
+  margin-top: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.topology-components {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.topology-component {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.topology-component__name {
+  font-weight: 600;
+}
+
+.topology-link {
+  flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topology-link--secondary {
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.topology-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-table);
+  background: var(--color-card);
+}
+
+.topology-table th {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.topology-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 0.8rem;
+  vertical-align: top;
+}
+
+.topology-table a {
+  color: var(--color-accent-strong);
+  text-decoration: none;
+}
+
+.topology-table .topology-table__num {
+  text-align: right;
+}
+
+.topology-person {
+  display: grid;
+  gap: 0.3rem;
+}

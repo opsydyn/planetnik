@@ -5,12 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./theme/dashboard-shell.css": "./src/theme/dashboard-shell.css",
-    "./icons/SystemIcon.astro": "./src/icons/SystemIcon.astro",
-    "./icons/SystemIcon": "./src/icons/SystemIcon.astro",
     "./icons/SystemIcon.react": "./src/icons/SystemIcon.tsx",
-    "./theme-switcher/ThemeSwitcher": "./src/theme-switcher/ThemeSwitcher.astro",
-    "./shell/Breadcrumb": "./src/shell/Breadcrumb.astro",
     "./shell/PlanetnikLogo": "./src/shell/PlanetnikLogo.astro",
     "./coupling/BalancedCouplingTypes": "./src/coupling/BalancedCouplingTypes.ts",
     "./coupling/BigBallOfMudChart": "./src/coupling/BigBallOfMudChart.tsx",
@@ -24,7 +19,6 @@
     "./tables/ReportDataGrid": "./src/tables/ReportDataGrid.tsx",
     "./tables/ReportDataGrid.types": "./src/tables/ReportDataGrid.types.ts",
     "./tables/StaticReportTable": "./src/tables/StaticReportTable.astro",
-    "./utils/reportDates": "./src/utils/reportDates.ts",
     "./views/AboutView": "./src/views/AboutView.astro",
     "./views/GuideView": "./src/views/GuideView.astro",
     "./views/TechnologyView": "./src/views/TechnologyView.astro",
@@ -69,6 +63,8 @@
     "@effect/atom-react": "catalog:effect",
     "@phosphor-icons/react": "^2.1.10",
     "@planetnik/common": "workspace:*",
+    "@planetnik/report-data": "workspace:*",
+    "@planetnik/report-view-foldkit": "workspace:*",
     "@react-sigma/core": "^6.0.0",
     "@tanstack/react-table": "^9.3.1",
     "@visx/axis": "^4.0.0",
@@ -86,13 +82,11 @@
     "graphology-layout-forceatlas2": "^0.10.1",
     "graphology-types": "^0.24.8",
     "react": "^19.3.1",
-    "sigma": "^4.0.3",
-    "three": "^0.186.1"
+    "sigma": "^4.0.3"
   },
   "devDependencies": {
     "@types/d3-hierarchy": "^3.1.7",
     "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.186.0"
+    "@types/react-dom": "^19.3.0"
   }
 }

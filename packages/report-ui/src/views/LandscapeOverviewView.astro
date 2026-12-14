@@ -4,7 +4,7 @@ import type { DonutItem } from "../charts/DonutChart";
 import HorizontalBarChart from "../charts/HorizontalBarChart";
 import type { HorizontalBarItem } from "../charts/HorizontalBarChart";
 import StaticReportTable from "../tables/StaticReportTable.astro";
-import { formatReportDate } from "../utils/reportDates.js";
+import { formatReportDate } from "@planetnik/report-data/lib/reportDates";
 
 interface MetricCard {
 	readonly label: string;

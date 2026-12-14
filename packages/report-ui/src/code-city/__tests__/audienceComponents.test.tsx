@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { ReactElement } from "react"
-import type { CodeCityAudienceId } from "../audience.js"
+import type { CodeCityAudienceId } from "@planetnik/report-view-foldkit/codeCity/audience"
 import { CodeCityAudienceSwitch } from "../CodeCityAudienceSwitch.js"
 
 type AudienceButton = ReactElement<{

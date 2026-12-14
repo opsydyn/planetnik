@@ -1,4 +1,8 @@
-import type { CodeCityStory, CodeCityStoryEvent, CodeCityStoryState } from "./story.js"
+import type {
+  CodeCityStory,
+  CodeCityStoryEvent,
+  CodeCityStoryState,
+} from "@planetnik/report-view-foldkit/codeCity/story"
 
 export type CodeCityStoryRailProps = {
   readonly story: CodeCityStory

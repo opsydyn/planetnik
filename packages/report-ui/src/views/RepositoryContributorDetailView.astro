@@ -4,7 +4,7 @@ import DonutChart from "../charts/DonutChart.js";
 import HorizontalBarChart from "../charts/HorizontalBarChart.js";
 import LineChart from "../charts/LineChart.js";
 import StaticReportTable from "../tables/StaticReportTable.astro";
-import { formatReportDate, normalizeReportDate } from "../utils/reportDates.js";
+import { formatReportDate, normalizeReportDate } from "@planetnik/report-data/lib/reportDates";
 
 type DailyActivityEntry = { date: string; commits: number };
 

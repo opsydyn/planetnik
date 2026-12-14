@@ -1,0 +1,49 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import LandscapeTeamsView from "../../views/LandscapeTeamsView.astro";
+import Dashboard from "../../layouts/Dashboard.astro";
+import { route } from "@planetnik/report-data/lib/route";
+
+const reportContext = await getEntry("reportContext", "context");
+if (reportContext?.data.reportMode !== "landscape") {
+	return Astro.redirect(route("/"));
+}
+
+const teams = await getCollection("landscapeTeams");
+const projectName = reportContext.data.title;
+const rows = teams.map((team) => ({
+	id: team.id,
+	name: team.data.name,
+	description: team.data.description || "—",
+	commitsCount: team.data.commitsCount,
+	commits30d: team.data.commits30d,
+	memberCount: team.data.memberCount,
+	repositoryCount: team.data.repositoryCount,
+	latestCommitDate: team.data.latestCommitDate,
+	members: team.data.members.join(" • ") || "—",
+	repositories:
+		team.data.repositories.map((repository) => repository.name).join(" • ") ||
+		"—",
+}));
+const cards = [
+	{ label: "Teams", value: rows.length.toLocaleString() },
+	{
+		label: "Mapped Members",
+		value: rows.reduce((sum, team) => sum + team.memberCount, 0).toLocaleString(),
+	},
+	{
+		label: "Team Repo Touches",
+		value: rows
+			.reduce((sum, team) => sum + team.repositoryCount, 0)
+			.toLocaleString(),
+	},
+];
+---
+
+<Dashboard title="Landscape Teams" projectName={projectName}>
+	<LandscapeTeamsView
+		subtitle="Team overlays for the landscape. This page is driven by teamsConfig in the landscape configuration."
+		cards={cards}
+		rows={rows}
+	/>
+</Dashboard>

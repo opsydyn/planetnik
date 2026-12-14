@@ -11,7 +11,7 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { numericAxis } from "../scaffold/axes.js"
-import { chartLayout } from "../scaffold/layout.js"
+import { CARD_WIDTH, chartLayout } from "../scaffold/layout.js"
 import { chartColors } from "../scaffold/palette.js"
 import {
   axisCaption,
@@ -22,7 +22,6 @@ import {
   verticalAxisLabels,
 } from "../scaffold/render.js"
 
-const WIDTH = 720
 const HEIGHT = 400
 const MARGINS = { top: 16, right: 16, bottom: 44, left: 56 }
 const HEADROOM = 1.05
@@ -38,6 +37,8 @@ export const Props = Schema.Struct({
   description: Schema.optionalKey(Schema.String),
   thresholdX: Schema.optionalKey(Schema.Number),
   thresholdY: Schema.optionalKey(Schema.Number),
+  /** The width to draw at: the card's width when it is narrower than a full one. */
+  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -78,7 +79,7 @@ export const Scatter = Html.component({
     const props = h.props
     const { data, description, thresholdX, thresholdY } = props
     const title = props.title ?? `${props.yLabel} against ${props.xLabel}`
-    const layout = chartLayout({ width: WIDTH, height: HEIGHT }, MARGINS)
+    const layout = chartLayout({ width: props.width ?? CARD_WIDTH, height: HEIGHT }, MARGINS)
     const maxX = data.reduce((running, point) => Math.max(running, point.x), 0) * HEADROOM
     const maxY = data.reduce((running, point) => Math.max(running, point.y), 0) * HEADROOM
     const xAxis = numericAxis(maxX, layout.plot.width, 5, (value) => Math.round(value).toLocaleString())

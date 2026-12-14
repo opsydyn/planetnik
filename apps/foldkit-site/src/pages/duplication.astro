@@ -1,0 +1,142 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Distribution from "../apps/distribution/app";
+import HorizontalBar from "../apps/horizontalBar/app";
+import DataGrid from "../apps/dataGrid/app";
+import Dashboard from "../layouts/Dashboard.astro";
+import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+
+const summary = await getEntry("analysis", "summary");
+const duplicates = await getCollection("duplicates");
+const projectName = summary?.data.metadata.name ?? "Unknown";
+
+const dupLines = summary?.data.duplication.duplicatedLines ?? 0;
+const dupPct = summary?.data.duplication.percentage ?? 0;
+
+// Sort by block size descending
+const sorted = [...duplicates].sort(
+	(a, b) => b.data.blockSize - a.data.blockSize,
+);
+
+// Size distribution
+const buckets = [
+	{ label: "6-10 lines", min: 6, max: 10, count: 0 },
+	{ label: "11-20 lines", min: 11, max: 20, count: 0 },
+	{ label: "21-50 lines", min: 21, max: 50, count: 0 },
+	{ label: "51-100 lines", min: 51, max: 100, count: 0 },
+	{ label: "100+ lines", min: 101, max: Infinity, count: 0 },
+];
+for (const d of sorted) {
+	for (const b of buckets) {
+		if (d.data.blockSize >= b.min && d.data.blockSize <= b.max) {
+			b.count++;
+			break;
+		}
+	}
+}
+
+const distData = buckets.map((b) => ({
+	label: b.label,
+	value: b.count,
+	detail: b.count + " blocks",
+}));
+
+// Most duplicated files: count how many duplicate blocks each file appears in
+const fileDupCount = new Map<string, number>();
+for (const d of sorted) {
+	for (const block of d.data.duplicatedFileBlocks) {
+		const path = block.file.relativePath;
+		fileDupCount.set(path, (fileDupCount.get(path) ?? 0) + 1);
+	}
+}
+const mostDuplicatedFiles = [...fileDupCount.entries()]
+	.sort((a, b) => b[1] - a[1])
+	.slice(0, 15)
+	.map(([path, count]) => ({
+		label: path.split("/").pop() ?? path,
+		value: count,
+	}));
+
+const duplicationRows = sorted.map((d, index) => ({
+	id: `dup-${index}-${d.data.blockSize}`,
+	blockSize: d.data.blockSize,
+	files: d.data.duplicatedFileBlocks.length,
+	locations: d.data.duplicatedFileBlocks
+		.map(
+			(block) =>
+				`${block.file.relativePath}:${block.startLine}-${block.endLine}`,
+		)
+		.join("\n"),
+}));
+---
+
+<Dashboard title="Duplication" projectName={projectName}>
+  <h2>Duplication</h2>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-value">{dupPct.toFixed(1)}%</div>
+      <div class="card-label">Duplication</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{dupLines.toLocaleString()}</div>
+      <div class="card-label">Duplicated Lines</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{sorted.length.toLocaleString()}</div>
+      <div class="card-label">Duplicate Blocks</div>
+    </div>
+  </div>
+
+  <section class="section">
+    <h3>Block Size Distribution</h3>
+    <Distribution
+      title="Block Size Distribution"
+      data={distData}
+      description={chartHelp.duplication.blockDistribution}
+    />
+  </section>
+
+  {mostDuplicatedFiles.length > 0 && (
+    <section class="section">
+      <h3>Most Duplicated Files</h3>
+      <HorizontalBar
+      title="Most Duplicated Files"
+      rows={mostDuplicatedFiles}
+      valueLabel="duplicate blocks"
+      description={chartHelp.duplication.mostDuplicatedFiles}
+    />
+    </section>
+  )}
+
+  <section class="section">
+    <h3>Largest Duplicate Blocks</h3>
+    <DataGrid
+      title="Duplicate Block Table"
+      description="Search exact files and line ranges while paging through duplicate blocks."
+      searchPlaceholder="Search duplicated file path or line range"
+      rows={duplicationRows}
+      columns={[
+        { field: "blockSize", headerName: "Block Size", type: "number", minWidth: 130, sort: "desc" },
+        { field: "files", headerName: "Files", type: "number", minWidth: 110 },
+        { field: "locations", headerName: "Locations", type: "multiline", minWidth: 460, tooltipField: "locations" },
+      ]}
+      paginationPageSize={15}
+      client:visible
+    />
+  </section>
+</Dashboard>
+
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.25rem; }
+  .card-value { font-size: 1.75rem; font-weight: 700; color: var(--color-accent); line-height: 1; }
+  .card-label { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .section { margin-bottom: 2rem; }
+  .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    .card { padding: 1rem; }
+    .card-value { font-size: 1.35rem; }
+  }
+</style>

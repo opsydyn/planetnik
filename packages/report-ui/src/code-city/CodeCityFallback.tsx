@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { buildCodeCityFallbackRows } from "./viewModel.js"
+import type { buildCodeCityFallbackRows } from "@planetnik/report-view-foldkit/codeCity/viewModel"
 
 export type CodeCityFallbackRow = ReturnType<typeof buildCodeCityFallbackRows>[number]
 

@@ -6,6 +6,7 @@ import * as Distribution from "../charts/distribution.js"
 import * as Donut from "../charts/donut.js"
 import * as HorizontalBar from "../charts/horizontalBar.js"
 import * as Scatter from "../charts/scatter.js"
+import { CARD_WIDTH } from "../scaffold/layout.js"
 import { serverRender } from "./serverRender.js"
 
 describe("chart hover state", () => {
@@ -41,6 +42,18 @@ describe("donut chart, server-rendered", () => {
     expect(html).toContain("75.0%")
     expect(html).toContain("25.0%")
   })
+
+  test("paints slices and swatches from a given palette, cycling it", async () => {
+    const three = [...data, { label: "mid", value: 5 }]
+    const html = await serverRender(
+      HtmlServer.renderToHtml(Donut.Donut, { data: three, colors: ["#111111", "#222222"] }),
+    )
+
+    expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-0"/)
+    expect(html).toMatch(/fill="#222222"[^>]*data-testid="donut-slice-1"/)
+    expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-2"/)
+    expect(html).toContain('style="background:#222222"')
+  })
 })
 
 describe("distribution chart, server-rendered", () => {
@@ -60,6 +73,24 @@ describe("distribution chart, server-rendered", () => {
     const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data }))
 
     expect(html).not.toContain('data-testid="chart-readout"')
+  })
+
+  // Text x positions in a row, left to right: the label, then the details.
+  const detailPositions = (html: string, first: string, second: string) => {
+    const at = (text: string) => Number(html.match(new RegExp(`<text x="([\\d.]+)"[^>]*>${text}</text>`))?.[1])
+    return { first: at(first), second: at(second) }
+  }
+
+  test("widens the detail column to its longest detail, so the details do not overlap or clip", async () => {
+    const long = [{ label: "Balanced", value: 3, detail: "balanced contributors", detailSecondary: "2808 hotspots" }]
+    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data: long }))
+    const { first, second } = detailPositions(html, "balanced contributors", "2808 hotspots")
+
+    // 21 characters at 12px need more than the 80px the column had.
+    expect(second - first).toBeGreaterThan(21 * 7.5)
+    // The second detail, 13 characters, still ends inside the chart.
+    const left = Number(html.match(/translate\(([\d.]+), 0\)/)?.[1])
+    expect(left + second + 13 * 7.5).toBeLessThanOrEqual(CARD_WIDTH)
   })
 })
 

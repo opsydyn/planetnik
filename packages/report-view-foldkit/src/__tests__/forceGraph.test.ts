@@ -1,0 +1,161 @@
+import { describe, expect, test } from "bun:test"
+import { Option } from "effect"
+import { HtmlServer } from "effect/ui/html"
+
+import {
+  type ForceGraphEdge,
+  type ForceGraphNode,
+  ForceGraph,
+  initialModel,
+  labelledIds,
+  layoutGraph,
+  Message,
+  update,
+} from "../graphs/forceGraph.js"
+import { serverRender } from "./serverRender.js"
+
+const node = (id: string, size = 10, href?: string): ForceGraphNode => ({
+  id,
+  label: id,
+  meta: `src/${id}.ts`,
+  size,
+  color: "#7c3aed",
+  ...(href === undefined ? {} : { href }),
+})
+
+const edge = (source: string, target: string, weight: number): ForceGraphEdge => ({
+  id: `${source}|${target}`,
+  source,
+  target,
+  weight,
+  size: weight,
+  color: "rgba(88, 28, 135, 0.4)",
+  label: `${weight} shared commits`,
+  meta: "Latest commit 2026-12-14",
+})
+
+const nodes = ["a", "b", "c", "d", "e"].map((id) => node(id))
+// Strongest first, as report-data's graph builders order them.
+const edges = [edge("a", "b", 5), edge("b", "c", 4), edge("c", "d", 3), edge("d", "e", 2), edge("a", "e", 1)]
+
+describe("force graph layout", () => {
+  test("places every linked node inside the box, clear of its edges", () => {
+    const layout = layoutGraph(nodes, edges, 902, 466)
+    expect(layout.nodes).toHaveLength(5)
+    for (const placed of layout.nodes) {
+      expect(placed.x - placed.radius).toBeGreaterThanOrEqual(0)
+      expect(placed.x + placed.radius).toBeLessThanOrEqual(902)
+      expect(placed.y - placed.radius).toBeGreaterThanOrEqual(0)
+      expect(placed.y + placed.radius).toBeLessThanOrEqual(466)
+    }
+  })
+
+  test("lands the same graph the same way every time", () => {
+    expect(layoutGraph(nodes, edges, 902, 466)).toEqual(layoutGraph(nodes, edges, 902, 466))
+  })
+
+  test("draws only the strongest links, and the nodes they touch", () => {
+    const layout = layoutGraph(nodes, edges, 902, 466, 2)
+    expect(layout.edges.map((kept) => kept.id)).toEqual(["a|b", "b|c"])
+    expect(layout.nodes.map((placed) => placed.id)).toEqual(["a", "b", "c"])
+    expect(layout.hiddenEdges).toBe(3)
+  })
+
+  test("skips links to unknown nodes and repeated links", () => {
+    const layout = layoutGraph(nodes, [edge("a", "b", 5), edge("a", "b", 5), edge("a", "zz", 4)], 902, 466)
+    expect(layout.edges).toHaveLength(1)
+    expect(layout.hiddenEdges).toBe(0)
+  })
+
+  test("labels every node of a small graph, and the biggest of a large one", () => {
+    const small = layoutGraph(nodes, edges, 902, 466).nodes
+    expect(labelledIds(small, undefined).size).toBe(5)
+
+    const many = Array.from({ length: 50 }, (_, index) => node(`n${index}`, index))
+    const ring = many.map((from, index) => edge(from.id, many[(index + 1) % many.length]!.id, 1))
+    const large = layoutGraph(many, ring, 902, 466).nodes
+    const labelled = labelledIds(large, "n0")
+    expect(labelled.size).toBeLessThanOrEqual(16)
+    expect(labelled.has("n49")).toBe(true)
+    expect(labelled.has("n0")).toBe(true)
+  })
+
+  test("leaves out a label that would cover a bigger node's", () => {
+    const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: size * 0.6 })
+    const crowded = [
+      at("big", 16, 100, 100),
+      at("near", 12, 104, 104),
+      at("far", 8, 600, 300),
+      ...Array.from({ length: 40 }, (_, index) => at(`dot${index}`, 1, 20 * index, 450)),
+    ]
+    const labelled = labelledIds(crowded, undefined)
+    expect(labelled.has("big")).toBe(true)
+    expect(labelled.has("near")).toBe(false)
+    expect(labelled.has("far")).toBe(true)
+  })
+})
+
+describe("force graph interaction", () => {
+  test("names what the pointer is over and forgets it when it leaves", () => {
+    const over = update(initialModel, Message.HoveredEdge({ id: "a|b" }))
+    expect(over.hovered).toEqual(Option.some({ kind: "edge", id: "a|b" }))
+    expect(update(over, Message.LeftItem()).hovered).toEqual(Option.none())
+  })
+
+  test("zooms within limits and resets", () => {
+    let model = initialModel
+    for (let step = 0; step < 10; step++) model = update(model, Message.ClickedZoomIn())
+    expect(model.scale).toBe(4)
+    model = update(model, Message.ClickedResetView())
+    expect(model.scale).toBe(1)
+    for (let step = 0; step < 10; step++) model = update(model, Message.ClickedZoomOut())
+    expect(model.scale).toBe(0.25)
+  })
+
+  test("pans by the distance dragged, only while the canvas is held", () => {
+    const ignored = update(initialModel, Message.MovedPointer({ x: 50, y: 50 }))
+    expect([ignored.panX, ignored.panY]).toEqual([0, 0])
+
+    const held = update(initialModel, Message.PressedCanvas({ x: 10, y: 10 }))
+    const moved = update(update(held, Message.MovedPointer({ x: 30, y: 15 })), Message.MovedPointer({ x: 40, y: 5 }))
+    expect([moved.panX, moved.panY]).toEqual([30, -5])
+    const released = update(moved, Message.ReleasedCanvas())
+    expect(update(released, Message.MovedPointer({ x: 99, y: 99 })).panX).toBe(30)
+  })
+})
+
+describe("force graph, server-rendered", () => {
+  test("draws each node and link and counts them under the graph", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
+    expect(html).toContain('data-chart="force"')
+    expect(html.match(/<circle /g)).toHaveLength(5)
+    expect(html.match(/<line /g)).toHaveLength(5)
+    expect(html).toContain("5 nodes · 5 links<")
+    expect(html).toContain("<title>5 shared commits: a ↔ b</title>")
+  })
+
+  test("says how many of the links it drew when it leaves some out", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges, maxEdges: 2 }))
+    expect(html).toContain("5 nodes · 5 links · strongest 2 links drawn of 5<")
+    expect(html.match(/<line /g)).toHaveLength(2)
+  })
+
+  test("opens a node's linked record", async () => {
+    const linked = [node("a", 10, "/contributors/a"), node("b")]
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes: linked, edges: [edge("a", "b", 1)] }))
+    expect(html).toContain('<a href="/contributors/a"><circle')
+  })
+
+  test("shows the footer note, and the empty message without a graph", async () => {
+    const noted = await serverRender(
+      HtmlServer.renderToHtml(ForceGraph, { nodes, edges, footerNote: "Showing 5 pairs." }),
+    )
+    expect(noted).toContain(">Showing 5 pairs.<")
+
+    const empty = await serverRender(
+      HtmlServer.renderToHtml(ForceGraph, { nodes: [node("a")], edges: [], emptyMessage: "Nothing to draw." }),
+    )
+    expect(empty).toContain(">Nothing to draw.<")
+    expect(empty).not.toContain("<svg")
+  })
+})

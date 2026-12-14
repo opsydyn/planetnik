@@ -1,13 +1,17 @@
-export type { CodeCityAudienceId, CodeCityAudienceMetricId, CodeCityAudiencePresentation } from "./audience.js"
+export type {
+  CodeCityAudienceId,
+  CodeCityAudienceMetricId,
+  CodeCityAudiencePresentation,
+} from "@planetnik/report-view-foldkit/codeCity/audience"
 export {
   buildCodeCityAudiencePresentation,
   getCodeCityAudiencePresentation,
   resolveCodeCityAudience,
-} from "./audience.js"
-export type { CodeCityUrlState } from "./audienceUrl.js"
-export { buildCodeCityUrl, parseCodeCityUrlState } from "./audienceUrl.js"
-export type { CodeCityBriefEvidence, CodeCityBriefFact } from "./brief.js"
-export { buildCodeCityArchitectureBrief } from "./brief.js"
+} from "@planetnik/report-view-foldkit/codeCity/audience"
+export type { CodeCityUrlState } from "@planetnik/report-view-foldkit/codeCity/audienceUrl"
+export { buildCodeCityUrl, parseCodeCityUrlState } from "@planetnik/report-view-foldkit/codeCity/audienceUrl"
+export type { CodeCityBriefEvidence, CodeCityBriefFact } from "@planetnik/report-view-foldkit/codeCity/brief"
+export { buildCodeCityArchitectureBrief } from "@planetnik/report-view-foldkit/codeCity/brief"
 export type { CodeCityArchitectureBriefProps } from "./CodeCityArchitectureBrief.js"
 export { CodeCityArchitectureBrief } from "./CodeCityArchitectureBrief.js"
 export type { CodeCityAudienceSwitchProps } from "./CodeCityAudienceSwitch.js"
@@ -22,19 +26,39 @@ export type { CodeCityViewProps } from "./CodeCityView"
 export { default as CodeCityView } from "./CodeCityView"
 
 export { CodeCityViewControls } from "./CodeCityViewControls"
-export { resolveCodeCityEvidenceHref } from "./evidence"
-export type { CodeCityDetailLevel, CodeCityKitPrimitive, CodeCityKitRecipe } from "./kitRecipe"
-export { buildCodeCityKitRecipe, resolveCodeCityDetailLevel } from "./kitRecipe"
-export type { CodeCityLensEntity, CodeCityLensId, CodeCityLensVisual } from "./lens"
-export { resolveCodeCityLens } from "./lens"
-export type { CodeCityMaterialSpec, CodeCitySurfaceTreatment } from "./materials"
-export { resolveCodeCityMaterialSpec, resolveCodeCitySurfaceTreatment } from "./materials"
-export type { CodeCityRouteResolution, CodeCityRouteState, CodeCityRouteStateInput } from "./routeState"
-export { resolveCodeCityRouteState } from "./routeState"
-export { buildCodeCityScene } from "./sceneAdapter"
-export type { CodeCityScene, CodeCitySceneEdge, CodeCitySceneNode, CodeCityScenePoint } from "./sceneTypes"
-export type { CodeCitySelection, CodeCitySelectionResult } from "./selection"
-export { resolveCodeCitySelection } from "./selection"
+export { resolveCodeCityEvidenceHref } from "@planetnik/report-view-foldkit/codeCity/evidence"
+export type {
+  CodeCityDetailLevel,
+  CodeCityKitPrimitive,
+  CodeCityKitRecipe,
+} from "@planetnik/report-view-foldkit/codeCity/kitRecipe"
+export { buildCodeCityKitRecipe, resolveCodeCityDetailLevel } from "@planetnik/report-view-foldkit/codeCity/kitRecipe"
+export type {
+  CodeCityLensEntity,
+  CodeCityLensId,
+  CodeCityLensVisual,
+} from "@planetnik/report-view-foldkit/codeCity/lens"
+export { resolveCodeCityLens } from "@planetnik/report-view-foldkit/codeCity/lens"
+export type { CodeCityMaterialSpec, CodeCitySurfaceTreatment } from "@planetnik/report-view-foldkit/codeCity/materials"
+export {
+  resolveCodeCityMaterialSpec,
+  resolveCodeCitySurfaceTreatment,
+} from "@planetnik/report-view-foldkit/codeCity/materials"
+export type {
+  CodeCityRouteResolution,
+  CodeCityRouteState,
+  CodeCityRouteStateInput,
+} from "@planetnik/report-view-foldkit/codeCity/routeState"
+export { resolveCodeCityRouteState } from "@planetnik/report-view-foldkit/codeCity/routeState"
+export { buildCodeCityScene } from "@planetnik/report-view-foldkit/codeCity/sceneAdapter"
+export type {
+  CodeCityScene,
+  CodeCitySceneEdge,
+  CodeCitySceneNode,
+  CodeCityScenePoint,
+} from "@planetnik/report-view-foldkit/codeCity/sceneTypes"
+export type { CodeCitySelection, CodeCitySelectionResult } from "@planetnik/report-view-foldkit/codeCity/selection"
+export { resolveCodeCitySelection } from "@planetnik/report-view-foldkit/codeCity/selection"
 export type {
   CodeCityStory,
   CodeCityStoryEvent,
@@ -42,18 +66,21 @@ export type {
   CodeCityStoryState,
   CodeCityStoryStep,
   CodeCityStoryStepId,
-} from "./story.js"
-export { buildCodeCityStory, reduceCodeCityStoryState } from "./story.js"
-export type { CodeCityTextureAtlas } from "./textureAtlas"
-export type { CodeCityViewMode } from "./viewMode"
-export { resolveCodeCityViewMode } from "./viewMode"
+} from "@planetnik/report-view-foldkit/codeCity/story"
+export { buildCodeCityStory, reduceCodeCityStoryState } from "@planetnik/report-view-foldkit/codeCity/story"
+export type { CodeCityTextureAtlas } from "@planetnik/report-view-foldkit/codeCity/textureAtlas"
+export type { CodeCityViewMode } from "@planetnik/report-view-foldkit/codeCity/viewMode"
+export { resolveCodeCityViewMode } from "@planetnik/report-view-foldkit/codeCity/viewMode"
 export type {
   CodeCityFallbackRowModel,
   CodeCityInspectorModel,
   CodeCityInspectorRelationshipModel,
   CodeCityInspectorUnitModel,
-} from "./viewModel"
-export { buildCodeCityFallbackRows, buildCodeCityInspectorModel } from "./viewModel"
+} from "@planetnik/report-view-foldkit/codeCity/viewModel"
+export {
+  buildCodeCityFallbackRows,
+  buildCodeCityInspectorModel,
+} from "@planetnik/report-view-foldkit/codeCity/viewModel"
 export type {
   CodeCityBuildingArchetype,
   CodeCityBuildingVisual,
@@ -65,10 +92,10 @@ export type {
   CodeCitySceneNodeVisual,
   CodeCityTexturePattern,
   CodeCityVisualContext,
-} from "./visualTokens"
+} from "@planetnik/report-view-foldkit/codeCity/visualTokens"
 export {
   buildCodeCityVisualContext,
   resolveCodeCityBuildingVisual,
   resolveCodeCityDistrictVisual,
   resolveCodeCityMaterialFamily,
-} from "./visualTokens"
+} from "@planetnik/report-view-foldkit/codeCity/visualTokens"

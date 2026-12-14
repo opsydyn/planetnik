@@ -6,8 +6,8 @@ import type { CodeCityFallbackRow } from "../CodeCityFallback.js"
 import { formatCodeCityFallbackInspectLabel } from "../CodeCityFallback.js"
 import { CodeCityInspector } from "../CodeCityInspector.js"
 import { CodeCityStoryRail } from "../CodeCityStoryRail.js"
-import type { CodeCityStory } from "../story.js"
-import type { CodeCityInspectorModel } from "../viewModel.js"
+import type { CodeCityStory } from "@planetnik/report-view-foldkit/codeCity/story"
+import type { CodeCityInspectorModel } from "@planetnik/report-view-foldkit/codeCity/viewModel"
 
 const viewSource = await Bun.file(new URL("../CodeCityView.tsx", import.meta.url)).text()
 
