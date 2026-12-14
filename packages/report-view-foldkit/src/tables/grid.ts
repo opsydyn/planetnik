@@ -14,7 +14,7 @@
  * index past the end is clamped when the page is derived.
  */
 
-import { Option, Schema } from "effect"
+import { Schema } from "effect"
 
 /**
  * The schemas live here rather than beside the island, so the types the
@@ -62,7 +62,8 @@ export type GridColumnFilter = typeof GridColumnFilter.Type
 export type GridState = Readonly<{
   query: string
   columnFilters: ReadonlyArray<GridColumnFilter>
-  sort: Option.Option<GridSort>
+  /** Sorted by the first entry, ties broken by the next, then by row order. */
+  sort: ReadonlyArray<GridSort>
   pageIndex: number
   pageSize: number
 }>
@@ -107,18 +108,56 @@ export const compareValues = (left: GridCellValue, right: GridCellValue): number
   return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: "base" })
 }
 
-/** The sort the columns declare, if any does. */
-export const initialSort = (columns: ReadonlyArray<GridColumnConfig>): Option.Option<GridSort> => {
-  const declared = columns.find((column) => column.sort !== undefined)
-  if (declared === undefined || declared.sort === undefined) return Option.none()
-  return Option.some({ field: declared.field, desc: declared.sort === "desc" })
+/** The sort the columns declare: every column with a direction, in column order. */
+export const initialSort = (columns: ReadonlyArray<GridColumnConfig>): ReadonlyArray<GridSort> =>
+  columns.flatMap((column) =>
+    column.sort === undefined ? [] : [{ field: column.field, desc: column.sort === "desc" }],
+  )
+
+/**
+ * Whether a column starts sorting descending: text starts ascending, anything
+ * else descending, judged by the first value among the first ten rows, as
+ * TanStack's `getAutoSortDir` does. Pass the rows left after searching and
+ * filtering.
+ */
+export const firstSortDesc = (rows: ReadonlyArray<GridRow>, field: string): boolean => {
+  const value = rows
+    .slice(0, 10)
+    .map((row) => row[field])
+    .find((cell) => cell != null)
+  return typeof value !== "string"
 }
 
-export const deriveGrid = (
+/**
+ * The sort after a header click, by TanStack Table 9's `toggleSorting`, which
+ * the React grid used. A plain click sorts by that column alone; a Shift-click
+ * (`multi`) adds it after the others. A column cycles from its first direction
+ * to the other, then stops sorting.
+ */
+export const toggleSort = (
+  current: ReadonlyArray<GridSort>,
+  field: string,
+  firstDesc: boolean,
+  multi: boolean,
+): ReadonlyArray<GridSort> => {
+  const existing = current.find((sort) => sort.field === field)
+  const multiMode = multi && current.length > 0
+  if (existing === undefined) {
+    return multiMode ? [...current, { field, desc: firstDesc }] : [{ field, desc: firstDesc }]
+  }
+  if (existing.desc !== firstDesc) {
+    return multiMode ? current.filter((sort) => sort.field !== field) : []
+  }
+  const turned = { field, desc: !existing.desc }
+  return multiMode ? current.map((sort) => (sort.field === field ? turned : sort)) : [turned]
+}
+
+/** The rows the search and column filters leave, in their original order. */
+export const filterRows = (
   rows: ReadonlyArray<GridRow>,
   columns: ReadonlyArray<GridColumnConfig>,
-  state: GridState,
-): GridPage => {
+  state: Pick<GridState, "query" | "columnFilters">,
+): ReadonlyArray<GridRow> => {
   const query = state.query.toLowerCase().trim()
   const searched = query === "" ? rows : rows.filter((row) => rowSearchText(row, columns).includes(query))
 
@@ -137,15 +176,26 @@ export const deriveGrid = (
             columnSearchText(row, column).includes(normalizeSearchValue(filter.value)),
           ),
         )
+  return filtered
+}
 
-  const sorted = Option.match(state.sort, {
-    onNone: () => filtered,
-    onSome: ({ field, desc }) =>
-      [...filtered].sort((left, right) => {
-        const order = compareValues(left[field] ?? null, right[field] ?? null)
-        return desc ? -order : order
-      }),
-  })
+export const deriveGrid = (
+  rows: ReadonlyArray<GridRow>,
+  columns: ReadonlyArray<GridColumnConfig>,
+  state: GridState,
+): GridPage => {
+  const filtered = filterRows(rows, columns, state)
+  // Array sort is stable, so rows every entry ties on keep their order.
+  const sorted =
+    state.sort.length === 0
+      ? filtered
+      : [...filtered].sort((left, right) => {
+          for (const { field, desc } of state.sort) {
+            const order = compareValues(left[field] ?? null, right[field] ?? null)
+            if (order !== 0) return desc ? -order : order
+          }
+          return 0
+        })
 
   // A non-positive page size means "no pagination" rather than a division by
   // zero, so the grid still renders if a caller passes 0.

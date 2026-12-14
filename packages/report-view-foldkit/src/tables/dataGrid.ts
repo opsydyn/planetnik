@@ -25,7 +25,10 @@ import {
   GridRow,
   GridRowsPayload,
   GridSort,
+  filterRows,
+  firstSortDesc,
   initialSort,
+  toggleSort,
   partialPage,
   statusTone,
 } from "./grid.js"
@@ -59,7 +62,8 @@ export const Message = UiSchema.TaggedEnum({
   TypedQuery: { value: Schema.String },
   ToggledFilters: {},
   FilteredColumn: { field: Schema.String, value: Schema.String },
-  SortedByColumn: { field: Schema.String },
+  /** `multi` is a Shift-click, which adds the column to the sort. */
+  SortedByColumn: { field: Schema.String, multi: Schema.optional(Schema.Boolean) },
   ChangedPageSize: { size: Schema.String },
   WentToPage: { index: Schema.Number },
   LoadedRows: { rows: Schema.Array(GridRow) },
@@ -105,7 +109,7 @@ export const Model = Schema.Struct({
   loadError: Schema.Option(Schema.String),
   query: Schema.String,
   columnFilters: Schema.Array(GridColumnFilter),
-  sort: Schema.Option(GridSort),
+  sort: Schema.Array(GridSort),
   showFilters: Schema.Boolean,
   pageIndex: Schema.Number,
   pageSize: Schema.Number,
@@ -137,35 +141,20 @@ const withFilter = (
   return value.trim() === "" ? without : [...without, { field, value }]
 }
 
-/**
- * Toggling a column cycles ascending, descending, unsorted — the same three
- * states the React header button cycled through.
- */
-const nextSort = (current: Option.Option<GridSort>, field: string): Option.Option<GridSort> =>
-  Option.match(current, {
-    onNone: () => Option.some({ field, desc: false }),
-    onSome: (sort) => {
-      if (sort.field !== field) return Option.some({ field, desc: false })
-      return sort.desc ? Option.none() : Option.some({ field, desc: true })
-    },
-  })
-
 const columnStyle = (column: GridColumnConfig): string => {
   const width = column.minWidth ?? 140
   return `min-width:${width}px;width:${width}px`
 }
 
-const sortIndicator = (sort: Option.Option<GridSort>, field: string): string =>
-  Option.match(sort, {
-    onNone: () => "↕",
-    onSome: (current) => (current.field !== field ? "↕" : current.desc ? "↓" : "↑"),
-  })
+const sortIndicator = (sort: ReadonlyArray<GridSort>, field: string): string => {
+  const current = sort.find((entry) => entry.field === field)
+  return current === undefined ? "↕" : current.desc ? "↓" : "↑"
+}
 
-const ariaSort = (sort: Option.Option<GridSort>, field: string): "none" | "ascending" | "descending" =>
-  Option.match(sort, {
-    onNone: () => "none",
-    onSome: (current) => (current.field !== field ? "none" : current.desc ? "descending" : "ascending"),
-  })
+const ariaSort = (sort: ReadonlyArray<GridSort>, field: string): "none" | "ascending" | "descending" => {
+  const current = sort.find((entry) => entry.field === field)
+  return current === undefined ? "none" : current.desc ? "descending" : "ascending"
+}
 
 /**
  * `disabled` as an attribute, so the served HTML has it: the server renders
@@ -306,7 +295,14 @@ export const DataGrid = Html.component({
         columnFilters: withFilter(model.columnFilters, field, value),
         pageIndex: 0,
       }),
-      SortedByColumn: ({ field }) => ({ ...model, sort: nextSort(model.sort, field) }),
+      SortedByColumn: ({ field, multi }) => {
+        const shown = filterRows(
+          Option.getOrElse(model.loaded, () => $.props.rows),
+          $.props.columns,
+          model,
+        )
+        return { ...model, sort: toggleSort(model.sort, field, firstSortDesc(shown, field), multi === true) }
+      },
       ChangedPageSize: ({ size }) => {
         const parsed = Number.parseInt(size, 10)
         return { ...model, pageSize: Number.isFinite(parsed) && parsed > 0 ? parsed : model.pageSize, pageIndex: 0 }
@@ -377,7 +373,7 @@ export const DataGrid = Html.component({
             h.button
               .class("report-grid-table__sort")
               .attrs({ type: "button", disabled: disabledWhen(busy) })
-              .on("click", Message.SortedByColumn({ field: column.field }))
+              .on("click", ({ shift }) => Message.SortedByColumn({ field: column.field, multi: shift }))
               .children(
                 h.span.children(column.headerName),
                 h.span

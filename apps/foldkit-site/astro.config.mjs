@@ -2,6 +2,7 @@
 import react from "@astrojs/react"
 import effectUi from "@opsydyn/astro-effect-ui"
 import { defineConfig, envField, fontProviders } from "astro/config"
+import icon from "astro-icon"
 
 // Strangler target for apps/site. React stays registered so unported islands
 // can be retained rather than blocking a page: astro-effect-ui claims a
@@ -42,5 +43,5 @@ export default defineConfig({
   security: { csp: false },
   experimental: { incrementalBuild: true },
   build: { concurrency: 1 },
-  integrations: [effectUi(), react()],
+  integrations: [effectUi(), react(), icon()],
 })

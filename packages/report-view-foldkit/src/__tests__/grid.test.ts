@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test"
-import { Option } from "effect"
 
 import {
   type GridColumnConfig,
@@ -9,6 +8,8 @@ import {
   deriveGrid,
   formatCell,
   initialSort,
+  firstSortDesc,
+  toggleSort,
 } from "../tables/grid.js"
 
 const columns: ReadonlyArray<GridColumnConfig> = [
@@ -35,7 +36,7 @@ const rows: ReadonlyArray<GridRow> = [
 const state = (overrides: Partial<GridState> = {}): GridState => ({
   query: "",
   columnFilters: [],
-  sort: Option.none(),
+  sort: [],
   pageIndex: 0,
   pageSize: 25,
   ...overrides,
@@ -86,11 +87,34 @@ describe("deriveGrid", () => {
   })
 
   test("sorts descending and ascending by a numeric column", () => {
-    const desc = deriveGrid(rows, columns, state({ sort: Option.some({ field: "mcCabeIndex", desc: true }) }))
+    const desc = deriveGrid(rows, columns, state({ sort: [{ field: "mcCabeIndex", desc: true }] }))
     expect(desc.rows.map((r) => r.mcCabeIndex)).toEqual([31, 25, 12, 7])
 
-    const asc = deriveGrid(rows, columns, state({ sort: Option.some({ field: "mcCabeIndex", desc: false }) }))
+    const asc = deriveGrid(rows, columns, state({ sort: [{ field: "mcCabeIndex", desc: false }] }))
     expect(asc.rows.map((r) => r.mcCabeIndex)).toEqual([7, 12, 25, 31])
+  })
+
+  test("breaks ties with the next sort, as the React grid's multi-column sort does", () => {
+    const tied: ReadonlyArray<GridRow> = [
+      { unit: "numberField", mcCabeIndex: 3 },
+      { unit: "apply", mcCabeIndex: 1 },
+      { unit: "numberField", mcCabeIndex: 9 },
+    ]
+    const page = deriveGrid(
+      tied,
+      columns,
+      state({
+        sort: [
+          { field: "unit", desc: false },
+          { field: "mcCabeIndex", desc: true },
+        ],
+      }),
+    )
+    expect(page.rows.map((r) => [r.unit, r.mcCabeIndex])).toEqual([
+      ["apply", 1],
+      ["numberField", 9],
+      ["numberField", 3],
+    ])
   })
 
   test("paginates, and clamps a page index past the end instead of showing nothing", () => {
@@ -135,12 +159,70 @@ describe("compareValues", () => {
 })
 
 describe("initialSort", () => {
-  test("takes the first column declaring a sort direction", () => {
-    expect(initialSort(columns)).toEqual(Option.some({ field: "mcCabeIndex", desc: true }))
+  test("keeps every column that declares a direction, in column order", () => {
+    expect(
+      initialSort([
+        { field: "name", headerName: "Item", sort: "asc" },
+        { field: "kind", headerName: "Kind" },
+        { field: "score", headerName: "Score", type: "number", sort: "desc" },
+      ]),
+    ).toEqual([
+      { field: "name", desc: false },
+      { field: "score", desc: true },
+    ])
   })
 
-  test("is absent when no column declares one", () => {
-    expect(initialSort([{ field: "unit", headerName: "Unit" }])).toEqual(Option.none())
+  test("is empty when no column declares one", () => {
+    expect(initialSort([{ field: "unit", headerName: "Unit" }])).toEqual([])
+  })
+})
+
+// The header click rules of TanStack Table 9, which the React grid used.
+describe("toggleSort", () => {
+  const nameThenScore = [
+    { field: "name", desc: false },
+    { field: "score", desc: true },
+  ]
+
+  test("a plain click on an unsorted column replaces the sort with its first direction", () => {
+    expect(toggleSort(nameThenScore, "kind", false, false)).toEqual([{ field: "kind", desc: false }])
+  })
+
+  test("a plain click on a sorted column keeps only it, turned round", () => {
+    expect(toggleSort(nameThenScore, "score", true, false)).toEqual([{ field: "score", desc: false }])
+  })
+
+  test("a column already turned from its first direction stops sorting", () => {
+    expect(toggleSort([{ field: "score", desc: false }], "score", true, false)).toEqual([])
+    const turned = [
+      { field: "name", desc: false },
+      { field: "score", desc: false },
+    ]
+    expect(toggleSort(turned, "score", true, true)).toEqual([{ field: "name", desc: false }])
+  })
+
+  test("a Shift-click adds a column after the others, or turns it in place", () => {
+    expect(toggleSort(nameThenScore, "kind", false, true)).toEqual([...nameThenScore, { field: "kind", desc: false }])
+    expect(toggleSort(nameThenScore, "name", false, true)).toEqual([
+      { field: "name", desc: true },
+      { field: "score", desc: true },
+    ])
+  })
+
+  test("a Shift-click with nothing sorted starts a single sort", () => {
+    expect(toggleSort([], "score", true, true)).toEqual([{ field: "score", desc: true }])
+  })
+})
+
+describe("firstSortDesc", () => {
+  test("starts text ascending and anything else descending, by the first value present", () => {
+    expect(firstSortDesc([{ unit: null }, { unit: "parse" }], "unit")).toBe(false)
+    expect(firstSortDesc([{ mcCabeIndex: 4 }], "mcCabeIndex")).toBe(true)
+  })
+
+  test("starts descending when the first ten rows have no value", () => {
+    const rows = [...Array.from({ length: 10 }, () => ({ unit: null })), { unit: "late" }]
+    expect(firstSortDesc(rows, "unit")).toBe(true)
   })
 })
 

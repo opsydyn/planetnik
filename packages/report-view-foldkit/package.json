@@ -10,7 +10,8 @@
     "./styles/charts.css": "./src/scaffold/charts.css",
     "./styles/dataGrid.css": "./src/tables/dataGrid.css",
     "./search/*": "./src/search/*.ts",
-    "./styles/globalSearch.css": "./src/search/globalSearch.css"
+    "./styles/globalSearch.css": "./src/search/globalSearch.css",
+    "./public/*": "./src/public/*.ts"
   },
   "scripts": {
     "test": "bun test",

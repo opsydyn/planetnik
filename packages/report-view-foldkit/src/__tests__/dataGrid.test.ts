@@ -27,7 +27,7 @@ describe("data grid with every row inline", () => {
     expect(Option.isNone(model.loaded)).toBe(true)
     expect(model.pageIndex).toBe(0)
     expect(model.pageSize).toBe(25)
-    expect(model.sort).toEqual(Option.some({ field: "mcCabeIndex", desc: true }))
+    expect(model.sort).toEqual([{ field: "mcCabeIndex", desc: true }])
   })
 
   test("searching and filtering return to the first page", () => {
@@ -46,17 +46,36 @@ describe("data grid with every row inline", () => {
     expect(filtered.pageIndex).toBe(0)
   })
 
-  test("a header cycles ascending, descending, unsorted", () => {
+  test("a text header cycles ascending, descending, unsorted, replacing the sort", () => {
     const sorts = story(props, (s) => {
       const seen = [s.send(Message.SortedByColumn({ field: "unit" })).model.sort]
       seen.push(s.send(Message.SortedByColumn({ field: "unit" })).model.sort)
       seen.push(s.send(Message.SortedByColumn({ field: "unit" })).model.sort)
       return seen
     })
-    expect(sorts).toEqual([
-      Option.some({ field: "unit", desc: false }),
-      Option.some({ field: "unit", desc: true }),
-      Option.none(),
+    expect(sorts).toEqual([[{ field: "unit", desc: false }], [{ field: "unit", desc: true }], []])
+  })
+
+  // TanStack, behind the React grid, starts a column of numbers descending.
+  test("a number header cycles descending, ascending, unsorted", () => {
+    const unsorted: ReadonlyArray<GridColumnConfig> = [
+      { field: "unit", headerName: "Unit" },
+      { field: "mcCabeIndex", headerName: "McCabe", type: "number" },
+    ]
+    const sorts = story({ rows: rows(3), columns: unsorted }, (s) => {
+      const seen = [s.send(Message.SortedByColumn({ field: "mcCabeIndex" })).model.sort]
+      seen.push(s.send(Message.SortedByColumn({ field: "mcCabeIndex" })).model.sort)
+      seen.push(s.send(Message.SortedByColumn({ field: "mcCabeIndex" })).model.sort)
+      return seen
+    })
+    expect(sorts).toEqual([[{ field: "mcCabeIndex", desc: true }], [{ field: "mcCabeIndex", desc: false }], []])
+  })
+
+  test("a Shift-click adds to the sort the columns declared", () => {
+    const sort = story(props, (s) => s.send(Message.SortedByColumn({ field: "unit", multi: true })).model.sort)
+    expect(sort).toEqual([
+      { field: "mcCabeIndex", desc: true },
+      { field: "unit", desc: false },
     ])
   })
 
