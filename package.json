@@ -35,7 +35,6 @@
   "devDependencies": {
     "@effect/language-service": "catalog:effect",
     "@emnapi/runtime": "^1.11.3",
-    "@foldkit/oxlint-plugin": "0.15.4",
     "@types/bun": "^1.4.4",
     "@types/node": "^26.6.5",
     "knip": "^6.43.0",

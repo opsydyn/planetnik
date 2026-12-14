@@ -1,5 +1,5 @@
 /*
- * Chart chrome for the FoldKit islands.
+ * Chart chrome for the Effect UI islands.
  *
  * The React charts carried this inside `ChartCard` as inline styles plus a
  * loading skeleton. The islands render at their final size on the server, so

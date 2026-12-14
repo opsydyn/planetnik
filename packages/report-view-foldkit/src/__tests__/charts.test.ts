@@ -1,0 +1,96 @@
+import { describe, expect, test } from "bun:test"
+import { Option } from "effect"
+import { HtmlServer } from "effect/ui/html"
+
+import * as Distribution from "../charts/distribution.js"
+import * as Donut from "../charts/donut.js"
+import * as HorizontalBar from "../charts/horizontalBar.js"
+import * as Scatter from "../charts/scatter.js"
+import { serverRender } from "./serverRender.js"
+
+describe("chart hover state", () => {
+  test("follows the pointer onto a mark and clears when it leaves", () => {
+    const hovered = HorizontalBar.update(Option.none(), HorizontalBar.Message.HoveredBar({ index: 2 }))
+    expect(hovered).toEqual(Option.some(2))
+    expect(HorizontalBar.update(hovered, HorizontalBar.Message.LeftBar())).toEqual(Option.none())
+
+    expect(Donut.update(Option.none(), Donut.Message.HoveredSlice({ index: 1 }))).toEqual(Option.some(1))
+    expect(Distribution.update(Option.some(1), Distribution.Message.LeftChart())).toEqual(Option.none())
+    expect(Scatter.update(Option.none(), Scatter.Message.HoveredPoint({ index: 0 }))).toEqual(Option.some(0))
+  })
+})
+
+describe("donut chart, server-rendered", () => {
+  const data = [
+    { label: "low", value: 30 },
+    { label: "high", value: 10 },
+  ]
+
+  test("draws a slice per item, each named by a native tooltip", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(Donut.Donut, { data, valueLabel: "units" }))
+
+    expect(html).toContain('data-testid="donut-slice-0"')
+    expect(html).toContain('data-testid="donut-slice-1"')
+    expect(html).toContain("<title>low: 30 units</title>")
+  })
+
+  test("titles itself 'Breakdown' and shows each item's share", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(Donut.Donut, { data }))
+
+    expect(html).toContain('aria-label="Breakdown"')
+    expect(html).toContain("75.0%")
+    expect(html).toContain("25.0%")
+  })
+})
+
+describe("distribution chart, server-rendered", () => {
+  const data = [
+    { label: "1-5", value: 120, detail: "120 units", detailSecondary: "40%" },
+    { label: "26+ (very complex)", value: 4, detail: "4 units" },
+  ]
+
+  test("draws a bar per bucket with its readout as a tooltip", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data }))
+
+    expect(html).toContain('data-testid="distribution-bar-0"')
+    expect(html).toContain("<title>1-5: 120 units · 40%</title>")
+  })
+
+  test("shows no readout until a bucket is hovered", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data }))
+
+    expect(html).not.toContain('data-testid="chart-readout"')
+  })
+})
+
+describe("scatter plot, server-rendered", () => {
+  const data = [
+    { x: 20, y: 3, label: "small" },
+    { x: 400, y: 30, label: "risky" },
+  ]
+
+  test("colours a point past either threshold in the risk colour", async () => {
+    const html = await serverRender(
+      HtmlServer.renderToHtml(Scatter.Scatter, {
+        data,
+        xLabel: "Lines of Code",
+        yLabel: "McCabe Index",
+        thresholdX: 50,
+        thresholdY: 10,
+      }),
+    )
+
+    const point = (index: number) =>
+      html.match(new RegExp(`<circle[^>]*data-testid="scatter-point-${index}"[^>]*>`))?.[0]
+    expect(point(0)).not.toContain("--chart-red")
+    expect(point(1)).toContain("--chart-red")
+  })
+
+  test("titles itself from its axes when no title is given", async () => {
+    const html = await serverRender(
+      HtmlServer.renderToHtml(Scatter.Scatter, { data, xLabel: "Lines of Code", yLabel: "McCabe Index" }),
+    )
+
+    expect(html).toContain("<title>McCabe Index against Lines of Code</title>")
+  })
+})

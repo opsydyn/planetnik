@@ -9,11 +9,11 @@
 import { arc } from "@opsydyn/foldkit-viz/shape/arc"
 import { pie } from "@opsydyn/foldkit-viz/shape/pie"
 import { Option, Schema } from "effect"
-import type { Document, Html, HtmlBuilder } from "foldkit/html"
-import { defineMessageUnion } from "foldkit/message"
-import { defineView } from "foldkit/submodel"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 
 import { chartColors, seriesColor } from "../scaffold/palette.js"
+import { accessibleName } from "../scaffold/render.js"
 
 const SIZE = 260
 const THICKNESS = 40
@@ -23,189 +23,150 @@ const LEGEND_LIMIT = 10
 export const Item = Schema.Struct({ label: Schema.String, value: Schema.Number })
 export type Item = typeof Item.Type
 
-export type Props = Readonly<{
-  data: ReadonlyArray<Item>
-  title?: string
-  description?: string
-  valueLabel?: string
-  noMeta?: boolean | ""
-}>
+export const Props = Schema.Struct({
+  data: Schema.Array(Item),
+  title: Schema.optionalKey(Schema.String),
+  description: Schema.optionalKey(Schema.String),
+  valueLabel: Schema.optionalKey(Schema.String),
+})
+export type Props = typeof Props.Type
 
-export const Message = defineMessageUnion({
+export const Message = UiSchema.TaggedEnum({
   HoveredSlice: { index: Schema.Number },
   LeftChart: {},
 })
 export type Message = typeof Message.Type
 
-export const Model = Schema.Struct({
-  title: Schema.String,
-  description: Schema.String,
-  valueLabel: Schema.String,
-  data: Schema.Array(Item),
-  active: Schema.Option(Schema.Number),
-})
+/** The slice under the pointer, if any. */
+export const Model = Schema.Option(Schema.Number)
 export type Model = typeof Model.Type
 
-export const init = (props: Props) => ({
-  model: {
-    title: props.title ?? "Breakdown",
-    description: props.description ?? "",
-    valueLabel: props.valueLabel ?? "total",
-    data: props.data,
-    active: Option.none<number>(),
-  },
-})
-
-export const update = (model: Model, message: Message) =>
+export const update = (_active: Model, message: Message): Model =>
   Message.match(message, {
-    HoveredSlice: ({ index }) => ({ model: { ...model, active: Option.some(index) } }),
-    LeftChart: () => ({ model: { ...model, active: Option.none<number>() } }),
+    HoveredSlice: ({ index }) => Option.some(index),
+    LeftChart: () => Option.none(),
   })
 
 const share = (value: number, total: number): number => (total > 0 ? (value / total) * 100 : 0)
 
 /** Label and value for a slice, as a native tooltip. */
-const sliceText = (model: Model, index: number): string => {
-  const item = model.data[index]
-  if (item === undefined) return ""
-  return `${item.label}: ${item.value.toLocaleString()}${model.valueLabel === "" ? "" : ` ${model.valueLabel}`}`
-}
+const sliceText = (item: Item, valueLabel: string): string =>
+  `${item.label}: ${item.value.toLocaleString()}${valueLabel === "" ? "" : ` ${valueLabel}`}`
 
-export const view = (model: Model, h: HtmlBuilder<Message>): Document => {
-  const total = model.data.reduce((running, item) => running + item.value, 0)
-  const radius = SIZE / 2
-  const innerRadius = Math.max(radius - THICKNESS, radius * 0.58)
-  const arcs = pie([...model.data], { value: (item) => item.value, sort: null, padAngle: PAD_ANGLE })
+export const Donut = Html.component({
+  name: "Donut",
+  props: Props,
+  model: Model,
+  message: Message,
+}).make({
+  init: () => Option.none(),
+  update: ($, message) => update($.model, message),
+  view: (h, active) => {
+    const { data, description } = h.props
+    const title = h.props.title ?? "Breakdown"
+    const valueLabel = h.props.valueLabel ?? "total"
+    const total = data.reduce((running, item) => running + item.value, 0)
+    const radius = SIZE / 2
+    const innerRadius = Math.max(radius - THICKNESS, radius * 0.58)
+    const arcs = pie([...data], { value: (item) => item.value, sort: null, padAngle: PAD_ANGLE })
+    const isActive = (index: number): boolean => Option.contains(active, index)
 
-  const active = (index: number): boolean =>
-    Option.getOrElse(
-      Option.map(model.active, (current) => current === index),
-      () => false,
-    )
-
-  const slices: ReadonlyArray<Html> = arcs.map((datum, index) =>
-    h.path(
-      [
-        h.D(
-          arc({
+    const slices = arcs.map((datum, index) =>
+      h
+        .el("path")
+        .attrs({
+          d: arc({
             innerRadius,
             // The hovered slice lifts slightly, which is the hover affordance the
             // visx version got from its tooltip following the cursor.
-            outerRadius: active(index) ? radius : radius - 4,
+            outerRadius: isActive(index) ? radius : radius - 4,
             startAngle: datum.startAngle,
             endAngle: datum.endAngle,
             padAngle: datum.padAngle,
           }),
-        ),
-        h.Fill(seriesColor(index)),
-        h.Attribute("data-testid", `donut-slice-${index}`),
-        h.OnMouseEnter(Message.HoveredSlice({ index })),
-        h.OnMouseLeave(Message.LeftChart()),
-      ],
-      // A native tooltip, so a slice still names itself when the chart ships
-      // without a runtime and the hover lift cannot happen.
-      [h.title([], [sliceText(model, index)])],
-    ),
-  )
+          fill: seriesColor(index),
+          "data-testid": `donut-slice-${index}`,
+        })
+        .on("pointerenter", Message.HoveredSlice({ index }))
+        .on("pointerleave", Message.LeftChart())
+        // A native tooltip, so a slice still names itself when the chart ships
+        // without a runtime and the hover lift cannot happen.
+        .children(h.el("title").children(sliceText(datum.data, valueLabel))),
+    )
 
-  const centre: ReadonlyArray<Html> = [
-    h.text(
-      [
-        h.TextAnchor("middle"),
-        h.Attribute("dominant-baseline", "central"),
-        h.FontSize("18"),
-        h.FontWeight("700"),
-        h.Fill(chartColors.text),
-        h.Dy("-6"),
-        h.Attribute("aria-hidden", "true"),
-      ],
-      [total.toLocaleString()],
-    ),
-    h.text(
-      [
-        h.TextAnchor("middle"),
-        h.Attribute("dominant-baseline", "central"),
-        h.FontSize("10"),
-        h.Fill(chartColors.textMuted),
-        h.Dy("12"),
-        h.Attribute("aria-hidden", "true"),
-      ],
-      [model.valueLabel],
-    ),
-  ]
+    const centreText = (text: string, attrs: Readonly<{ size: string; fill: string; dy: string; weight?: string }>) =>
+      h
+        .el("text")
+        .attrs({
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          "font-size": attrs.size,
+          "font-weight": attrs.weight,
+          fill: attrs.fill,
+          dy: attrs.dy,
+          "aria-hidden": "true",
+        })
+        .children(text)
 
-  const legend: ReadonlyArray<Html> = [
-    ...model.data
-      .slice(0, LEGEND_LIMIT)
-      .map((item, index) =>
-        h.li(
-          [
-            h.Class("chart-legend__item"),
-            h.Attribute("data-active", active(index) ? "true" : "false"),
-            h.OnMouseEnter(Message.HoveredSlice({ index })),
-            h.OnMouseLeave(Message.LeftChart()),
-          ],
-          [
-            h.span([h.Class("chart-legend__swatch"), h.Attribute("style", `background:${seriesColor(index)}`)], []),
-            h.span([h.Class("chart-legend__label")], [item.label]),
-            h.span([h.Class("chart-legend__value")], [`${share(item.value, total).toFixed(1)}%`]),
-          ],
-        ),
+    const legend = [
+      ...data.slice(0, LEGEND_LIMIT).map((item, index) =>
+        h.li
+          .class("chart-legend__item")
+          .attr("data-active", isActive(index) ? "true" : "false")
+          .on("pointerenter", Message.HoveredSlice({ index }))
+          .on("pointerleave", Message.LeftChart())
+          .children(
+            h.span.class("chart-legend__swatch").attr("style", `background:${seriesColor(index)}`),
+            h.span.class("chart-legend__label").children(item.label),
+            h.span.class("chart-legend__value").children(`${share(item.value, total).toFixed(1)}%`),
+          ),
       ),
-    ...(model.data.length > LEGEND_LIMIT
-      ? [h.li([h.Class("chart-legend__more")], [`+${model.data.length - LEGEND_LIMIT} more`])]
-      : []),
-  ]
+      data.length > LEGEND_LIMIT
+        ? h.li.class("chart-legend__more").children(`+${data.length - LEGEND_LIMIT} more`)
+        : null,
+    ]
 
-  return {
-    title: model.title,
-    body: h.figure(
-      [h.Attribute("data-chart", "donut"), h.Class("chart-donut")],
-      [
-        h.svg(
-          [
-            h.ViewBox(`0 0 ${SIZE} ${SIZE}`),
-            h.Attribute("style", `width:100%;max-width:${SIZE}px;height:auto`),
-            h.PreserveAspectRatio("xMidYMid meet"),
-            h.Role("img"),
-            h.AriaLabel(model.description === "" ? model.title : `${model.title}. ${model.description}`),
-          ],
-          [
-            h.title([], [model.title]),
-            ...(model.description === "" ? [] : [h.desc([], [model.description])]),
-            h.g([h.Transform(`translate(${radius}, ${radius})`)], [...slices, ...centre]),
-          ],
-        ),
-        h.ul([h.Class("chart-legend")], [...legend]),
-        h.table(
-          [h.Attribute("data-chart-table", "true"), h.Class("chart-data-table")],
-          [
-            h.caption([], [model.title]),
-            h.tbody(
-              [],
-              model.data.map((item) =>
-                h.tr(
-                  [],
-                  [
-                    h.th([h.Scope("row")], [item.label]),
-                    h.td([], [item.value.toLocaleString()]),
-                    h.td([], [`${share(item.value, total).toFixed(1)}%`]),
-                  ],
+    return h.figure
+      .class("chart-donut")
+      .attr("data-chart", "donut")
+      .children(
+        h
+          .el("svg")
+          .attrs({
+            viewBox: `0 0 ${SIZE} ${SIZE}`,
+            style: `width:100%;max-width:${SIZE}px;height:auto`,
+            preserveAspectRatio: "xMidYMid meet",
+            role: "img",
+            "aria-label": accessibleName(title, description),
+          })
+          .children(
+            h.el("title").children(title),
+            description === undefined || description === "" ? null : h.el("desc").children(description),
+            h
+              .el("g")
+              .attrs({ transform: `translate(${radius}, ${radius})` })
+              .children(
+                ...slices,
+                centreText(total.toLocaleString(), { size: "18", weight: "700", fill: chartColors.text, dy: "-6" }),
+                centreText(valueLabel, { size: "10", fill: chartColors.textMuted, dy: "12" }),
+              ),
+          ),
+        h.ul.class("chart-legend").children(...legend),
+        h.table
+          .class("chart-data-table")
+          .attr("data-chart-table", "true")
+          .children(
+            h.caption.children(title),
+            h.tbody.children(
+              ...data.map((item) =>
+                h.tr.children(
+                  h.th.attr("scope", "row").children(item.label),
+                  h.td.children(item.value.toLocaleString()),
+                  h.td.children(`${share(item.value, total).toFixed(1)}%`),
                 ),
               ),
             ),
-          ],
-        ),
-      ],
-    ),
-  }
-}
-
-/**
- * The same view, branded for embedding under `h.submodel`.
- *
- * A `definePage` owner composes these four components into one application so
- * the page server-renders; an island calls `view` directly. Both paths run the
- * same code, so neither can drift from the other.
- */
-export const body = defineView<Model, Message>((model, h) => view(model, h).body)
+          ),
+      )
+  },
+})

@@ -11,7 +11,6 @@ import { defineConfig } from "oxlint"
  */
 export default defineConfig({
   plugins: ["typescript", "react", "jsx-a11y"],
-  jsPlugins: [{ name: "foldkit", specifier: "@foldkit/oxlint-plugin" }],
   categories: {
     correctness: "error",
     suspicious: "error",
@@ -42,7 +41,7 @@ export default defineConfig({
     // Biome had `noExplicitAny` off.
     "typescript/no-explicit-any": "off",
 
-    // --- Backlog: findings in the React islands the FoldKit port replaces ---
+    // --- Backlog: findings in the React islands the Effect UI port replaces ---
     // Downgraded rather than fixed, because fixing them means changing effect,
     // ref and accessibility behaviour in code that ships today, which is a
     // separate change from swapping the linter. Counts are as at 2026-11-11.
@@ -65,20 +64,6 @@ export default defineConfig({
     "react-hooks/exhaustive-deps": "warn", // 1
   },
   overrides: [
-    {
-      // FoldKit application conventions, for the islands replacing React.
-      files: ["packages/report-view-foldkit/**/*.ts", "apps/foldkit-site/src/**/*.ts"],
-      rules: {
-        "foldkit/no-noop-message": "error",
-        "foldkit/got-submodel-message-name": "error",
-        "foldkit/got-prefix-requires-submodel-payload": "error",
-        "foldkit/no-empty-object-tagged-call": "error",
-        "foldkit/prefer-callable-message-constructor": "error",
-        "foldkit/command-binding-matches-name": "error",
-        "foldkit/no-module-level-mutable-state": "error",
-        "foldkit/mount-factory-must-use-element": "error",
-      },
-    },
     {
       // Carried over from biome.json: charts attach pointer handlers to SVG
       // shapes, which have no interactive role to assign.

@@ -8,18 +8,17 @@ import Scatter from "../../apps/scatter/app"
 import Dashboard from "../../layouts/Dashboard.astro"
 import { complexityFlags, type Unit } from "../../lib/complexityData"
 
-// The island version: four FoldKit islands composed by Astro. Its
+// The island version: four Effect UI islands composed by Astro. Its
 // server-rendered counterpart at /units/complexity-ssr prepares its data with
 // the same function, so the only difference between the two pages is delivery.
 //
-// Every island is pre-rendered (`lazyApp(load, { prerender: true })`), so its
-// markup is in the HTML. The three charts are read, not used, so they take no
-// client directive: Astro emits no island and no script for them, and each mark
-// keeps its hover text as a native `<title>`. Only the grid is interactive, and
-// it is `client:visible`, so the page loads no JavaScript until the reader
-// scrolls to the table. `client:interaction` was measured for the grid and was
-// slower from a tap to a working search box; see
-// docs/astro-foldkit-optimisation-plan.md.
+// astro-effect-ui renders every island on the server, so each one's markup is
+// in the HTML. The three charts are read, not used, so they take no client
+// directive: Astro emits no island and no script for them, and each mark keeps
+// its hover text as a native `<title>`. Only the grid is interactive, and it is
+// `client:visible`, so the page loads no JavaScript until the reader scrolls
+// to the table. `client:interaction` was measured for the grid and was slower
+// from a tap to a working search box; see docs/astro-foldkit-optimisation-plan.md.
 const summary = await getEntry("analysis", "summary")
 const units = await getCollection("units")
 const projectName = summary?.data.metadata.name ?? "Unknown"
@@ -38,7 +37,6 @@ const data = complexityFlags(units.map((unit) => unit.data as Unit), projectName
       valueLabel="units"
       data={data.risk}
       description={data.riskHelp}
-      noMeta
     />
   </section>
 
@@ -48,7 +46,6 @@ const data = complexityFlags(units.map((unit) => unit.data as Unit), projectName
       title="McCabe complexity distribution"
       data={data.distribution}
       description={data.distributionHelp}
-      noMeta
     />
   </section>
 
@@ -62,7 +59,6 @@ const data = complexityFlags(units.map((unit) => unit.data as Unit), projectName
       thresholdY={10}
       data={data.scatter}
       description={data.scatterHelp}
-      noMeta
     />
   </section>
 
@@ -77,7 +73,6 @@ const data = complexityFlags(units.map((unit) => unit.data as Unit), projectName
       rowsUrl={data.gridRowsUrl}
       columns={data.gridColumns}
       client:visible
-      noMeta
     />
   </section>
 </Dashboard>

@@ -2,7 +2,7 @@
  * Chart colour tokens.
  *
  * Ported from `apps/site/src/components/charts/theme.ts`: the same CSS custom
- * properties, so a FoldKit chart and the React chart it replaces pick up the
+ * properties, so an Effect UI chart and the React chart it replaces pick up the
  * same palette from the same stylesheet and follow the theme switcher without
  * either knowing about it.
  */

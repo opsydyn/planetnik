@@ -2,30 +2,23 @@
 export const prerender = true
 
 import { getCollection, getEntry } from "astro:content"
-import { resolvePageDocument } from "@opsydyn/astro-foldkit/server"
 
-import ComplexityPage from "../../apps/complexityPage/page"
+import ComplexityPage from "../../apps/complexityPage/app"
 import Dashboard from "../../layouts/Dashboard.astro"
 import { complexityFlags, type Unit } from "../../lib/complexityData"
 
-// Same data as /units/complexity. The difference is the delivery: one FoldKit
-// application owns this document, so the server renders it and the browser
-// hydrates that exact DOM, instead of four islands that start empty.
+// Same data as /units/complexity. The difference is the delivery: one Effect UI
+// component owns the report, so the server renders it whole and the browser
+// hydrates that exact DOM, each of the four children adopting its served Model,
+// instead of four islands Astro composes.
 const summary = await getEntry("analysis", "summary")
 const units = await getCollection("units")
 const projectName = summary?.data.metadata.name ?? "Unknown"
 
 const flags = complexityFlags(units.map((unit) => unit.data as Unit), projectName)
-
-const document = await resolvePageDocument(ComplexityPage, {
-  request: Astro.request,
-  url: Astro.url,
-  params: Astro.params,
-  props: { flags },
-})
 ---
 
-<Dashboard title={document.title}>
+<Dashboard title="Conditional Complexity" projectName={projectName}>
   <ComplexityPage client:load flags={flags} />
 </Dashboard>
 
