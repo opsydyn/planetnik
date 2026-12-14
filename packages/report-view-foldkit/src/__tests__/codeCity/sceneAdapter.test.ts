@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { CodeCityModel, CodeCitySignals } from "@planetnik/common"
-import { buildCodeCityScene } from "../../index.js"
+import { buildCodeCityScene } from "../../codeCity/sceneAdapter.js"
 
 const signals = (loc: number): CodeCitySignals => ({
   footprint: { loc, buildingCount: 1 },

@@ -4,13 +4,13 @@ import {
   buildCodeCityAudiencePresentation,
   type CodeCityAudienceId,
   getCodeCityAudiencePresentation,
-} from "./audience.js"
+} from "@planetnik/report-view-foldkit/codeCity/audience"
 import {
   buildCodeCityUrl,
   resolveCodeCityInitialUrlState,
   resolveCodeCityPostHydrationUrlState,
-} from "./audienceUrl.js"
-import { buildCodeCityArchitectureBrief } from "./brief.js"
+} from "@planetnik/report-view-foldkit/codeCity/audienceUrl"
+import { buildCodeCityArchitectureBrief } from "@planetnik/report-view-foldkit/codeCity/brief"
 import type { CodeCityBriefCopyStatus } from "./CodeCityArchitectureBrief.js"
 import { CodeCityArchitectureBrief } from "./CodeCityArchitectureBrief.js"
 import { CodeCityAudienceSwitch } from "./CodeCityAudienceSwitch.js"
@@ -19,11 +19,11 @@ import { CodeCityFallback } from "./CodeCityFallback.js"
 import { CodeCityInspector } from "./CodeCityInspector.js"
 import { CodeCityStoryRail } from "./CodeCityStoryRail.js"
 import { CodeCityViewControls } from "./CodeCityViewControls.js"
-import type { CodeCityLensId, CodeCityLensVisual } from "./lens.js"
-import { resolveCodeCityLens } from "./lens.js"
-import { buildCodeCityScene } from "./sceneAdapter.js"
-import type { CodeCitySelection } from "./selection.js"
-import { resolveCodeCitySelection } from "./selection.js"
+import type { CodeCityLensId, CodeCityLensVisual } from "@planetnik/report-view-foldkit/codeCity/lens"
+import { resolveCodeCityLens } from "@planetnik/report-view-foldkit/codeCity/lens"
+import { buildCodeCityScene } from "@planetnik/report-view-foldkit/codeCity/sceneAdapter"
+import type { CodeCitySelection } from "@planetnik/report-view-foldkit/codeCity/selection"
+import { resolveCodeCitySelection } from "@planetnik/report-view-foldkit/codeCity/selection"
 import {
   buildCodeCityStory,
   type CodeCityStory,
@@ -31,10 +31,13 @@ import {
   type CodeCityStoryState,
   type CodeCityStoryStepId,
   reduceCodeCityStoryState,
-} from "./story.js"
-import { type CodeCityViewMode, resolveCodeCityViewMode } from "./viewMode.js"
-import { buildCodeCityFallbackRows, buildCodeCityInspectorModel } from "./viewModel.js"
-import "./CodeCityView.css"
+} from "@planetnik/report-view-foldkit/codeCity/story"
+import { type CodeCityViewMode, resolveCodeCityViewMode } from "@planetnik/report-view-foldkit/codeCity/viewMode"
+import {
+  buildCodeCityFallbackRows,
+  buildCodeCityInspectorModel,
+} from "@planetnik/report-view-foldkit/codeCity/viewModel"
+import "@planetnik/report-view-foldkit/styles/codeCity.css"
 
 export type CodeCityViewProps = {
   readonly model: CodeCityModel

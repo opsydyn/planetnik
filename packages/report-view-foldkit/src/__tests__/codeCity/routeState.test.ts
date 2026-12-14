@@ -5,7 +5,7 @@ import {
   type CodeCityModel,
   type CodeCitySnapshotInput,
 } from "@planetnik/common"
-import { type CodeCityRouteResolution, resolveCodeCityRouteState } from "../routeState.js"
+import { type CodeCityRouteResolution, resolveCodeCityRouteState } from "../../codeCity/routeState.js"
 
 const snapshotInput = (overrides: Partial<CodeCitySnapshotInput> = {}): CodeCitySnapshotInput => ({
   context: {

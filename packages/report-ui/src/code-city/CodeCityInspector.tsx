@@ -1,4 +1,4 @@
-import type { CodeCityInspectorModel } from "./viewModel.js"
+import type { CodeCityInspectorModel } from "@planetnik/report-view-foldkit/codeCity/viewModel"
 
 export type CodeCityInspectorProps = {
   readonly inspector: CodeCityInspectorModel | null

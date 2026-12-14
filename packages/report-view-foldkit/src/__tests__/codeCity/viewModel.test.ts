@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { CodeCityModel, CodeCitySignals } from "@planetnik/common"
-import { getCodeCityAudiencePresentation } from "../audience.js"
-import { buildCodeCityFallbackRows, buildCodeCityInspectorModel } from "../viewModel.js"
+import { getCodeCityAudiencePresentation } from "../../codeCity/audience.js"
+import { buildCodeCityFallbackRows, buildCodeCityInspectorModel } from "../../codeCity/viewModel.js"
 
 const signals = (overrides: Partial<CodeCitySignals> = {}): CodeCitySignals => ({
   footprint: { loc: 240, buildingCount: 1 },

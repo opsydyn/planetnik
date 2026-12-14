@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test"
 import { InstancedMesh, Mesh, type MeshStandardMaterial, RepeatWrapping, Scene as ThreeScene } from "three"
-import type { CodeCityLensVisual } from "../lens.js"
-import { resolveCodeCityMaterialSpec } from "../materials.js"
-import type { CodeCityScene } from "../sceneTypes.js"
-import type { CodeCitySelectionResult } from "../selection.js"
-import { createCodeCityKitRenderer } from "../threeKit.js"
+import type { CodeCityLensVisual } from "../../codeCity/lens.js"
+import { resolveCodeCityMaterialSpec } from "../../codeCity/materials.js"
+import type { CodeCityScene } from "../../codeCity/sceneTypes.js"
+import type { CodeCitySelectionResult } from "../../codeCity/selection.js"
+import { createCodeCityKitRenderer } from "../../codeCity/threeKit.js"
 import {
   CODE_CITY_CAMERA_CONFIG,
   canCreateWebGLRenderer,
   resolveCodeCityHighlightedRouteIds,
   resolveCodeCityRouteSelectionId,
   resolveCodeCityVisibleLabelIds,
-} from "../threeRenderer.js"
+} from "../../codeCity/threeRenderer.js"
 
 const districtVisual = {
   kind: "district" as const,

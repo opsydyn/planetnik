@@ -4,7 +4,7 @@ import {
   buildCodeCityAudiencePresentation,
   getCodeCityAudiencePresentation,
   resolveCodeCityAudience,
-} from "../audience.js"
+} from "../../codeCity/audience.js"
 
 const modelFixture = (options: { readonly missingOptionalShards?: readonly string[] } = {}): CodeCityModel => ({
   contractVersion: 1,

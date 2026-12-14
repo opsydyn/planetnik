@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { resolveCodeCityEvidenceHref } from "../evidence.js"
+import { resolveCodeCityEvidenceHref } from "../../codeCity/evidence.js"
 
 describe("resolveCodeCityEvidenceHref", () => {
   test("returns null for a missing evidence route", () => {

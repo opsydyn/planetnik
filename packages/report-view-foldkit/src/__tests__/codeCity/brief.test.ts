@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import type { CodeCityModel, CodeCitySignals } from "@planetnik/common"
-import { getCodeCityAudiencePresentation } from "../audience.js"
-import { buildCodeCityArchitectureBrief } from "../brief.js"
-import type { CodeCityStory } from "../story.js"
+import { getCodeCityAudiencePresentation } from "../../codeCity/audience.js"
+import { buildCodeCityArchitectureBrief } from "../../codeCity/brief.js"
+import type { CodeCityStory } from "../../codeCity/story.js"
 
 const signals = (loc: number): CodeCitySignals => ({
   footprint: { loc, buildingCount: 1 },

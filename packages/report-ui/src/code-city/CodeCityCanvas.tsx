@@ -1,13 +1,13 @@
 import { forwardRef, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react"
-import type { CodeCityLensVisual } from "./lens.js"
-import type { CodeCityScene } from "./sceneTypes.js"
-import type { CodeCitySelectionResult } from "./selection.js"
+import type { CodeCityLensVisual } from "@planetnik/report-view-foldkit/codeCity/lens"
+import type { CodeCityScene } from "@planetnik/report-view-foldkit/codeCity/sceneTypes"
+import type { CodeCitySelectionResult } from "@planetnik/report-view-foldkit/codeCity/selection"
 import type {
   CodeCityRendererController,
   CodeCityRendererPresentation,
   CodeCityRendererStatus,
   CodeCityRendererUnavailableReason,
-} from "./threeRenderer.js"
+} from "@planetnik/report-view-foldkit/codeCity/threeRenderer"
 
 export type CodeCityCanvasUnavailableReason = CodeCityRendererUnavailableReason | "renderer-module-unavailable"
 
@@ -96,7 +96,7 @@ function CodeCityCanvasInner(
     let controller: CodeCityRendererController | null = null
     setStatus("pending")
 
-    void import("./threeRenderer.js")
+    void import("@planetnik/report-view-foldkit/codeCity/threeRenderer")
       .then(({ createCodeCityRenderer }) => {
         if (cancelled || !canvasRef.current) return
         controller = createCodeCityRenderer({

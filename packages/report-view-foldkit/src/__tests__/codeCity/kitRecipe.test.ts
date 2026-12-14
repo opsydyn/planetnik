@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { buildCodeCityKitRecipe, resolveCodeCityDetailLevel } from "../../index.js"
-import type { CodeCitySceneNode } from "../sceneTypes.js"
-import type { CodeCityBuildingArchetype, CodeCityLandmarkTier } from "../visualTokens.js"
+import { buildCodeCityKitRecipe, resolveCodeCityDetailLevel } from "../../codeCity/kitRecipe.js"
+import type { CodeCitySceneNode } from "../../codeCity/sceneTypes.js"
+import type { CodeCityBuildingArchetype, CodeCityLandmarkTier } from "../../codeCity/visualTokens.js"
 
 const district = (tier: CodeCityLandmarkTier = "none"): CodeCitySceneNode => ({
   id: "district:core",

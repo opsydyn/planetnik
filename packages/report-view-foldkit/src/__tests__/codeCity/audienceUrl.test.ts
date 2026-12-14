@@ -4,7 +4,7 @@ import {
   parseCodeCityUrlState,
   resolveCodeCityInitialUrlState,
   resolveCodeCityPostHydrationUrlState,
-} from "../audienceUrl.js"
+} from "../../codeCity/audienceUrl.js"
 
 describe("Code City audience URL state", () => {
   test("ignores unsupported audience and story values", () => {

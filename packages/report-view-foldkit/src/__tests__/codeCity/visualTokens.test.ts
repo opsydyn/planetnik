@@ -5,7 +5,7 @@ import {
   resolveCodeCityBuildingVisual,
   resolveCodeCityDistrictVisual,
   resolveCodeCityMaterialFamily,
-} from "../visualTokens.js"
+} from "../../codeCity/visualTokens.js"
 
 const signals = (loc: number, unitCount = 0): CodeCitySignals => ({
   footprint: { loc, buildingCount: 1 },

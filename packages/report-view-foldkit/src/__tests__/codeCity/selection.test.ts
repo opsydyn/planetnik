@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { CodeCityModel, CodeCitySignals } from "@planetnik/common"
-import { resolveCodeCitySelection } from "../selection.js"
+import { resolveCodeCitySelection } from "../../codeCity/selection.js"
 
 const signals: CodeCitySignals = {
   footprint: { loc: 1, buildingCount: 1 },

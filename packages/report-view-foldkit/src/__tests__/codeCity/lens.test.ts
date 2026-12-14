@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { CodeCityBuilding, CodeCitySignals } from "@planetnik/common"
-import { resolveCodeCityLens } from "../lens.js"
-import { buildCodeCityScene } from "../sceneAdapter.js"
+import { resolveCodeCityLens } from "../../codeCity/lens.js"
+import { buildCodeCityScene } from "../../codeCity/sceneAdapter.js"
 
 const signals = (overrides: Partial<CodeCitySignals> = {}): CodeCitySignals => ({
   footprint: { loc: 240, buildingCount: 1 },

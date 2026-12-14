@@ -1,4 +1,4 @@
-import type { CodeCityViewMode } from "./viewMode.js"
+import type { CodeCityViewMode } from "@planetnik/report-view-foldkit/codeCity/viewMode"
 
 export type CodeCityViewControlsProps = {
   readonly mode: CodeCityViewMode

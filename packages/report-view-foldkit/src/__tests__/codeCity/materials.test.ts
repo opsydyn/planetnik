@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test"
-import * as ReportUi from "../../index.js"
-import type { CodeCityLensId, CodeCityLensVisual } from "../lens.js"
-import { resolveCodeCityMaterialSpec, resolveCodeCitySurfaceTreatment } from "../materials.js"
-import { createCodeCityTextureAtlas } from "../textureAtlas.js"
-import type { CodeCityMaterialFamily, CodeCityTexturePattern } from "../visualTokens.js"
+import type { CodeCityLensId, CodeCityLensVisual } from "../../codeCity/lens.js"
+import { resolveCodeCityMaterialSpec, resolveCodeCitySurfaceTreatment } from "../../codeCity/materials.js"
+import { createCodeCityTextureAtlas } from "../../codeCity/textureAtlas.js"
+import type { CodeCityMaterialFamily, CodeCityTexturePattern } from "../../codeCity/visualTokens.js"
 
 const families: readonly CodeCityMaterialFamily[] = [
   "brick",
@@ -134,12 +133,5 @@ describe("createCodeCityTextureAtlas", () => {
 
     atlas.dispose()
     atlas.dispose()
-  })
-})
-
-describe("the server-safe Report UI entrypoint", () => {
-  test("keeps the browser-only texture factory out of its runtime exports", () => {
-    expect(ReportUi.resolveCodeCityMaterialSpec).toBe(resolveCodeCityMaterialSpec)
-    expect("createCodeCityTextureAtlas" in ReportUi).toBeFalse()
   })
 })

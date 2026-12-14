@@ -17,7 +17,9 @@
     "./temporal/*": "./src/temporal/*.ts",
     "./styles/temporal.css": "./src/temporal/temporal.css",
     "./topology/*": "./src/topology/*.ts",
-    "./styles/topology.css": "./src/topology/topology.css"
+    "./styles/topology.css": "./src/topology/topology.css",
+    "./codeCity/*": "./src/codeCity/*.ts",
+    "./styles/codeCity.css": "./src/codeCity/codeCity.css"
   },
   "scripts": {
     "test": "bun test",
@@ -28,12 +30,15 @@
     "@opsydyn/foldkit-zloz": "0.13.0",
     "@opsydyn/foldkit-zloz-elk": "0.13.0",
     "@opsydyn/foldkit-zloz-force": "0.13.0",
+    "@planetnik/common": "workspace:*",
     "@planetnik/report-data": "workspace:*",
     "effect": "catalog:effect",
-    "fuse.js": "^7.5.0"
+    "fuse.js": "^7.5.0",
+    "three": "^0.186.1"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
+    "@types/three": "^0.186.0",
     "typescript": "^6.0.3"
   }
 }

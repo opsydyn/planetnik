@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test"
 import type { ReactElement, ReactNode } from "react"
 import { type CodeCityFallbackRow, formatCodeCityFallbackInspectLabel } from "../CodeCityFallback.js"
 import { CodeCityViewControls } from "../CodeCityViewControls.js"
-import { type CodeCityViewMode, resolveCodeCityViewMode } from "../viewMode.js"
+import { type CodeCityViewMode, resolveCodeCityViewMode } from "@planetnik/report-view-foldkit/codeCity/viewMode"
 
-const stylesheet = await Bun.file(new URL("../CodeCityView.css", import.meta.url)).text()
+const stylesheet = await Bun.file(
+  new URL("../../../../report-view-foldkit/src/codeCity/codeCity.css", import.meta.url),
+).text()
 
 const textContent = (node: ReactNode): string => {
   if (typeof node === "string" || typeof node === "number") return String(node)
