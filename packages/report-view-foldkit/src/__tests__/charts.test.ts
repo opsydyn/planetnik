@@ -61,6 +61,24 @@ describe("distribution chart, server-rendered", () => {
 
     expect(html).not.toContain('data-testid="chart-readout"')
   })
+
+  // Text x positions in a row, left to right: the label, then the details.
+  const detailPositions = (html: string, first: string, second: string) => {
+    const at = (text: string) => Number(html.match(new RegExp(`<text x="([\\d.]+)"[^>]*>${text}</text>`))?.[1])
+    return { first: at(first), second: at(second) }
+  }
+
+  test("widens the detail column to its longest detail, so the details do not overlap or clip", async () => {
+    const long = [{ label: "Balanced", value: 3, detail: "balanced contributors", detailSecondary: "2808 hotspots" }]
+    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data: long }))
+    const { first, second } = detailPositions(html, "balanced contributors", "2808 hotspots")
+
+    // 21 characters at 12px need more than the 80px the column had.
+    expect(second - first).toBeGreaterThan(21 * 7.5)
+    // The second detail, 13 characters, still ends inside the 720px chart.
+    const left = Number(html.match(/translate\(([\d.]+), 0\)/)?.[1])
+    expect(left + second + 13 * 7.5).toBeLessThanOrEqual(720)
+  })
 })
 
 describe("scatter plot, server-rendered", () => {

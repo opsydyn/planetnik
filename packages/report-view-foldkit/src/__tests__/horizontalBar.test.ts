@@ -29,7 +29,7 @@ describe("horizontal bar chart, server-rendered", () => {
   test("renders SVG attributes with their case intact", async () => {
     const html = await render({ title: "Largest units", rows })
 
-    expect(html).toMatch(/<svg[^>]* viewBox="0 0 460 /)
+    expect(html).toMatch(/<svg[^>]* viewBox="0 0 \d+ \d+"/)
   })
 
   test("carries the same data in an accessible table", async () => {
@@ -37,5 +37,53 @@ describe("horizontal bar chart, server-rendered", () => {
 
     expect(html).toContain('aria-label="Largest units. Lines per unit"')
     expect(html).toMatch(/<th scope="row">parse<\/th><td>420<\/td>/)
+  })
+})
+
+describe("horizontal bar chart, the React chart's options", () => {
+  const many = Array.from({ length: 20 }, (_, index) => ({ label: `unit${index}`, value: 100 - index }))
+
+  test("shows the first fifteen rows, as the React chart does", async () => {
+    const html = await render({ title: "Largest units", rows: many })
+
+    expect(html).toContain('data-testid="bar-14"')
+    expect(html).not.toContain('data-testid="bar-15"')
+    expect(html).not.toContain('<th scope="row">unit15</th>')
+  })
+
+  test("shows as many rows as maxItems asks for", async () => {
+    const html = await render({ title: "Largest units", rows: many, maxItems: 5 })
+
+    expect(html).toContain('data-testid="bar-4"')
+    expect(html).not.toContain('data-testid="bar-5"')
+  })
+
+  test("names the value's unit in the tooltip", async () => {
+    const html = await render({ title: "Top contributors", rows, valueLabel: "commits" })
+
+    expect(html).toContain("<title>parse: 420 commits</title>")
+  })
+})
+
+describe("horizontal bar chart, layout", () => {
+  test("keeps its data table for screen readers, off-screen like the other charts'", async () => {
+    const html = await render({ title: "Largest units", rows })
+
+    expect(html).toMatch(/<table[^>]*class="chart-data-table"/)
+  })
+
+  test("shortens a long label in the chart, as the React chart does, and keeps it whole in the table", async () => {
+    const label = "apps/runtime/src/lib/report-datasets.ts"
+    const html = await render({ title: "Hotspots", rows: [{ label, value: 85 }] })
+
+    expect(html).toContain(">apps/runtime/src/l…</text>")
+    expect(html).toContain(`<th scope="row">${label}</th>`)
+    expect(html).toContain(`<title>${label}: 85</title>`)
+  })
+
+  test("scales to its card, like the other charts", async () => {
+    const html = await render({ title: "Largest units", rows })
+
+    expect(html).toMatch(/<svg[^>]*style="width:100%/)
   })
 })

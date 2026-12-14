@@ -43,4 +43,11 @@ describe("categoryBands", () => {
   test("returns nothing for no categories", () => {
     expect(categoryBands([], 300)).toEqual([])
   })
+
+  test("gives each position its own band when labels repeat", () => {
+    const bands = categoryBands(["numberField", "numberField", "parse"], 300)
+
+    expect(new Set(bands.map((b) => b.start)).size).toBe(3)
+    expect(bands.map((b) => b.key)).toEqual(["numberField", "numberField", "parse"])
+  })
 })

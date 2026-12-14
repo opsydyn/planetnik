@@ -47,9 +47,11 @@ export const categoryBands = (
   paddingOuter = 0.1,
 ): ReadonlyArray<CategoryBand> => {
   if (keys.length === 0) return []
-  const scale = band({ domain: keys, range: [0, extent], paddingInner, paddingOuter })
-  return keys.map((key) => {
-    const start = scale.position(key)
+  // Bands are keyed by position: two rows can share a label (two units named
+  // `numberField`), and keyed by label they would share one band.
+  const scale = band({ domain: keys.map((_, index) => String(index)), range: [0, extent], paddingInner, paddingOuter })
+  return keys.map((key, index) => {
+    const start = scale.position(String(index))
     return { key, start, size: scale.bandwidth, centre: start + scale.bandwidth / 2 }
   })
 }

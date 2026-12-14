@@ -28,6 +28,16 @@ export type ChartLayout = Readonly<{
   plot: PlotBounds
 }>
 
+/**
+ * The width of one character of an 11px chart label, for sizing a label column.
+ *
+ * Measured, not assumed: the site sets labels in Atkinson Hyperlegible Mono,
+ * whose characters measure 6.95px at 11px. The 6.4 used before clipped the
+ * longest labels ("Structural Risk", a shortened file path) at the chart's
+ * left edge, because an SVG clips to its viewport.
+ */
+export const LABEL_CHAR_WIDTH = 7.2
+
 export const DEFAULT_MARGINS: Margins = { top: 8, right: 56, bottom: 28, left: 128 }
 
 /**

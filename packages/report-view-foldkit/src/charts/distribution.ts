@@ -12,15 +12,16 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { numericAxis } from "../scaffold/axes.js"
-import { chartLayout } from "../scaffold/layout.js"
+import { chartLayout, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
 import { chartColors } from "../scaffold/palette.js"
 import { svgRoot } from "../scaffold/render.js"
 
 const MIN_LABEL_WIDTH = 110
-const LABEL_CHAR_WIDTH = 6.4
 const LABEL_GAP = 12
 const DETAIL_WIDTH = 80
 const DETAIL_SECONDARY_WIDTH = 100
+/** Details are set at 12px rather than the labels' 11. */
+const DETAIL_CHAR_WIDTH = (LABEL_CHAR_WIDTH * 12) / 11
 const ROW_HEIGHT = 32
 const BAR_HEIGHT = 18
 const BAR_PADDING = (ROW_HEIGHT - BAR_HEIGHT) / 2
@@ -76,7 +77,22 @@ export const Distribution = Html.component({
     const title = h.props.title ?? "Distribution"
     const barColor = h.props.barColor ?? chartColors.accent
     const hasSecondary = data.some((item) => item.detailSecondary !== undefined)
-    const detailWidth = DETAIL_WIDTH + (hasSecondary ? DETAIL_SECONDARY_WIDTH : 0)
+    // Each detail column is at least its old fixed width, and wide enough for
+    // its longest text: "balanced contributors" overran 80px into the second
+    // column, and "2808 hotspots" ran off the chart's right edge.
+    const columnFor = (texts: ReadonlyArray<string>, minimum: number) =>
+      Math.max(minimum, texts.reduce((running, text) => Math.max(running, text.length), 0) * DETAIL_CHAR_WIDTH + 8)
+    const detailColumn = columnFor(
+      data.map((item) => item.detail),
+      DETAIL_WIDTH,
+    )
+    const secondaryColumn = hasSecondary
+      ? columnFor(
+          data.flatMap((item) => (item.detailSecondary === undefined ? [] : [item.detailSecondary])),
+          DETAIL_SECONDARY_WIDTH,
+        )
+      : 0
+    const detailWidth = detailColumn + secondaryColumn
     const height = data.length * ROW_HEIGHT
     // The label column is sized to its longest label. A fixed width clipped
     // "26+ (very complex)" against the viewBox edge, because an SVG clips to its
@@ -137,7 +153,7 @@ export const Distribution = Html.component({
             .children(h.el("title").children(readoutText(item))),
           label(trackWidth + 8, item.detail, "start", "12"),
           hasSecondary && item.detailSecondary !== undefined
-            ? label(trackWidth + DETAIL_WIDTH + 8, item.detailSecondary, "start", "12")
+            ? label(trackWidth + detailColumn + 8, item.detailSecondary, "start", "12")
             : null,
         ),
     )
