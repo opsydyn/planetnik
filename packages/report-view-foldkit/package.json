@@ -15,9 +15,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@opsydyn/foldkit-viz": "0.16.0",
-    "effect": "catalog:effect",
-    "foldkit": "0.170.0"
+    "@opsydyn/foldkit-viz": "3.0.0",
+    "effect": "catalog:effect"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

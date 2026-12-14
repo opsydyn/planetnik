@@ -18,7 +18,7 @@ import { Option, Schema } from "effect"
 
 /**
  * The schemas live here rather than beside the island, so the types the
- * derivation is written against and the types FoldKit decodes into the Model
+ * derivation is written against and the types Effect UI decodes into the Model
  * are the same types, with the same optionality.
  */
 export const GridCellValue = Schema.Union([Schema.String, Schema.Number, Schema.Boolean, Schema.Null])

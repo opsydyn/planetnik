@@ -2,15 +2,15 @@
  * Data preparation for the complexity report.
  *
  * Shared by both routes — the island version and the server-rendered
- * `definePage` version — so the only difference between them is how the view
- * is delivered, which is the whole point of having both.
+ * single-component version — so the only difference between them is how the
+ * view is delivered, which is the whole point of having both.
  */
 
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp"
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid"
 import { getCollection } from "astro:content"
 
-import type { Flags } from "../apps/complexityPage/model.js"
+import type { Flags } from "../apps/complexityPage/main.js"
 
 export type Unit = Readonly<{
   shortName: string

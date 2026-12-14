@@ -14,10 +14,10 @@ TypeScript port of [Sokrates](https://github.com/zeljkoobrenovic/sokrates) — a
 - **CLI:** `effect/cli`
 - **Schema/validation:** `effect/Schema` (replaces Jackson JSON mapping)
 - **File I/O:** `effect` FileSystem/Path with `@effect/platform-node` services
-- **Frontend state:** `effect/reactivity` with `@effect/atom-react` bindings
+- **Frontend state:** `effect/reactivity` with `@effect/atom-react` bindings; the Astro strangler target (`apps/foldkit-site`, `packages/report-view-foldkit`) uses Effect UI (`effect/ui`) through `@opsydyn/astro-effect-ui`
 - **Website:** Astro 7.4; TypeScript 6 remains required by the current Astro checker
 - **Git:** `simple-git`
-- **Linting:** oxlint (`oxlint.config.ts`), with the `@foldkit/oxlint-plugin` conventions applied to the FoldKit packages
+- **Linting:** oxlint (`oxlint.config.ts`)
 - **Formatting:** oxfmt (`.oxfmtrc.json`: 2-space indent, double quotes, no semicolons, 120 line width)
 - **Testing:** `bun:test`
 
