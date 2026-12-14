@@ -51,6 +51,7 @@ bun run destroy   # remove the stage
 ## Stages
 
 - **`live_$USER`:** the default when you run it by hand. Served on workers.dev.
-- **`pr-<number>`:** previews, from CI (step 4 of the plan). Served on workers.dev.
-- **`prod`:** served at <https://planetnik.opsydyn.xyz/>. The stack attaches the hostname as a Workers custom
+- **`pr-<number>`:** previews from CI, for PRs labelled `preview`. Served on workers.dev.
+- **`prod`:** deployed by `.github/workflows/deploy-site.yml` on pushes to `main`, every Monday, and by hand.
+  Served at <https://planetnik.opsydyn.xyz/>. The stack attaches the hostname as a Workers custom
   domain on the `opsydyn.xyz` zone, and Cloudflare creates its DNS record and certificate.
