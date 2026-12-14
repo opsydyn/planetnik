@@ -85,7 +85,8 @@ jobs:
           REF: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: |
           git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
-          bun run apps/cli/src/index.ts analyzeRemote --repo "${{ github.repository }}" --ref "$REF" --outputFolder _reports
+          # Without --name the project is named after its temporary clone folder (planetnik-<random>).
+          bun run apps/cli/src/index.ts analyzeRemote --repo "${{ github.repository }}" --ref "$REF" --name "${{ github.event.repository.name }}" --outputFolder _reports
           echo "PLANETNIK_DATA_DIR=${{ github.workspace }}/_reports/data" >> "$GITHUB_ENV"
 
       # ── Landscape ──
