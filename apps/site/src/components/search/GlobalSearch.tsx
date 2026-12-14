@@ -15,10 +15,10 @@ type SearchResult = {
   matches?: readonly FuseResultMatch[]
 }
 
-let searchDocumentsCache: SearchDocument[] | null = null
+let searchDocumentsCache: readonly SearchDocument[] | null = null
 let searchFuseCache: Fuse<SearchDocument> | null = null
 let searchLoadPromise: Promise<{
-  documents: SearchDocument[]
+  documents: readonly SearchDocument[]
   fuse: Fuse<SearchDocument>
 }> | null = null
 
@@ -33,7 +33,7 @@ const kindLabels: Record<SearchDocumentKind, string> = {
   team: "Teams",
 }
 
-function getDefaultResults(documents: SearchDocument[]): SearchResult[] {
+function getDefaultResults(documents: readonly SearchDocument[]): SearchResult[] {
   return documents.slice(0, 12).map((item) => ({ item }))
 }
 
@@ -124,7 +124,7 @@ export default function GlobalSearch({ projectName }: { projectName: string }) {
   const [shortcutLabel, setShortcutLabel] = useState("Ctrl K")
   const inputRef = useRef<HTMLInputElement | null>(null)
   const resultRefs = useRef<Array<HTMLButtonElement | null>>([])
-  const documentsRef = useRef<SearchDocument[]>([])
+  const documentsRef = useRef<readonly SearchDocument[]>([])
   const fuseRef = useRef<Fuse<SearchDocument> | null>(null)
   const deferredQuery = useDeferredValue(query.trim())
   const dialogTitleId = useId()

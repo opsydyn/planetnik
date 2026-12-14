@@ -8,7 +8,9 @@
     "./charts/*": "./src/charts/*.ts",
     "./tables/*": "./src/tables/*.ts",
     "./styles/charts.css": "./src/scaffold/charts.css",
-    "./styles/dataGrid.css": "./src/tables/dataGrid.css"
+    "./styles/dataGrid.css": "./src/tables/dataGrid.css",
+    "./search/*": "./src/search/*.ts",
+    "./styles/globalSearch.css": "./src/search/globalSearch.css"
   },
   "scripts": {
     "test": "bun test",
@@ -16,7 +18,9 @@
   },
   "dependencies": {
     "@opsydyn/foldkit-viz": "3.0.0",
-    "effect": "catalog:effect"
+    "@planetnik/report-data": "workspace:*",
+    "effect": "catalog:effect",
+    "fuse.js": "^7.5.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

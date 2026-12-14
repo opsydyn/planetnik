@@ -1,44 +1,499 @@
 ---
-// The design tokens come from the stylesheet `report-ui` already publishes as
-// a subpath, which is how apps/site consumes them too. Only the CSS is
-// imported, so no React reaches this app; extracting the tokens into their own
-// package is the Phase 3 move, once more than one page needs them.
-import "@planetnik/report-ui/theme/dashboard-shell.css"
-import "@planetnik/report-view-foldkit/styles/charts.css"
-import "@planetnik/report-view-foldkit/styles/dataGrid.css"
+// Ported from apps/site/src/layouts/Dashboard.astro. The differences are the
+// search, which is the Effect UI island, and the intelligence panel, which is
+// not here yet: it is the CopilotKit React island the port plan leaves to its
+// own phase. SystemIcon and ThemeSwitcher render React on the server with no
+// client directive, so they ship no JavaScript.
+import "@planetnik/report-ui/theme/dashboard-shell.css";
+import "@planetnik/report-view-foldkit/styles/charts.css";
+import "@planetnik/report-view-foldkit/styles/dataGrid.css";
+import "@planetnik/report-view-foldkit/styles/globalSearch.css";
+import SystemIcon from "@planetnik/report-ui/icons/SystemIcon";
+import type { SystemIconName } from "@planetnik/report-ui/icons/SystemIcon.react";
+import ThemeSwitcher from "@planetnik/report-ui/theme-switcher/ThemeSwitcher";
+import { Font, Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import { ClientRouter } from "astro:transitions";
+import Breadcrumb from "../components/Breadcrumb.astro";
+import GlobalSearch from "../apps/globalSearch/app";
+import {
+	getLandscapeRepositoryCommitsHref,
+	getLandscapeRepositoryCodeCityHref,
+	getLandscapeRepositoryComponentsHref,
+	getLandscapeRepositoryControlsHref,
+	getLandscapeRepositoryCouplingHref,
+	getLandscapeRepositoryDependenciesHref,
+	getLandscapeRepositoryDuplicationHref,
+	getLandscapeRepositoryFilePageHref,
+	getLandscapeRepositoryHotspotsHref,
+	getLandscapeRepositoryHref,
+	getLandscapeRepositoryImpactHref,
+	getLandscapeRepositoryMetricsHref,
+	getLandscapeRepositoryUnitPageHref,
+} from "@planetnik/report-data/lib/landscape";
+import { shouldBypassClientRouter } from "@planetnik/report-data/lib/reloadRoutes";
+import { route } from "@planetnik/report-data/lib/route";
 
 interface Props {
-  title: string
-  projectName?: string
+	title: string;
+	projectName?: string;
+	repoScope?: {
+		repoKey: string;
+		repoName: string;
+	};
 }
 
-const { title, projectName } = Astro.props
+interface NavItem {
+	href: string;
+	label: string;
+}
+
+interface NavSection {
+	label: string;
+	iconName: SystemIconName;
+	items: NavItem[];
+}
+
+const intelligenceNavSection: NavSection = {
+	label: "Intelligence",
+	iconName: "chat-circle",
+	items: [
+		{ href: route("/coming-soon"), label: "Platform - Coming Soon" },
+	],
+};
+
+const catalogueNavSection: NavSection = {
+	label: "Catalogue",
+	iconName: "squares-four",
+	items: [{ href: route("/explore"), label: "Explore datasets" }],
+};
+
+const reportContext = await getEntry("reportContext", "context");
+const reportMode = reportContext?.data.reportMode ?? "single_repository";
+const {
+	title,
+	projectName = reportContext?.data.title ?? "Planetnik",
+	repoScope,
+} = Astro.props;
+
+const singleRepoNavSections: NavSection[] = [
+	catalogueNavSection,
+	{
+		label: "Overview",
+		iconName: "house",
+		items: [
+			{ href: route("/about"), label: "About" },
+			{ href: route("/guide"), label: "Guide" },
+			{ href: route("/technology"), label: "Technology" },
+			{ href: route("/"), label: "Dashboard" },
+			{ href: route("/overview"), label: "Source Code Overview" },
+			{ href: route("/metrics"), label: "Metrics" },
+		],
+	},
+	{
+		label: "Structure",
+		iconName: "stack",
+		items: [
+			{ href: route("/components"), label: "Components" },
+			{ href: route("/code-city"), label: "Code City" },
+			{ href: route("/coupling"), label: "Balanced Coupling" },
+			{ href: route("/dependencies"), label: "Dependencies" },
+			{ href: route("/duplication"), label: "Duplication" },
+		],
+	},
+	{
+		label: "Files",
+		iconName: "files",
+		items: [
+			{ href: route("/files/size"), label: "File Size" },
+			{ href: route("/files/age"), label: "File Age" },
+			{ href: route("/files/churn"), label: "File Churn" },
+			{ href: route("/files/temporal"), label: "Temporal Dependencies" },
+		],
+	},
+	{
+		label: "Units",
+		iconName: "brackets-curly",
+		items: [
+			{ href: route("/units/size"), label: "Unit Size" },
+			{ href: route("/units/complexity"), label: "Conditional Complexity" },
+		],
+	},
+	{
+		label: "Team",
+		iconName: "users-three",
+		items: [
+			{ href: route("/contributors"), label: "Contributors" },
+			{ href: route("/commits"), label: "Commits" },
+			{ href: route("/topology"), label: "Team Topology" },
+		],
+	},
+	{
+		label: "Quality",
+		iconName: "chart-line-up",
+		items: [
+			{ href: route("/hotspots"), label: "Hotspots" },
+			{ href: route("/impact"), label: "Impact" },
+			{ href: route("/concerns"), label: "Features of Interest" },
+			{ href: route("/findings"), label: "Findings" },
+			{ href: route("/controls"), label: "Goals & Controls" },
+			{ href: route("/trends"), label: "Trend" },
+		],
+	},
+	intelligenceNavSection,
+];
+
+const landscapeNavSections: NavSection[] = [
+	catalogueNavSection,
+	{
+		label: "Overview",
+		iconName: "house",
+		items: [
+			{ href: route("/landscape"), label: "Landscape Dashboard" },
+			{ href: route("/about"), label: "About" },
+			{ href: route("/guide"), label: "Guide" },
+			{ href: route("/technology"), label: "Technology" },
+		],
+	},
+	{
+		label: "Landscape",
+		iconName: "stack",
+		items: [
+			{ href: route("/landscape/repositories"), label: "Repositories" },
+			{ href: route("/landscape/contributors"), label: "Contributors" },
+			{ href: route("/landscape/teams"), label: "Teams" },
+			{ href: route("/landscape/topology"), label: "Team Topology" },
+			{ href: route("/landscape/tags"), label: "Tags" },
+			{ href: route("/landscape/security"), label: "Security" },
+		],
+	},
+	intelligenceNavSection,
+];
+
+function getLandscapeRepoNavSections(
+	repoKey: string,
+	repoName: string,
+): NavSection[] {
+	const repoHref = getLandscapeRepositoryHref(repoKey);
+
+	return [
+		{
+			label: "Landscape",
+			iconName: "house",
+			items: [
+				{ href: route("/landscape"), label: "Landscape Dashboard" },
+				{ href: route("/about"), label: "About" },
+				{ href: route("/guide"), label: "Guide" },
+				{ href: route("/technology"), label: "Technology" },
+				{ href: route("/landscape/repositories"), label: "Repositories" },
+			],
+		},
+		{
+			label: "Repository",
+			iconName: "house",
+			items: [
+				{ href: repoHref, label: `${repoName} Dashboard` },
+				{ href: getLandscapeRepositoryMetricsHref(repoKey), label: "Metrics" },
+				{ href: getLandscapeRepositoryCommitsHref(repoKey), label: "Commits" },
+			],
+		},
+		{
+			label: "Structure",
+			iconName: "stack",
+			items: [
+				{
+					href: getLandscapeRepositoryComponentsHref(repoKey),
+					label: "Components",
+				},
+				{
+					href: getLandscapeRepositoryCodeCityHref(repoKey),
+					label: "Code City",
+				},
+				{
+					href: getLandscapeRepositoryCouplingHref(repoKey),
+					label: "Balanced Coupling",
+				},
+				{
+					href: getLandscapeRepositoryDependenciesHref(repoKey),
+					label: "Dependencies",
+				},
+				{
+					href: getLandscapeRepositoryDuplicationHref(repoKey),
+					label: "Duplication",
+				},
+			],
+		},
+		{
+			label: "Files",
+			iconName: "files",
+			items: [
+				{
+					href: getLandscapeRepositoryFilePageHref(repoKey, "size"),
+					label: "File Size",
+				},
+				{
+					href: getLandscapeRepositoryFilePageHref(repoKey, "age"),
+					label: "File Age",
+				},
+				{
+					href: getLandscapeRepositoryFilePageHref(repoKey, "churn"),
+					label: "File Churn",
+				},
+				{
+					href: getLandscapeRepositoryFilePageHref(repoKey, "temporal"),
+					label: "Temporal Dependencies",
+				},
+			],
+		},
+		{
+			label: "Units",
+			iconName: "brackets-curly",
+			items: [
+				{
+					href: getLandscapeRepositoryUnitPageHref(repoKey, "size"),
+					label: "Unit Size",
+				},
+				{
+					href: getLandscapeRepositoryUnitPageHref(repoKey, "complexity"),
+					label: "Conditional Complexity",
+				},
+			],
+		},
+		{
+			label: "Team",
+			iconName: "users-three",
+			items: [
+				{ href: `${repoHref}/contributors`, label: "Contributors" },
+				{ href: `${repoHref}/topology`, label: "Team Topology" },
+			],
+		},
+		{
+			label: "Quality",
+			iconName: "chart-line-up",
+			items: [
+				{
+					href: getLandscapeRepositoryHotspotsHref(repoKey),
+					label: "Hotspots",
+				},
+				{ href: getLandscapeRepositoryImpactHref(repoKey), label: "Impact" },
+				{
+					href: getLandscapeRepositoryControlsHref(repoKey),
+					label: "Goals & Controls",
+				},
+			],
+		},
+		intelligenceNavSection,
+	];
+}
+
+const currentPath = Astro.url.pathname;
+const isLandscapeRepoScope = reportMode === "landscape" && repoScope;
+const navSections = isLandscapeRepoScope
+	? getLandscapeRepoNavSections(repoScope.repoKey, repoScope.repoName)
+	: reportMode === "landscape"
+		? landscapeNavSections
+		: singleRepoNavSections;
+const rootHref = reportMode === "landscape" ? route("/landscape") : route("/");
+function isActiveLink(href: string): boolean {
+	if (href === route("/")) return currentPath === href;
+	return currentPath === href || currentPath.startsWith(`${href}/`);
+}
 ---
 
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-preference="system">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{title}{projectName ? ` — ${projectName}` : ""}</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title} — {projectName}</title>
+		<Font cssVariable="--font-body" />
+		<Font cssVariable="--font-heading" />
+    <script is:inline data-astro-rerun>
+      (() => {
+        const THEME_ATTR = "data-theme"
+        const PREFERENCE_ATTR = "data-theme-preference"
+        const STORAGE_KEY = "planetnik-theme-preference"
+        const root = document.documentElement
+        const isPreference = (value) => value === "light" || value === "dark" || value === "system"
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        const storedPreference = localStorage.getItem(STORAGE_KEY)
+        const preference = isPreference(storedPreference) ? storedPreference : "system"
+        const effectiveTheme = preference === "system" ? systemTheme : preference
+
+        root.setAttribute(PREFERENCE_ATTR, preference)
+        root.setAttribute(THEME_ATTR, effectiveTheme)
+        root.style.colorScheme = effectiveTheme
+      })()
+    </script>
+    <ClientRouter />
   </head>
   <body>
-    <main class="dashboard-main">
+    <!-- Mobile top bar -->
+    <header class="topbar">
+      <Image src={route("/planetnik-logo-2.webp")} alt="Planetnik" width={160} height={160} class="topbar-logo" />
+      <span class="topbar-project">Report for <strong>{projectName}</strong></span>
+      <button class="menu-toggle" id="menu-open" aria-label="Open navigation">
+        <SystemIcon name="list" size={22} />
+      </button>
+    </header>
+
+    <!-- Overlay -->
+    <div class="nav-overlay" id="nav-overlay"></div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div class="nav-header">
+        <div class="nav-header-content">
+          <a href={rootHref} class="nav-logo-link">
+            <Image src={route("/planetnik-logo-2.webp")} alt="Planetnik" width={320} height={320} class="nav-logo" />
+          </a>
+          <div class="project-name">
+            {reportMode === "landscape" ? "Landscape for " : "Report for "}
+            <strong>{projectName}</strong>
+            {repoScope ? (
+              <>
+                <span class="project-separator">•</span>
+                <span class="repo-scope-name">{repoScope.repoName}</span>
+              </>
+            ) : null}
+          </div>
+        </div>
+        <button class="nav-close" id="menu-close" aria-label="Close navigation">
+          <SystemIcon name="x" size={20} />
+        </button>
+      </div>
+      {
+        navSections.map((section) => (
+          <div class="nav-section">
+            <div class="nav-section-label">
+              <SystemIcon name={section.iconName} size={14} />
+              <span>{section.label}</span>
+            </div>
+            {section.items.map((item) => (
+              <a
+                href={item.href}
+                class={isActiveLink(item.href) ? "active" : ""}
+                data-astro-reload={shouldBypassClientRouter(item.href) ? true : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        ))
+      }
+      <button class="sidebar-toggle" id="sidebar-collapse" aria-label="Collapse sidebar">
+        <SystemIcon name="sidebar-simple" size={14} />
+        <span>Collapse</span>
+      </button>
+    </nav>
+
+    <!-- Desktop sidebar re-open tab -->
+    <button class="sidebar-expand" id="sidebar-expand" aria-label="Expand sidebar">
+      <SystemIcon name="sidebar-simple" size={14} />
+      <span>Menu</span>
+    </button>
+
+    <main transition:animate="fade">
+      <Breadcrumb title={title} reportMode={reportMode} repoScope={repoScope} />
       <slot />
     </main>
+
+    <div class="top-right-tools">
+      <ThemeSwitcher />
+      <GlobalSearch client:load projectName={projectName} />
+    </div>
+
+    <script is:inline>
+      if (localStorage.getItem("sidebar-collapsed") === "true") {
+        document.body.classList.add("sidebar-collapsed")
+      }
+    </script>
+
+    <script is:inline>
+      if (!window.__planetnikRouteVersionSetup) {
+        window.__planetnikRouteVersionSetup = true
+        window.__planetnikRouteVersion = window.__planetnikRouteVersion ?? 0
+
+        document.addEventListener("astro:after-swap", () => {
+          window.__planetnikRouteVersion += 1
+          document.dispatchEvent(
+            new CustomEvent("planetnik:route-version", {
+              detail: { version: window.__planetnikRouteVersion },
+            }),
+          )
+        })
+      }
+    </script>
+
+    <script>
+      function setupDashboardNavigation() {
+        const sidebar = document.getElementById("sidebar")
+        const overlay = document.getElementById("nav-overlay")
+        const openBtn = document.getElementById("menu-open")
+        const closeBtn = document.getElementById("menu-close")
+
+        if (!(sidebar instanceof HTMLElement)) return
+        if (!(overlay instanceof HTMLElement)) return
+        if (!(openBtn instanceof HTMLButtonElement)) return
+        if (!(closeBtn instanceof HTMLButtonElement)) return
+
+        const sidebarElement = sidebar
+        const overlayElement = overlay
+
+        function openNav() {
+          sidebarElement.classList.add("open")
+          overlayElement.classList.add("open")
+          document.body.style.overflow = "hidden"
+        }
+
+        function closeNav() {
+          sidebarElement.classList.remove("open")
+          overlayElement.classList.remove("open")
+          document.body.style.overflow = ""
+        }
+
+        openBtn.onclick = openNav
+        closeBtn.onclick = closeNav
+        overlayElement.onclick = closeNav
+
+        sidebarElement.querySelectorAll(".nav-section a").forEach((link) => {
+          if (link instanceof HTMLAnchorElement) {
+            link.onclick = closeNav
+          }
+        })
+
+        closeNav()
+      }
+
+      document.addEventListener("astro:page-load", setupDashboardNavigation)
+      setupDashboardNavigation()
+
+      function setupSidebarToggle() {
+        const collapseBtn = document.getElementById("sidebar-collapse")
+        const expandBtn = document.getElementById("sidebar-expand")
+
+        if (!(collapseBtn instanceof HTMLButtonElement)) return
+        if (!(expandBtn instanceof HTMLButtonElement)) return
+
+        if (localStorage.getItem("sidebar-collapsed") === "true") {
+          document.body.classList.add("sidebar-collapsed")
+        }
+
+        collapseBtn.onclick = () => {
+          document.body.classList.add("sidebar-collapsed")
+          localStorage.setItem("sidebar-collapsed", "true")
+        }
+
+        expandBtn.onclick = () => {
+          document.body.classList.remove("sidebar-collapsed")
+          localStorage.setItem("sidebar-collapsed", "false")
+        }
+      }
+
+      document.addEventListener("astro:page-load", setupSidebarToggle)
+      setupSidebarToggle()
+    </script>
+
   </body>
 </html>
-
-<style>
-  body {
-    margin: 0;
-    background: var(--color-surface, #0d1117);
-    color: var(--color-text, #e6edf3);
-    font-family: var(--font-body, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace);
-  }
-
-  .dashboard-main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2rem 1rem 4rem;
-  }
-</style>
