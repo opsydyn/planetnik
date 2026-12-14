@@ -6,8 +6,8 @@ import { shouldBypassClientRouter } from "@planetnik/report-data/lib/reloadRoute
 import { route } from "@planetnik/report-data/lib/route"
 import Fuse, { type FuseResultMatch } from "fuse.js"
 import { startTransition, useDeferredValue, useEffect, useId, useRef, useState } from "react"
-import { fuseOptions } from "../../lib/search/fuseConfig"
-import type { SearchDocument, SearchDocumentKind, SearchIndexPayload } from "../../lib/search/types"
+import { fuseOptions } from "@planetnik/report-data/lib/search/fuseConfig"
+import type { SearchDocument, SearchDocumentKind, SearchIndexPayload } from "@planetnik/report-data/lib/search/types"
 import "./GlobalSearch.css"
 
 type SearchResult = {

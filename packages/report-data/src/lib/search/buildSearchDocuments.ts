@@ -1,8 +1,8 @@
 // ADR-0005: Build the site-wide search corpus from Astro content collections.
-import { getCollection, getEntry } from "astro:content"
+import { type ContentReader, getEntry } from "../contentReader.js"
 import { getLandscapeContributorHref, getLandscapeRepositoryHref } from "@planetnik/report-data/lib/landscapeRoutes"
 import { route } from "@planetnik/report-data/lib/route"
-import type { SearchDocument } from "./types"
+import type { SearchDocument } from "./types.js"
 
 type PageDefinition = Omit<SearchDocument, "id" | "kind" | "rank">
 
@@ -378,10 +378,11 @@ function humanizeMetricId(id: string): string {
     .join(" ")
 }
 
-export async function buildSearchDocuments(): Promise<SearchDocument[]> {
-  const reportContext = await getEntry("reportContext", "context")
+export async function buildSearchDocuments(reader: ContentReader): Promise<SearchDocument[]> {
+  const { getCollection } = reader
+  const reportContext = await getEntry(reader, "reportContext", "context")
   const reportMode = reportContext?.data.reportMode ?? "single_repository"
-  const summary = await getEntry("analysis", "summary")
+  const summary = await getEntry(reader, "analysis", "summary")
   const projectName = reportContext?.data.title ?? summary?.data.metadata.name ?? "Planetnik"
 
   if (reportMode === "landscape") {
