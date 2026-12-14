@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "materialize-action-queue": "bun scripts/materialize-action-queue.ts",
+    "prebuild": "bun run materialize-action-queue",
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check"
