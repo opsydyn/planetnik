@@ -1,0 +1,23 @@
+{
+  "name": "@planetnik/site-infra",
+  "private": true,
+  "description": "The Alchemy stack that deploys apps/foldkit-site to Cloudflare.",
+  "type": "module",
+  "scripts": {
+    "build:site": "cd ../../apps/foldkit-site && PLANETNIK_BASE=/ bun run build",
+    "check-dist": "bun check-dist.ts",
+    "plan": "alchemy plan",
+    "deploy": "bun run build:site && bun run check-dist && alchemy deploy",
+    "destroy": "alchemy destroy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:infra",
+    "@effect/platform-bun": "catalog:effect",
+    "@effect/platform-node": "catalog:effect",
+    "@types/bun": "^1.4.4",
+    "alchemy": "catalog:infra",
+    "effect": "catalog:effect",
+    "typescript": "^6.0.3"
+  }
+}

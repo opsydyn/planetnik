@@ -37,7 +37,7 @@ That stack is already proven, so this plan follows it:
 | Alchemy | `2.0.0-beta.88` (latest on npm) | same |
 | Effect | 4.2 | 4.2.1. Alchemy's peer range is `~4.2.0`, so the repo keeps one copy of Effect |
 | State | `Cloudflare.state()` | same |
-| Stages | `prod`, `pr-<n>` for PRs labelled `preview`, `dev_$USER` | same |
+| Stages | `prod`, `pr-<n>` for PRs labelled `preview`, `live_$USER` | same |
 | Domain | `techradar.opsydyn.xyz` on prod; workers.dev elsewhere | `planetnik.opsydyn.xyz` |
 | CI secrets | `TECH_RADAR_CLOUDFLARE_{API_TOKEN,ACCOUNT_ID}` | `PLANETNIK_CLOUDFLARE_{API_TOKEN,ACCOUNT_ID}` |
 
@@ -132,10 +132,8 @@ export default Alchemy.Stack(
 )
 ```
 
-Two details to confirm when building it:
-- the exact output name for the URL;
-- whether the assets config nests under `config` or sits flat beside `directory`. The beta.88
-  types show it flat, via `AssetsProps extends AssetsConfig`.
+Built in step 3 as sketched: the assets config sits flat beside `directory`, and the Worker's
+address is `site.url`. Alchemy names the stage you deploy by hand `live_$USER`.
 
 ## CI: `deploy-site.yml` (alongside `deploy.yml`, then replacing it)
 
@@ -172,7 +170,7 @@ Two details to confirm when building it:
 3. **Add the stack.**
    - Create the `infra/site` workspace, `alchemy.run.ts`, a README (one-off profile and
      state bootstrap, as the tech radar does), an `infra` catalog, and knip/typecheck wiring.
-   - First deploy by hand to `dev_$USER`.
+   - First deploy by hand to `live_$USER`.
 4. **Add the CI workflow and previews.**
    - Add `deploy-site.yml` and the two secrets.
    - Prove it on one PR labelled `preview`.

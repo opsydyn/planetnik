@@ -44,6 +44,10 @@
     "packages/report-view-foldkit": {
       "bun": true,
       "entry": ["src/**/*{.,_}{test,spec}.{ts,tsx}"]
+    },
+    "infra/site": {
+      "bun": true,
+      "entry": ["alchemy.run.ts"]
     }
   }
 }
