@@ -11,7 +11,11 @@
     "./styles/dataGrid.css": "./src/tables/dataGrid.css",
     "./search/*": "./src/search/*.ts",
     "./styles/globalSearch.css": "./src/search/globalSearch.css",
-    "./public/*": "./src/public/*.ts"
+    "./public/*": "./src/public/*.ts",
+    "./coupling/*": "./src/coupling/*.ts",
+    "./graphs/*": "./src/graphs/*.ts",
+    "./temporal/*": "./src/temporal/*.ts",
+    "./styles/temporal.css": "./src/temporal/temporal.css"
   },
   "scripts": {
     "test": "bun test",

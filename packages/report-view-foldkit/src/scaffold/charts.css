@@ -142,3 +142,251 @@
 .chart-matrix__scroller {
   overflow-x: auto;
 }
+
+/* The big ball of mud: its readouts, its component buttons and the details under it. */
+.chart-mud__readout {
+  font-family: var(--font-mono, var(--font-body, monospace));
+}
+
+.chart-mud__node {
+  cursor: pointer;
+  outline: none;
+}
+
+.chart-mud__node:focus-visible {
+  stroke: var(--chart-text);
+  stroke-width: 2.5;
+}
+
+.chart-mud__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+  margin-top: 0.35rem;
+}
+
+.chart-mud__selected {
+  min-width: 0;
+}
+
+.chart-mud__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--chart-text);
+  margin-bottom: 0.3rem;
+}
+
+.chart-mud__badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-badge);
+  background: var(--color-danger-soft);
+  color: var(--chart-red);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.chart-mud__reasons {
+  font-size: 0.84rem;
+  color: var(--chart-text-muted);
+  line-height: 1.55;
+}
+
+.chart-mud__controls {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.chart-mud__toggle {
+  justify-self: start;
+  border: 1px solid var(--chart-border);
+  background: var(--chart-card);
+  color: var(--chart-text-muted);
+  border-radius: var(--radius-control);
+  padding: 0.38rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chart-mud__toggle[data-on="true"] {
+  border-color: var(--chart-red);
+  background: var(--color-danger-soft);
+  color: var(--chart-red);
+}
+
+.chart-mud__toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.chart-mud__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.chart-mud__metric {
+  border: 1px solid var(--chart-border);
+  border-radius: var(--radius-card);
+  padding: 0.6rem 0.75rem;
+  background: var(--chart-card);
+}
+
+.chart-mud__metric-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--chart-text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.chart-mud__metric-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-family: var(--font-mono, var(--font-body, monospace));
+}
+
+/* The force graph: its canvas, labels, zoom controls and footer, as the React sigma graph drew them. */
+.chart-force {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.chart-force__canvas {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--chart-border);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at top left, rgba(99, 102, 241, 0.12), transparent 30%),
+    radial-gradient(circle at top right, rgba(168, 85, 247, 0.12), transparent 26%),
+    var(--chart-card);
+}
+
+:root[data-theme="dark"] .chart-force__canvas {
+  background:
+    radial-gradient(circle at top left, rgba(129, 140, 248, 0.16), transparent 30%),
+    radial-gradient(circle at top right, rgba(168, 85, 247, 0.14), transparent 26%),
+    var(--color-surface-subtle, var(--chart-card));
+}
+
+.chart-force__canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.chart-force__canvas svg[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.chart-force__node {
+  stroke: var(--chart-card);
+  stroke-width: 1;
+}
+
+.chart-force__label {
+  fill: var(--chart-text);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--chart-card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.chart-force__label.is-hovered {
+  font-size: 13px;
+}
+
+.chart-force__controls {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.chart-force__control {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--chart-border);
+  border-radius: var(--radius-control);
+  background: var(--chart-card);
+  color: var(--chart-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chart-force__control:hover {
+  border-color: var(--color-accent-strong, var(--chart-text-muted));
+}
+
+.chart-force__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.chart-force__text {
+  min-width: 0;
+}
+
+.chart-force__summary {
+  color: var(--chart-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.chart-force__detail {
+  margin-top: 0.2rem;
+  overflow: hidden;
+  color: var(--chart-text-muted);
+  font-size: 0.84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-force__hint {
+  flex-shrink: 0;
+  padding: 0.36rem 0.7rem;
+  border-radius: var(--radius-badge);
+  background: var(--color-surface-muted, var(--chart-card));
+  color: var(--color-accent-strong, var(--chart-text));
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.chart-force__empty {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  border: 1px dashed var(--chart-border);
+  border-radius: var(--radius-card);
+  background: var(--chart-card);
+  color: var(--chart-text-muted);
+  text-align: center;
+}

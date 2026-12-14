@@ -1,0 +1,443 @@
+/**
+ * A force-directed graph: nodes pulled together by their links and pushed
+ * apart by each other, drawn as SVG.
+ *
+ * Replaces the React `ForceGraph`, which drew with sigma.js in WebGL. SVG
+ * cannot draw the hundred thousand links WebGL could, so this draws the
+ * strongest `maxEdges` links (they arrive strongest first) and the nodes they
+ * touch, and says so under the graph. The layout is foldkit-viz's force
+ * simulation, seeded, so the same graph always lands the same way.
+ *
+ * Its behaviour follows the React graph: hovering a node or link names it
+ * under the graph, a node with an `href` opens it, and the graph zooms with
+ * the +/−/reset controls and pans by dragging.
+ */
+
+import { runForceLayout } from "@opsydyn/foldkit-viz/simulation"
+import { Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+
+import { CARD_WIDTH } from "../scaffold/layout.js"
+import { accessibleName } from "../scaffold/render.js"
+
+const FOOTER_HEIGHT = 54
+const PADDING = 32
+const DEFAULT_MAX_EDGES = 400
+// Every node is labelled in a small graph; in a larger one, only the biggest.
+const LABEL_ALL_UP_TO = 40
+const LABELLED_IN_LARGE = 15
+const MIN_SCALE = 0.25
+const MAX_SCALE = 4
+const ZOOM_STEP = 1.5
+
+export const ForceGraphNode = Schema.Struct({
+  id: Schema.String,
+  label: Schema.String,
+  meta: Schema.optional(Schema.String),
+  size: Schema.Number,
+  color: Schema.String,
+  href: Schema.optional(Schema.String),
+})
+export type ForceGraphNode = typeof ForceGraphNode.Type
+
+export const ForceGraphEdge = Schema.Struct({
+  id: Schema.String,
+  source: Schema.String,
+  target: Schema.String,
+  weight: Schema.Number,
+  size: Schema.Number,
+  color: Schema.String,
+  label: Schema.String,
+  meta: Schema.optional(Schema.String),
+})
+export type ForceGraphEdge = typeof ForceGraphEdge.Type
+
+export const Props = Schema.Struct({
+  nodes: Schema.Array(ForceGraphNode),
+  edges: Schema.Array(ForceGraphEdge),
+  height: Schema.optionalKey(Schema.Number),
+  emptyMessage: Schema.optionalKey(Schema.String),
+  footerNote: Schema.optionalKey(Schema.String),
+  /** The most links to draw, strongest first. */
+  maxEdges: Schema.optionalKey(Schema.Number),
+  title: Schema.optionalKey(Schema.String),
+  description: Schema.optionalKey(Schema.String),
+})
+export type Props = typeof Props.Type
+
+export const Message = UiSchema.TaggedEnum({
+  HoveredNode: { id: Schema.String },
+  HoveredEdge: { id: Schema.String },
+  LeftItem: {},
+  ClickedZoomIn: {},
+  ClickedZoomOut: {},
+  ClickedResetView: {},
+  PressedCanvas: { x: Schema.Number, y: Schema.Number },
+  MovedPointer: { x: Schema.Number, y: Schema.Number },
+  ReleasedCanvas: {},
+})
+export type Message = typeof Message.Type
+
+const Hovered = Schema.Struct({ kind: Schema.Literals(["node", "edge"]), id: Schema.String })
+
+export const Model = Schema.Struct({
+  hovered: Schema.Option(Hovered),
+  scale: Schema.Number,
+  panX: Schema.Number,
+  panY: Schema.Number,
+  /** Where the last drag step was, while the canvas is held. */
+  dragFrom: Schema.Option(Schema.Struct({ x: Schema.Number, y: Schema.Number })),
+})
+export type Model = typeof Model.Type
+
+export const initialModel: Model = {
+  hovered: Option.none(),
+  scale: 1,
+  panX: 0,
+  panY: 0,
+  dragFrom: Option.none(),
+}
+
+const clampScale = (scale: number): number => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
+
+export const update = (model: Model, message: Message): Model =>
+  Message.match(message, {
+    HoveredNode: ({ id }) => ({ ...model, hovered: Option.some({ kind: "node" as const, id }) }),
+    HoveredEdge: ({ id }) => ({ ...model, hovered: Option.some({ kind: "edge" as const, id }) }),
+    LeftItem: () => ({ ...model, hovered: Option.none() }),
+    ClickedZoomIn: () => ({ ...model, scale: clampScale(model.scale * ZOOM_STEP) }),
+    ClickedZoomOut: () => ({ ...model, scale: clampScale(model.scale / ZOOM_STEP) }),
+    ClickedResetView: () => ({ ...model, scale: 1, panX: 0, panY: 0 }),
+    PressedCanvas: ({ x, y }) => ({ ...model, dragFrom: Option.some({ x, y }) }),
+    MovedPointer: ({ x, y }) =>
+      Option.match(model.dragFrom, {
+        onNone: () => model,
+        onSome: (from) => ({
+          ...model,
+          panX: model.panX + (x - from.x),
+          panY: model.panY + (y - from.y),
+          dragFrom: Option.some({ x, y }),
+        }),
+      }),
+    ReleasedCanvas: () => ({ ...model, dragFrom: Option.none() }),
+  })
+
+export type PlacedNode = ForceGraphNode & { readonly x: number; readonly y: number; readonly radius: number }
+
+export type GraphLayout = Readonly<{
+  nodes: ReadonlyArray<PlacedNode>
+  edges: ReadonlyArray<ForceGraphEdge>
+  /** Links left out to keep the graph drawable. */
+  hiddenEdges: number
+}>
+
+/** sigma sizes were radii in its own units; these are drawn a little smaller in SVG. */
+const radiusOf = (size: number): number => Math.max(3, size * 0.6)
+
+/**
+ * The strongest `maxEdges` links that join two known nodes, the nodes they
+ * touch, and where each node lands, fitted into `width` by `height`.
+ */
+export const layoutGraph = (
+  nodes: ReadonlyArray<ForceGraphNode>,
+  edges: ReadonlyArray<ForceGraphEdge>,
+  width: number,
+  height: number,
+  maxEdges = DEFAULT_MAX_EDGES,
+): GraphLayout => {
+  const known = new Set(nodes.map((node) => node.id))
+  const seen = new Set<string>()
+  const drawable = edges.filter((edge) => {
+    if (!known.has(edge.source) || !known.has(edge.target) || seen.has(edge.id)) return false
+    seen.add(edge.id)
+    return true
+  })
+  const kept = drawable.slice(0, maxEdges)
+  const touched = new Set(kept.flatMap((edge) => [edge.source, edge.target]))
+  const shown = nodes.filter((node) => touched.has(node.id))
+  const largest = shown.reduce((max, node) => Math.max(max, radiusOf(node.size)), 0)
+
+  const layout = runForceLayout({
+    nodes: shown,
+    links: kept,
+    width,
+    height,
+    strength: -60,
+    linkDistance: 40,
+    collideRadius: largest + 2,
+  })
+
+  // Fitted to the box, as the React graph's camera reset fitted it.
+  const xs = layout.nodes.map((node) => node.x)
+  const ys = layout.nodes.map((node) => node.y)
+  const minX = Math.min(...xs)
+  const minY = Math.min(...ys)
+  const spanX = Math.max(Math.max(...xs) - minX, 1)
+  const spanY = Math.max(Math.max(...ys) - minY, 1)
+  const inset = PADDING + largest
+  const scale = Math.min((width - inset * 2) / spanX, (height - inset * 2) / spanY)
+  const offsetX = (width - spanX * scale) / 2
+  const offsetY = (height - spanY * scale) / 2
+
+  const placed = shown.map((node, index) => {
+    const at = layout.nodes[index]!
+    return {
+      ...node,
+      x: shown.length === 1 ? width / 2 : offsetX + (at.x - minX) * scale,
+      y: shown.length === 1 ? height / 2 : offsetY + (at.y - minY) * scale,
+      radius: radiusOf(node.size),
+    }
+  })
+
+  return { nodes: placed, edges: kept, hiddenEdges: drawable.length - kept.length }
+}
+
+// The layout is the costly part of a render and depends only on the data, so
+// it is kept per edge list: hovering, zooming and panning reuse it.
+type CachedLayout = Readonly<{ nodes: ReadonlyArray<ForceGraphNode>; key: string; layout: GraphLayout }>
+const layouts = new WeakMap<ReadonlyArray<ForceGraphEdge>, CachedLayout>()
+
+const cachedLayout = (props: Props, width: number, height: number): GraphLayout => {
+  const maxEdges = props.maxEdges ?? DEFAULT_MAX_EDGES
+  const key = `${width}x${height}:${maxEdges}`
+  const found = layouts.get(props.edges)
+  if (found !== undefined && found.nodes === props.nodes && found.key === key) return found.layout
+  const layout = layoutGraph(props.nodes, props.edges, width, height, maxEdges)
+  layouts.set(props.edges, { nodes: props.nodes, key, layout })
+  return layout
+}
+
+// A label's box, at the 12px label font's average character width.
+const LABEL_CHAR_PX = 7
+const LABEL_HEIGHT = 14
+
+const labelBox = (node: PlacedNode) => ({
+  left: node.x + node.radius + 4,
+  right: node.x + node.radius + 4 + node.label.length * LABEL_CHAR_PX,
+  top: node.y - LABEL_HEIGHT / 2,
+  bottom: node.y + LABEL_HEIGHT / 2,
+})
+
+/**
+ * Which nodes carry a label: all of a small graph; in a larger one, the
+ * biggest whose labels do not overlap a bigger node's, as sigma thinned its
+ * labels by density. The hovered node is always labelled.
+ */
+export const labelledIds = (nodes: ReadonlyArray<PlacedNode>, hoveredId: string | undefined): ReadonlySet<string> => {
+  if (nodes.length <= LABEL_ALL_UP_TO) return new Set(nodes.map((node) => node.id))
+  const placed: Array<ReturnType<typeof labelBox>> = []
+  const chosen = new Set<string>()
+  for (const node of nodes.toSorted((a, b) => b.size - a.size || a.id.localeCompare(b.id))) {
+    if (chosen.size >= LABELLED_IN_LARGE) break
+    const box = labelBox(node)
+    const overlaps = placed.some(
+      (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom,
+    )
+    if (overlaps) continue
+    placed.push(box)
+    chosen.add(node.id)
+  }
+  if (hoveredId !== undefined) chosen.add(hoveredId)
+  return chosen
+}
+
+const plural = (count: number, word: string): string => `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`
+
+export const ForceGraph = Html.component({
+  name: "ForceGraph",
+  props: Props,
+  model: Model,
+  message: Message,
+}).make({
+  init: () => initialModel,
+  update: ($, message) => update($.model, message),
+  view: (h, model) => {
+    const props = h.props
+    const height = props.height ?? 540
+    const emptyMessage = props.emptyMessage ?? "Not enough graph data to render this view."
+    const title = props.title ?? "Force-directed graph"
+
+    if (props.nodes.length <= 1 || props.edges.length === 0) {
+      return h.div
+        .class("chart-force__empty")
+        .attrs({ "data-chart": "force", style: `height:${height}px` })
+        .children(emptyMessage)
+    }
+
+    const width = CARD_WIDTH
+    const graphHeight = Math.max(height - FOOTER_HEIGHT, 220)
+    const layout = cachedLayout(props, width, graphHeight)
+    const byId = new Map(layout.nodes.map((node) => [node.id, node]))
+    const hovered = Option.getOrUndefined(model.hovered)
+    const labelled = labelledIds(layout.nodes, hovered?.kind === "node" ? hovered.id : undefined)
+
+    const edgeMarks = layout.edges.map((edge) => {
+      const source = byId.get(edge.source)!
+      const target = byId.get(edge.target)!
+      const isHovered = hovered?.kind === "edge" && hovered.id === edge.id
+      return h
+        .el("line")
+        .attrs({
+          x1: String(source.x),
+          y1: String(source.y),
+          x2: String(target.x),
+          y2: String(target.y),
+          stroke: edge.color,
+          "stroke-width": String(isHovered ? edge.size + 2 : edge.size),
+          "stroke-linecap": "round",
+          class: "chart-force__edge",
+        })
+        .on("pointerenter", Message.HoveredEdge({ id: edge.id }))
+        .on("pointerleave", Message.LeftItem())
+        .children(h.el("title").children(`${edge.label}: ${source.label} ↔ ${target.label}`))
+    })
+
+    const nodeMarks = layout.nodes.map((node) => {
+      const isHovered = hovered?.kind === "node" && hovered.id === node.id
+      const circle = h
+        .el("circle")
+        .attrs({
+          cx: String(node.x),
+          cy: String(node.y),
+          r: String(isHovered ? node.radius + 2 : node.radius),
+          fill: node.color,
+          class: "chart-force__node",
+        })
+        .on("pointerenter", Message.HoveredNode({ id: node.id }))
+        .on("pointerleave", Message.LeftItem())
+        .children(h.el("title").children(node.meta === undefined ? node.label : `${node.label}: ${node.meta}`))
+      return node.href === undefined ? circle : h.el("a").attr("href", node.href).children(circle)
+    })
+
+    const labels = layout.nodes
+      .filter((node) => labelled.has(node.id))
+      .map((node) =>
+        h
+          .el("text")
+          .attrs({
+            x: String(node.x + node.radius + 4),
+            y: String(node.y),
+            "dominant-baseline": "central",
+            class:
+              hovered?.kind === "node" && hovered.id === node.id
+                ? "chart-force__label is-hovered"
+                : "chart-force__label",
+            "aria-hidden": "true",
+          })
+          .children(node.label),
+      )
+
+    const hoveredText = (): { title: string; detail: string } | undefined => {
+      if (hovered === undefined) return undefined
+      if (hovered.kind === "node") {
+        const node = byId.get(hovered.id)
+        return node === undefined ? undefined : { title: node.label, detail: node.meta ?? node.id }
+      }
+      const edge = layout.edges.find((candidate) => candidate.id === hovered.id)
+      return edge === undefined
+        ? undefined
+        : { title: edge.label, detail: edge.meta ?? `${edge.source} ↔ ${edge.target}` }
+    }
+    const shown = hoveredText()
+    const drawn =
+      layout.hiddenEdges > 0
+        ? ` · strongest ${plural(layout.edges.length, "link")} drawn of ${(layout.edges.length + layout.hiddenEdges).toLocaleString()}`
+        : ""
+    const summary =
+      shown?.title ?? `${plural(props.nodes.length, "node")} · ${plural(props.edges.length, "link")}${drawn}`
+    const detail =
+      shown?.detail ?? props.footerNote ?? "Drag to pan, use the controls to zoom, select nodes to open linked records."
+
+    const centerX = width / 2
+    const centerY = graphHeight / 2
+    const transform = `translate(${centerX + model.panX}, ${centerY + model.panY}) scale(${model.scale}) translate(${-centerX}, ${-centerY})`
+
+    return h.figure
+      .class("chart-force")
+      .attr("data-chart", "force")
+      .children(
+        h.div
+          .class("chart-force__canvas")
+          .attr("style", `height:${graphHeight}px`)
+          .children(
+            h.svg
+              .attrs({
+                viewBox: `0 0 ${width} ${graphHeight}`,
+                preserveAspectRatio: "xMidYMid meet",
+                role: "group",
+                "aria-label": accessibleName(title, props.description),
+                "data-dragging": Option.isSome(model.dragFrom) ? "true" : "false",
+              })
+              .on("pointerdown", ({ x, y }) => Message.PressedCanvas({ x, y }))
+              .on("pointermove", ({ x, y }) =>
+                Option.isSome(model.dragFrom) ? Message.MovedPointer({ x, y }) : undefined,
+              )
+              .on("pointerup", Message.ReleasedCanvas())
+              .on("pointerleave", Message.ReleasedCanvas())
+              .children(
+                h.el("title").children(title),
+                props.description === undefined || props.description === ""
+                  ? null
+                  : h.el("desc").children(props.description),
+                h
+                  .el("g")
+                  .attr("transform", transform)
+                  .children(...edgeMarks, ...nodeMarks, ...labels),
+              ),
+            h.div
+              .class("chart-force__controls")
+              .children(
+                h.button
+                  .class("chart-force__control")
+                  .attrs({ type: "button", "aria-label": "Zoom in" })
+                  .on("click", Message.ClickedZoomIn())
+                  .children("+"),
+                h.button
+                  .class("chart-force__control")
+                  .attrs({ type: "button", "aria-label": "Zoom out" })
+                  .on("click", Message.ClickedZoomOut())
+                  .children("−"),
+                h.button
+                  .class("chart-force__control")
+                  .attrs({ type: "button", "aria-label": "Reset the view" })
+                  .on("click", Message.ClickedResetView())
+                  .children("⟲"),
+              ),
+          ),
+        h.div
+          .class("chart-force__footer")
+          .children(
+            h.div
+              .class("chart-force__text")
+              .children(
+                h.div.class("chart-force__summary").attr("aria-live", "polite").children(summary),
+                h.div.class("chart-force__detail").children(detail),
+              ),
+            h.div.class("chart-force__hint").children("Force-directed"),
+          ),
+        h.table
+          .class("chart-data-table")
+          .attr("data-chart-table", "true")
+          .children(
+            h.caption.children(title),
+            h.thead.children(
+              h.tr.children(
+                h.th.attr("scope", "col").children("From"),
+                h.th.attr("scope", "col").children("To"),
+                h.th.attr("scope", "col").children("Link"),
+              ),
+            ),
+            h.tbody.children(
+              ...layout.edges.map((edge) =>
+                h.tr.children(
+                  h.th.attr("scope", "row").children(byId.get(edge.source)!.label),
+                  h.td.children(byId.get(edge.target)!.label),
+                  h.td.children(edge.label),
+                ),
+              ),
+            ),
+          ),
+      )
+  },
+})
