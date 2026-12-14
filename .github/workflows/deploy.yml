@@ -175,20 +175,20 @@ jobs:
         if: steps.mode.outputs.mode == 'single_repository'
         env:
           PLANETNIK_DATA_DIR: ${{ github.workspace }}/_reports/data
-        working-directory: apps/site
+        working-directory: apps/foldkit-site
         run: bun run build
 
       - name: Build Astro site (landscape)
         if: steps.mode.outputs.mode == 'landscape'
         env:
           PLANETNIK_LANDSCAPE_DATA_DIR: ${{ github.workspace }}/_landscape/_planetnik_landscape/reports/data
-        working-directory: apps/site
+        working-directory: apps/foldkit-site
         run: bun run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: apps/site/dist
+          path: apps/foldkit-site/dist
 
   deploy:
     needs: analyze-and-build
