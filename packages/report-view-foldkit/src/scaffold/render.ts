@@ -48,7 +48,10 @@ export const svgRoot = <M>(
     .attrs({
       viewBox: `0 0 ${layout.dimensions.width} ${layout.dimensions.height}`,
       ...(responsive === true
-        ? { style: "width:100%;height:auto", preserveAspectRatio: "xMinYMin meet" }
+        ? {
+            style: `width:100%;max-width:${layout.dimensions.width}px;height:auto`,
+            preserveAspectRatio: "xMinYMin meet",
+          }
         : { width: String(layout.dimensions.width), height: String(layout.dimensions.height) }),
       role: "img",
       "aria-label": accessibleName(title, description),

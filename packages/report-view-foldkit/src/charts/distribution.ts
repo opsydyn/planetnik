@@ -12,7 +12,7 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { numericAxis } from "../scaffold/axes.js"
-import { chartLayout, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
+import { CARD_WIDTH, chartLayout, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
 import { chartColors } from "../scaffold/palette.js"
 import { svgRoot } from "../scaffold/render.js"
 
@@ -25,7 +25,6 @@ const DETAIL_CHAR_WIDTH = (LABEL_CHAR_WIDTH * 12) / 11
 const ROW_HEIGHT = 32
 const BAR_HEIGHT = 18
 const BAR_PADDING = (ROW_HEIGHT - BAR_HEIGHT) / 2
-const WIDTH = 720
 
 export const Item = Schema.Struct({
   label: Schema.String,
@@ -41,6 +40,8 @@ export const Props = Schema.Struct({
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
   barColor: Schema.optionalKey(Schema.String),
+  /** The width to draw at: the card's width when it is narrower than a full one. */
+  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -74,6 +75,7 @@ export const Distribution = Html.component({
   update: ($, message) => update($.model, message),
   view: (h, active) => {
     const { data, description } = h.props
+    const width = h.props.width ?? CARD_WIDTH
     const title = h.props.title ?? "Distribution"
     const barColor = h.props.barColor ?? chartColors.accent
     const hasSecondary = data.some((item) => item.detailSecondary !== undefined)
@@ -99,10 +101,7 @@ export const Distribution = Html.component({
     // viewport and the label is anchored at the plot's left edge.
     const longestLabel = data.reduce((running, item) => Math.max(running, item.label.length), 0)
     const labelWidth = Math.max(MIN_LABEL_WIDTH, longestLabel * LABEL_CHAR_WIDTH + LABEL_GAP)
-    const layout = chartLayout(
-      { width: WIDTH, height },
-      { top: 0, right: detailWidth + 16, bottom: 0, left: labelWidth },
-    )
+    const layout = chartLayout({ width, height }, { top: 0, right: detailWidth + 16, bottom: 0, left: labelWidth })
     const trackWidth = Math.max(layout.plot.width, 40)
     const max = data.reduce((running, item) => Math.max(running, item.value), 0)
     const axis = numericAxis(max, trackWidth)

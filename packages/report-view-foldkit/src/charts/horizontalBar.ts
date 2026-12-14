@@ -14,11 +14,10 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { categoryBands, numericAxis } from "../scaffold/axes.js"
-import { chartLayout, DEFAULT_MARGINS, heightForRows, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
+import { CARD_WIDTH, chartLayout, DEFAULT_MARGINS, heightForRows, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
 import { categoryAxisLabels, gridLines, numericAxisLabels, svgRoot } from "../scaffold/render.js"
 
 const ROW_HEIGHT = 26
-const WIDTH = 720
 // The label column is sized to the longest label shown, as the distribution
 // chart's is: an SVG clips to its viewport, and a fixed column cut long paths
 // off at the left edge.
@@ -45,6 +44,8 @@ export const Props = Schema.Struct({
   maxItems: Schema.optionalKey(Schema.Number),
   /** One colour for every bar, as the React chart's `barColor` set; the theme's otherwise. */
   barColor: Schema.optionalKey(Schema.String),
+  /** The width to draw at: the card's width when it is narrower than a full one. */
+  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -74,13 +75,14 @@ export const HorizontalBar = Html.component({
   update: ($, message) => update($.model, message),
   view: (h, active) => {
     const { title, description, valueLabel, barColor } = h.props
+    const width = h.props.width ?? CARD_WIDTH
     const rows = h.props.rows.slice(0, h.props.maxItems ?? DEFAULT_MAX_ITEMS)
     const withUnit = (value: number) => (valueLabel === undefined ? String(value) : `${value} ${valueLabel}`)
     const height = heightForRows(rows.length, ROW_HEIGHT)
     const labels = rows.map((row) => displayLabel(row.label))
     const longestLabel = labels.reduce((running, label) => Math.max(running, label.length), 0)
     const layout = chartLayout(
-      { width: WIDTH, height },
+      { width, height },
       { ...DEFAULT_MARGINS, left: Math.max(MIN_LABEL_WIDTH, longestLabel * LABEL_CHAR_WIDTH + LABEL_GAP) },
     )
     const max = rows.reduce((m, r) => Math.max(m, r.value), 0)

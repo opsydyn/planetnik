@@ -173,7 +173,8 @@ export const CommitHeatmap = Html.component({
         .el("svg")
         .attrs({
           viewBox: `0 0 ${width} ${height}`,
-          style: "width:100%;height:auto",
+          // Shrinks with a narrow card; never grows past its 14px cells.
+          style: `width:100%;max-width:${width}px;height:auto`,
           preserveAspectRatio: "xMinYMin meet",
           role: "img",
           "aria-label": accessibleName(title, description),
@@ -185,21 +186,25 @@ export const CommitHeatmap = Html.component({
           ...cells,
           ...monthLabels,
         ),
-      h.div.class("chart-heatmap__footer").children(
-        h.span.children(
-          `${heatmap.activeDays.toLocaleString()} active days from ${heatmap.startDate} to ${heatmap.endDate}`,
-        ),
-        h.span
-          .class("chart-heatmap__scale")
-          .attr("aria-hidden", "true")
-          .children(
-            h.span.children("Less"),
-            ...legendColors(heatmap.maxCommits).map((color) =>
-              h.span.class("chart-heatmap__swatch").attr("style", `background:${color}`),
-            ),
-            h.span.children("More"),
+      // As wide as the heatmap, so its key ends under the last week.
+      h.div
+        .class("chart-heatmap__footer")
+        .attr("style", `max-width:${width}px`)
+        .children(
+          h.span.children(
+            `${heatmap.activeDays.toLocaleString()} active days from ${heatmap.startDate} to ${heatmap.endDate}`,
           ),
-      ),
+          h.span
+            .class("chart-heatmap__scale")
+            .attr("aria-hidden", "true")
+            .children(
+              h.span.children("Less"),
+              ...legendColors(heatmap.maxCommits).map((color) =>
+                h.span.class("chart-heatmap__swatch").attr("style", `background:${color}`),
+              ),
+              h.span.children("More"),
+            ),
+        ),
       readout,
       h.table
         .class("chart-data-table")

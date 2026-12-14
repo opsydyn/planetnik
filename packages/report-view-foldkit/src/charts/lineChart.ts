@@ -13,11 +13,10 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { numericAxis } from "../scaffold/axes.js"
-import { chartLayout, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
+import { CARD_WIDTH, chartLayout, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
 import { chartColors, seriesColor } from "../scaffold/palette.js"
 import { axisCaption, horizontalGridLines, svgRoot, verticalAxisLabels } from "../scaffold/render.js"
 
-const WIDTH = 720
 const DEFAULT_HEIGHT = 280
 const PADDING = 0.1
 const HEADROOM = 1.1
@@ -44,6 +43,8 @@ export const Props = Schema.Struct({
   height: Schema.optionalKey(Schema.Number),
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
+  /** The width to draw at: the card's width when it is narrower than a full one. */
+  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -157,7 +158,7 @@ export const LineChart = Html.component({
       bottom: Math.max(50, labelDrop + (xLabel === undefined ? 8 : 26)),
       left: Math.max(50, Math.ceil(longestTick * TICK_CHAR_WIDTH) + 8 + (yLabel === undefined ? 8 : 20)),
     }
-    const layout = chartLayout({ width: WIDTH, height: props.height ?? DEFAULT_HEIGHT }, margins)
+    const layout = chartLayout({ width: props.width ?? CARD_WIDTH, height: props.height ?? DEFAULT_HEIGHT }, margins)
     const plot = layout.plot
 
     const positions = pointPositions(labels.length, plot.width)
@@ -232,6 +233,9 @@ export const LineChart = Html.component({
       series.length > 1
         ? h.ul
             .class("chart-legend chart-legend--row")
+            // As wide as the chart, so it centres under the lines rather than
+            // across a card the chart stops short of.
+            .attr("style", `max-width:${layout.dimensions.width}px`)
             .children(
               ...series.map((line, index) =>
                 h.li

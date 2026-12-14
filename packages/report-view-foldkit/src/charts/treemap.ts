@@ -13,11 +13,10 @@ import { Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
-import { chartLayout } from "../scaffold/layout.js"
+import { CARD_WIDTH, chartLayout } from "../scaffold/layout.js"
 import { chartColors, seriesColor } from "../scaffold/palette.js"
 import { svgRoot } from "../scaffold/render.js"
 
-const WIDTH = 960
 const HEIGHT = 400
 // The React chart fitted a label at seven pixels a character.
 const LABEL_CHAR_PX = 7
@@ -34,6 +33,8 @@ export const Props = Schema.Struct({
   valueLabel: Schema.optionalKey(Schema.String),
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
+  /** The width to draw at: the card's width when it is narrower than a full one. */
+  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -138,8 +139,9 @@ export const Treemap = Html.component({
     // The React chart drew nothing at all without data.
     if (data.length === 0) return h.figure.attrs({ "data-chart": "treemap", hidden: "" })
 
-    const layout = chartLayout({ width: WIDTH, height: HEIGHT }, { top: 0, right: 0, bottom: 0, left: 0 })
-    const tiles = layoutTiles(data, WIDTH, HEIGHT)
+    const width = props.width ?? CARD_WIDTH
+    const layout = chartLayout({ width, height: HEIGHT }, { top: 0, right: 0, bottom: 0, left: 0 })
+    const tiles = layoutTiles(data, width, HEIGHT)
     const grouped = data.some((item) => item.group !== undefined)
 
     const marks = tiles.map((tile, index) => {

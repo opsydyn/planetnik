@@ -38,6 +38,17 @@ export type ChartLayout = Readonly<{
  */
 export const LABEL_CHAR_WIDTH = 7.2
 
+/**
+ * The width a full-width chart card gives its chart on a 1280px screen: the
+ * card less its 16px padding and 1px border each side. The dashboard's content
+ * has no maximum width, so that width is 902px at 1280, 1,062px at 1440 and
+ * 1,542px at 1920. A chart drawn this wide fills its card at 1280
+ * with its text at the size it was set in, shrinks with a smaller screen, and
+ * stops growing on a wider one, so its text is never enlarged. A chart in a
+ * narrower card takes that card's width as its `width` prop.
+ */
+export const CARD_WIDTH = 902
+
 export const DEFAULT_MARGINS: Margins = { top: 8, right: 56, bottom: 28, left: 128 }
 
 /**

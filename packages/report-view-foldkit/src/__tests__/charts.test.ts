@@ -6,6 +6,7 @@ import * as Distribution from "../charts/distribution.js"
 import * as Donut from "../charts/donut.js"
 import * as HorizontalBar from "../charts/horizontalBar.js"
 import * as Scatter from "../charts/scatter.js"
+import { CARD_WIDTH } from "../scaffold/layout.js"
 import { serverRender } from "./serverRender.js"
 
 describe("chart hover state", () => {
@@ -75,9 +76,9 @@ describe("distribution chart, server-rendered", () => {
 
     // 21 characters at 12px need more than the 80px the column had.
     expect(second - first).toBeGreaterThan(21 * 7.5)
-    // The second detail, 13 characters, still ends inside the 720px chart.
+    // The second detail, 13 characters, still ends inside the chart.
     const left = Number(html.match(/translate\(([\d.]+), 0\)/)?.[1])
-    expect(left + second + 13 * 7.5).toBeLessThanOrEqual(720)
+    expect(left + second + 13 * 7.5).toBeLessThanOrEqual(CARD_WIDTH)
   })
 })
 
