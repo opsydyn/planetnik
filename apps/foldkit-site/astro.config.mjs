@@ -6,7 +6,9 @@ import icon from "astro-icon"
 // The Effect UI port of apps/site. It renders no React: every island is an
 // Effect UI component, and the server-rendered icons are inline SVG.
 export default defineConfig({
-  base: "/planetnik",
+  // GitHub Pages serves the site under /planetnik. A host of its own serves it
+  // at the root, with PLANETNIK_BASE=/.
+  base: process.env.PLANETNIK_BASE || "/planetnik",
   env: {
     schema: {
       PLANETNIK_DATA_DIR: envField.string({ context: "server", access: "secret", optional: true }),

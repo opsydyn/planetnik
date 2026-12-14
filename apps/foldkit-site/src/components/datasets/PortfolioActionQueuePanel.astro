@@ -176,7 +176,7 @@ const currentPagePath = actionQueuePagePath(page.params)
                 <ul class="evidence-links">
                   {item.evidence.map((evidence) => (
                     <li data-action-evidence data-snapshot-id={evidence.snapshotId} data-shard={evidence.shard} data-record={evidence.record}>
-                      <a href={evidence.href}>{evidence.label} <span aria-hidden="true">→</span></a>
+                      <a href={route(evidence.href)}>{evidence.label} <span aria-hidden="true">→</span></a>
                       <span>{evidence.domain} · dataset <code>{evidence.datasetId}</code> · repository <code>{evidence.repositoryId}</code></span>
                       <span>Snapshot <code>{evidence.snapshotId}</code> · <time datetime={evidence.generatedAt}>{evidence.generatedAt}</time></span>
                       <code>{evidence.shard} · {evidence.record}</code>
