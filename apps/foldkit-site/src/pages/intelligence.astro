@@ -1,3 +1,5 @@
 ---
-return Astro.redirect("/coming-soon")
+import { route } from "@planetnik/report-data/lib/route"
+
+return Astro.redirect(route("/coming-soon"))
 ---

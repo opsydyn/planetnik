@@ -1,3 +1,5 @@
 ---
-return Astro.redirect("/");
+import { route } from "@planetnik/report-data/lib/route"
+
+return Astro.redirect(route("/"))
 ---
