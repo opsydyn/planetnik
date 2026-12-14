@@ -15,7 +15,9 @@
     "./coupling/*": "./src/coupling/*.ts",
     "./graphs/*": "./src/graphs/*.ts",
     "./temporal/*": "./src/temporal/*.ts",
-    "./styles/temporal.css": "./src/temporal/temporal.css"
+    "./styles/temporal.css": "./src/temporal/temporal.css",
+    "./topology/*": "./src/topology/*.ts",
+    "./styles/topology.css": "./src/topology/topology.css"
   },
   "scripts": {
     "test": "bun test",
@@ -23,6 +25,9 @@
   },
   "dependencies": {
     "@opsydyn/foldkit-viz": "3.0.0",
+    "@opsydyn/foldkit-zloz": "0.13.0",
+    "@opsydyn/foldkit-zloz-elk": "0.13.0",
+    "@opsydyn/foldkit-zloz-force": "0.13.0",
     "@planetnik/report-data": "workspace:*",
     "effect": "catalog:effect",
     "fuse.js": "^7.5.0"
