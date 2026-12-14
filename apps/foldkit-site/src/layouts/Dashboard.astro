@@ -1,20 +1,20 @@
 ---
-// Ported from apps/site/src/layouts/Dashboard.astro. The differences are the
-// search, which is the Effect UI island, and the intelligence panel, which is
-// not here yet: it is the CopilotKit React island the port plan leaves to its
-// own phase. SystemIcon and ThemeSwitcher render React on the server with no
-// client directive, so they ship no JavaScript.
+// Ported from apps/site/src/layouts/Dashboard.astro. The search and the
+// intelligence panel are Effect UI islands.
 import "@planetnik/report-ui/theme/dashboard-shell.css";
 import "@planetnik/report-view-foldkit/styles/charts.css";
 import "@planetnik/report-view-foldkit/styles/dataGrid.css";
 import "@planetnik/report-view-foldkit/styles/globalSearch.css";
+import "@planetnik/report-view-foldkit/styles/intelligencePanel.css";
+import "@planetnik/report-view-foldkit/styles/intelligenceChat.css";
 import SystemIcon from "@planetnik/report-ui/icons/SystemIcon";
-import type { SystemIconName } from "@planetnik/report-ui/icons/SystemIcon.react";
+import type { SystemIconName } from "@planetnik/report-ui/icons/systemIconMarkup";
 import ThemeSwitcher from "@planetnik/report-ui/theme-switcher/ThemeSwitcher";
 import { Font, Image } from "astro:assets";
 import { getEntry } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import Breadcrumb from "../components/Breadcrumb.astro";
+import IntelligencePanelLoader from "../components/intelligence/IntelligencePanelLoader.astro";
 import GlobalSearch from "../apps/globalSearch/app";
 import {
 	getLandscapeRepositoryCommitsHref,
@@ -495,5 +495,8 @@ function isActiveLink(href: string): boolean {
       setupSidebarToggle()
     </script>
 
+    <div transition:persist="intelligence-panel">
+      <IntelligencePanelLoader />
+    </div>
   </body>
 </html>

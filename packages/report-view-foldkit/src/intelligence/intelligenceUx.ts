@@ -1,4 +1,4 @@
-import type { AnalysisContextProps } from "./useAnalysisContext"
+import type { AnalysisContextProps } from "./analysisContext.js"
 
 function formatList(items: string[]) {
   if (items.length === 0) return ""
@@ -69,7 +69,7 @@ function buildStatusLine({ analysisData, hotspotsData, controlsData, securityDat
   const parts: string[] = []
 
   if (hotspotsData && hotspotsData.length > 0) {
-    const topHotspot = hotspotsData[0]
+    const topHotspot = hotspotsData[0]!
     parts.push(`Current pressure peak: ${topHotspot.name} (${topHotspot.severity.toLowerCase()} severity).`)
   } else if (analysisData) {
     parts.push(`${analysisData.linesOfCode.toLocaleString()} lines of code currently under observation.`)

@@ -1251,3 +1251,47 @@ workaround for a problem that was about to go away on its own.
 
 Take the bump as hygiene. It is not a lever, and nothing in the current Astro
 line is.
+
+## Amendment 13 — the intelligence panel, and no React left (2026-12-14)
+
+Item 15 is done, and it needed neither a new endpoint nor its own ADR.
+`apps/copilot-runtime` already speaks AG-UI: CopilotKit 1.79's single route
+takes `{ method: "agent/run" | "agent/suggest", params, body: RunAgentInput }`
+and streams AG-UI events back as server-sent events. The Effect UI panel
+(`packages/report-view-foldkit/src/intelligence/intelligencePanel.ts`) posts
+that request itself and folds the events into its transcript with a pure
+reducer (`agUi.ts`), so it has no CopilotKit client at all.
+
+What it keeps from the React panel: the button, ⌘I / Ctrl+I and Escape, open
+and expanded state in `sessionStorage`, the capability pills and welcome copy,
+the four frontend tools (bar, donut and distribution charts, drawn with this
+package's own charts, and page navigation through Astro's client router), and
+follow-up suggestions. The instructions, page list, tool schemas, context
+descriptions and UX copy now live in the package, and the React hooks import
+them, so the two panels cannot drift.
+
+Two things found on the way, both true of the React panel too:
+
+- **The persona never reached the model.** In 1.79 `CopilotChat` stores its
+  `instructions` but never sends them, and the runtime's agent drops a client's
+  `system` messages unless `forwardSystemMessages` is set. The Effect panel sends
+  the instructions as the first context entry, which the agent writes into its
+  system prompt. The React panel is unchanged.
+- **Suggestions are not forced to use the suggestion tool.** CopilotKit sends
+  `forwardedProps.toolChoice` as `{ type: "function", … }`; the agent accepts only
+  `{ type: "tool", … }`, and only for properties listed in
+  `overridableProperties`. Suggestions still arrive because the prompt asks for
+  the tool call.
+
+With the panel ported, `apps/foldkit-site` renders no React. `@astrojs/react`,
+`react`, `react-dom` and their types are gone from it, and `SystemIcon.astro`
+in `packages/report-ui` draws inline SVG from a table generated from the
+Phosphor icons (`systemIconMarkup.ts`). A test in `apps/site` checks every icon
+against the React render, byte for byte. A landscape build has no React chunk
+and no React renderer.
+
+Checked end to end against the real runtime, with a scripted stand-in for
+OpenAI's Responses API, since no key was at hand. A chart request drew its
+chart, the agent went on after the tool answer, navigation moved the page while
+the panel kept its transcript, and suggestion chips came back. The scripted
+model proves the protocol, not the quality of real answers.

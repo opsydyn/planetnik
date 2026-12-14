@@ -21,7 +21,10 @@
     "./codeCity/*": "./src/codeCity/*.ts",
     "./styles/codeCity.css": "./src/codeCity/codeCity.css",
     "./security/*": "./src/security/*.ts",
-    "./styles/securityActionCenter.css": "./src/security/securityActionCenter.css"
+    "./styles/securityActionCenter.css": "./src/security/securityActionCenter.css",
+    "./intelligence/*": "./src/intelligence/*.ts",
+    "./styles/intelligencePanel.css": "./src/intelligence/intelligencePanel.css",
+    "./styles/intelligenceChat.css": "./src/intelligence/intelligenceChat.css"
   },
   "scripts": {
     "test": "bun test",

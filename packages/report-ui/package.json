@@ -9,6 +9,7 @@
     "./icons/SystemIcon.astro": "./src/icons/SystemIcon.astro",
     "./icons/SystemIcon": "./src/icons/SystemIcon.astro",
     "./icons/SystemIcon.react": "./src/icons/SystemIcon.tsx",
+    "./icons/systemIconMarkup": "./src/icons/systemIconMarkup.ts",
     "./theme-switcher/ThemeSwitcher": "./src/theme-switcher/ThemeSwitcher.astro",
     "./shell/Breadcrumb": "./src/shell/Breadcrumb.astro",
     "./shell/PlanetnikLogo": "./src/shell/PlanetnikLogo.astro",

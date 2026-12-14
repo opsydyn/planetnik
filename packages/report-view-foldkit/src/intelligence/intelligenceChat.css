@@ -1,0 +1,250 @@
+.planetnik-chat {
+	--copilot-kit-primary-color: var(--color-accent);
+	--copilot-kit-contrast-color: #ffffff;
+	--copilot-kit-background-color: var(--color-card);
+	--copilot-kit-input-background-color: var(--color-bg);
+	--copilot-kit-secondary-color: var(--color-surface-subtle);
+	--copilot-kit-secondary-contrast-color: var(--color-text);
+	--copilot-kit-separator-color: var(--color-border);
+	--copilot-kit-muted-color: var(--color-text-muted);
+
+	height: 100%;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.intelligence-unconfigured {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	padding: 2rem;
+	text-align: center;
+	color: var(--color-text-muted);
+}
+
+.copilot-chart {
+	margin: 0.75rem 0;
+	min-height: 120px;
+}
+
+.copilot-chart-status {
+	padding: 0.75rem 1rem;
+	font-size: 0.85rem;
+	color: var(--color-text-muted);
+	font-style: italic;
+}
+
+.copilot-chart-streaming {
+	font-size: 0.75rem;
+	color: var(--color-accent);
+	padding: 0.25rem 0;
+	animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+	0%,
+	100% {
+		opacity: 0.5;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+.copilot-nav-action {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	padding: 0.6rem 0.85rem;
+	margin: 0.5rem 0;
+	background: var(--color-accent-soft);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-card);
+	font-size: 0.85rem;
+	line-height: 1.5;
+}
+
+.copilot-nav-action--done {
+	opacity: 0.7;
+}
+
+.copilot-nav-icon {
+	color: var(--color-accent);
+	font-weight: 700;
+	flex-shrink: 0;
+}
+
+.copilot-nav-link {
+	color: var(--color-accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.copilot-nav-link:hover {
+	text-decoration: underline;
+}
+
+.copilot-nav-reason {
+	color: var(--color-text-muted);
+	font-size: 0.8rem;
+}
+
+.copilot-nav-reason::before {
+	content: "— ";
+}
+
+.intelligence-unconfigured code {
+	font-family: "SF Mono", "Fira Code", monospace;
+	font-size: 0.85em;
+	background: var(--color-surface-muted, #f1f5f9);
+	color: var(--color-text);
+	padding: 0.15em 0.4em;
+	border-radius: var(--radius-inline);
+}
+
+/* The Effect UI chat, which draws its own transcript in place of CopilotKit's. */
+.intelligence-root {
+	display: contents;
+}
+
+.intelligence-root .intelligence-panel-body {
+	display: flex;
+	flex-direction: column;
+}
+
+.intelligence-chat {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	background: var(--color-card);
+}
+
+/* Reversed, so the view stays pinned to the newest message while it streams. */
+.intelligence-chat__scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.intelligence-chat__messages {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 1rem;
+}
+
+.intelligence-chat__message {
+	max-width: 100%;
+	font-size: 0.875rem;
+	line-height: 1.55;
+	color: var(--color-text);
+	overflow-wrap: anywhere;
+}
+
+.intelligence-chat__message p {
+	margin: 0;
+	white-space: pre-wrap;
+}
+
+.intelligence-chat__message p + p {
+	margin-top: 0.6rem;
+}
+
+.intelligence-chat__message--user {
+	align-self: flex-end;
+	max-width: 85%;
+	padding: 0.55rem 0.8rem;
+	border-radius: var(--radius-card);
+	background: var(--color-accent);
+	color: #fff;
+}
+
+.intelligence-chat__message--assistant {
+	align-self: stretch;
+}
+
+.intelligence-chat__error {
+	padding: 0.6rem 0.85rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-card);
+	background: var(--color-surface-subtle);
+	color: var(--color-text);
+	font-size: 0.85rem;
+}
+
+.intelligence-chat__suggestions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	padding: 0 1rem 0.65rem;
+}
+
+.intelligence-chat__suggestion {
+	padding: 0.3rem 0.7rem;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	background: var(--color-surface-subtle);
+	color: var(--color-text);
+	font: inherit;
+	font-size: 0.78rem;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		border-color 0.15s;
+}
+
+.intelligence-chat__suggestion:hover {
+	border-color: var(--color-accent);
+	background: var(--color-accent-soft);
+}
+
+.intelligence-chat__form {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.5rem;
+	padding: 0.75rem 1rem;
+	border-top: 1px solid var(--color-border);
+	background: var(--color-surface-subtle);
+	flex-shrink: 0;
+}
+
+.intelligence-chat__input {
+	flex: 1;
+	min-height: 2.5rem;
+	max-height: 8rem;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-control);
+	background: var(--color-bg);
+	color: var(--color-text);
+	font: inherit;
+	font-size: 0.875rem;
+	resize: vertical;
+}
+
+.intelligence-chat__input:focus {
+	outline: 2px solid var(--color-accent);
+	outline-offset: -1px;
+}
+
+.intelligence-chat__send {
+	padding: 0.5rem 0.9rem;
+	border: none;
+	border-radius: var(--radius-control);
+	background: var(--color-accent);
+	color: #fff;
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.intelligence-chat__send:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}

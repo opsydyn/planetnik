@@ -1,13 +1,10 @@
 // @ts-check
-import react from "@astrojs/react"
 import effectUi from "@opsydyn/astro-effect-ui"
 import { defineConfig, envField, fontProviders } from "astro/config"
 import icon from "astro-icon"
 
-// Strangler target for apps/site. React stays registered so unported islands
-// can be retained rather than blocking a page: astro-effect-ui claims a
-// component only when it is an Effect UI component (`Component.isComponent`),
-// and it is listed first, so the two renderers coexist.
+// The Effect UI port of apps/site. It renders no React: every island is an
+// Effect UI component, and the server-rendered icons are inline SVG.
 export default defineConfig({
   base: "/planetnik",
   env: {
@@ -43,5 +40,5 @@ export default defineConfig({
   security: { csp: false },
   experimental: { incrementalBuild: true },
   build: { concurrency: 1 },
-  integrations: [effectUi(), react(), icon()],
+  integrations: [effectUi(), icon()],
 })

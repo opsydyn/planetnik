@@ -1,8 +1,7 @@
 ---
-import {
-	SystemIcon as ReactSystemIcon,
-	type SystemIconName,
-} from "./SystemIcon";
+// Draws a system icon as inline SVG, with no React: the markup is the React
+// icon's own, kept in step by apps/site/src/lib/__tests__/systemIconSvg.test.tsx.
+import { type SystemIconName, systemIconSvg } from "./systemIconMarkup";
 
 interface Props {
 	name: SystemIconName;
@@ -12,21 +11,7 @@ interface Props {
 	decorative?: boolean;
 }
 
-const {
-	name,
-	size = 18,
-	title,
-	class: className,
-	decorative = !title,
-} = Astro.props;
+const { name, size, title, class: className, decorative } = Astro.props;
 ---
 
-<ReactSystemIcon
-	name={name}
-	size={size}
-	title={title}
-	className={className}
-	aria-hidden={decorative ? true : undefined}
-	aria-label={decorative ? undefined : title}
-	role={decorative ? undefined : "img"}
-/>
+<Fragment set:html={systemIconSvg({ name, size, title, class: className, decorative })} />
