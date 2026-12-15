@@ -39,7 +39,7 @@
     },
     "packages/report-data": {
       "bun": true,
-      "entry": ["src/**/*{.,_}{test,spec}.{ts,tsx}"]
+      "entry": ["src/**/*{.,_}{test,spec}.{ts,tsx}", "src/scripts/*.ts"]
     },
     "packages/report-view-foldkit": {
       "bun": true,

@@ -1,7 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import Dashboard from "../../../layouts/Dashboard.astro";
-import { getContributorDisplayName } from "@planetnik/report-data/lib/contributors";
+import { getContributorContactAddress, getContributorDisplayName } from "@planetnik/report-data/lib/contributors";
 import {
 	getLandscapeRepoRouteParam,
 	getLandscapeRepositoryContributorHref,
@@ -124,7 +124,7 @@ const contributorRows = (repoContributors?.contributors ?? [])
 				userName: contributor.userName,
 			}),
 			href: getLandscapeRepositoryContributorHref(repoKey, contributor.email),
-			email: contributor.userName ? contributor.email : "",
+			email: contributor.userName ? (getContributorContactAddress(contributor.email) ?? "") : "",
 			commitsCount: contributor.commitsCount,
 			commits30d: contributor.commitsCount30Days,
 			commits90d: contributor.commitsCount90Days,

@@ -131,13 +131,24 @@ jobs:
 
       # ── Build, check and deploy ──
 
+      # The site is public: contributor addresses become pseudonyms before the build,
+      # and check-dist refuses a build that still holds one. See
+      # packages/report-data/src/lib/redaction.ts.
+      - name: Redact contributor addresses
+        run: |
+          if [ "${{ steps.mode.outputs.mode }}" = "landscape" ]; then
+            bun packages/report-data/src/scripts/redactContributors.ts _landscape
+          else
+            bun packages/report-data/src/scripts/redactContributors.ts _reports
+          fi
+
       - name: Build the site for the root
         working-directory: apps/foldkit-site
         env:
           PLANETNIK_BASE: /
         run: bun run build
 
-      - name: Check the build fits Cloudflare
+      - name: Check the build fits Cloudflare and holds no addresses
         working-directory: infra/site
         run: bun run check-dist
 

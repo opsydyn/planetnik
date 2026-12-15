@@ -1,0 +1,239 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import Donut from "../apps/donut/app";
+import HorizontalBar from "../apps/horizontalBar/app";
+import TechnologyIcon from "../components/icons/TechnologyIcon.astro";
+import StaticReportTable from "../components/tables/StaticReportTable.astro";
+import Dashboard from "../layouts/Dashboard.astro";
+import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+import { getTechnologyIconData } from "../lib/iconography";
+
+const summary = await getEntry("analysis", "summary");
+const filesMain = await getCollection("filesMain");
+const filesTest = await getCollection("filesTest");
+const units = await getCollection("units");
+const duplicates = await getCollection("duplicates");
+const contributors = await getCollection("contributors");
+const metrics = await getCollection("metrics");
+
+const projectName = summary?.data.metadata.name ?? "Unknown";
+const totalFiles = summary?.data.filesCount ?? 0;
+const totalLoc = summary?.data.linesOfCode ?? 0;
+const dupPercentage = summary?.data.duplication.percentage ?? 0;
+const dupLines = summary?.data.duplication.duplicatedLines ?? 0;
+
+const mainFiles = filesMain.length;
+const testFiles = filesTest.length;
+const totalUnits = units.length;
+const totalDuplicates = duplicates.length;
+const totalContributors = contributors.length;
+
+// Extension breakdown from main files
+const extMap = new Map<string, { files: number; loc: number }>();
+for (const f of filesMain) {
+	const ext = f.data.extension;
+	const entry = extMap.get(ext) ?? { files: 0, loc: 0 };
+	entry.files++;
+	entry.loc += f.data.linesOfCode;
+	extMap.set(ext, entry);
+}
+const extensions = [...extMap.entries()]
+	.sort((a, b) => b[1].loc - a[1].loc)
+	.slice(0, 10);
+
+// Find specific metrics
+function getMetric(id: string): number | null {
+	const m = metrics.find((m) => m.data.id === id);
+	return m?.data.value ?? null;
+}
+
+const testVsMainPct = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
+
+const langBarData = extensions.map(([ext, stats]) => ({
+	label: `.${ext}`,
+	value: stats.loc,
+	icon: getTechnologyIconData(ext),
+}));
+---
+
+<Dashboard title="Dashboard" projectName={projectName}>
+  <h2>{projectName} — Analysis Dashboard</h2>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-value">{totalFiles.toLocaleString()}</div>
+      <div class="card-label">Total Files</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{totalLoc.toLocaleString()}</div>
+      <div class="card-label">Lines of Code</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{mainFiles.toLocaleString()}</div>
+      <div class="card-label">Main Files</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{testFiles.toLocaleString()}</div>
+      <div class="card-label">Test Files</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{totalUnits.toLocaleString()}</div>
+      <div class="card-label">Units (Functions)</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{totalContributors}</div>
+      <div class="card-label">Contributors</div>
+    </div>
+    <div class="card">
+      <div class="card-value">{dupPercentage.toFixed(1)}%</div>
+      <div class="card-label">Duplication</div>
+      <div class="card-detail">{dupLines.toLocaleString()} duplicated lines</div>
+    </div>
+    {testVsMainPct !== null && (
+      <div class="card">
+        <div class="card-value">{testVsMainPct.toFixed(1)}%</div>
+        <div class="card-label">Test vs Main LOC</div>
+      </div>
+    )}
+  </div>
+
+  {extensions.length > 0 && (
+    <section class="section">
+      <h3>Languages</h3>
+      <Donut
+      title="Language mix"
+      data={extensions.map(([ext, stats]) => ({ label: `.${ext}`, value: stats.loc }))}
+      valueLabel="LOC"
+      description={chartHelp.home.languageMix}
+    />
+      <div style="margin-top: 1rem;">
+        <HorizontalBar
+      title="Lines of code by language"
+      rows={langBarData}
+      valueLabel="LOC"
+      maxItems={10}
+      description={chartHelp.home.languageBars}
+    />
+      </div>
+      <div class="language-table">
+        <StaticReportTable ariaLabel="Dashboard language breakdown">
+          <thead>
+            <tr>
+              <th><span>Extension</span></th>
+              <th><span>Files</span></th>
+              <th><span>Lines of Code</span></th>
+              <th><span>% of Total</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {extensions.map(([ext, stats]) => (
+              <tr>
+                <td>
+                  <span class="language-cell">
+                    <TechnologyIcon extension={ext} size={18} class="language-icon" />
+                    <code class="report-static-table__code">.{ext}</code>
+                  </span>
+                </td>
+                <td class="report-static-table__num">{stats.files.toLocaleString()}</td>
+                <td class="report-static-table__num">{stats.loc.toLocaleString()}</td>
+                <td class="report-static-table__num">{((stats.loc / totalLoc) * 100).toFixed(1)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </StaticReportTable>
+      </div>
+    </section>
+  )}
+
+  {totalDuplicates > 0 && (
+    <section class="section">
+      <h3>Duplication Summary</h3>
+      <p>{totalDuplicates} duplicate blocks found across {dupLines.toLocaleString()} lines.</p>
+    </section>
+  )}
+</Dashboard>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .cards {
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.25rem;
+    }
+  }
+
+  .card-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    line-height: 1;
+  }
+
+  @media (min-width: 640px) {
+    .card-value {
+      font-size: 1.75rem;
+    }
+  }
+
+  .card-label {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-top: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .card-detail {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .section {
+    margin-bottom: 2rem;
+  }
+
+  .section h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .language-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .language-icon {
+    flex: none;
+  }
+
+  .language-table {
+    margin-top: 1.35rem;
+  }
+
+  p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+</style>

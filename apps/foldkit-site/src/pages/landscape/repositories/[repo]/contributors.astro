@@ -2,7 +2,7 @@
 import { getCollection, getEntry } from "astro:content";
 import RepositoryContributorsView from "../../../../views/RepositoryContributorsView.astro";
 import Dashboard from "../../../../layouts/Dashboard.astro";
-import { getContributorDisplayName } from "@planetnik/report-data/lib/contributors";
+import { getContributorContactAddress, getContributorDisplayName } from "@planetnik/report-data/lib/contributors";
 import {
 	getLandscapeRepoRouteParam,
 	getLandscapeRepositoryContributorHref,
@@ -117,7 +117,7 @@ const rows = sortedContributors.map((contributor) => {
 			userName: contributor.userName,
 		}),
 		href: getLandscapeRepositoryContributorHref(repoKey, contributor.email),
-		email: contributor.userName ? contributor.email : "",
+		email: contributor.userName ? (getContributorContactAddress(contributor.email) ?? "") : "",
 		type: contributor.isBot ? "Bot" : "Human",
 		commitsCount: contributor.commitsCount,
 		commits30d: contributor.commitsCount30Days,

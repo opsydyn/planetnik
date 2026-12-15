@@ -20,6 +20,7 @@ interface TopRepositoryRow {
 }
 
 interface LanguageInventoryRow {
+	readonly language: string;
 	readonly extension: string;
 	readonly repositories: string;
 	readonly linesOfCode: string;
@@ -126,6 +127,7 @@ const {
 			<StaticReportTable ariaLabel="Landscape language inventory">
 				<thead>
 					<tr>
+						<th><span>Language</span></th>
 						<th><span>Extension</span></th>
 						<th><span>Repositories</span></th>
 						<th><span>Lines of Code</span></th>
@@ -135,6 +137,7 @@ const {
 				<tbody>
 					{languageInventory.map((language) => (
 						<tr>
+							<td>{language.language}</td>
 							<td>
 								<code class="report-static-table__code">{language.extension}</code>
 							</td>

@@ -171,6 +171,16 @@ jobs:
 
       # ── Build and upload ──
 
+      # The site is public: contributor addresses become pseudonyms before the build.
+      # See packages/report-data/src/lib/redaction.ts.
+      - name: Redact contributor addresses
+        run: |
+          if [ "${{ steps.mode.outputs.mode }}" = "landscape" ]; then
+            bun packages/report-data/src/scripts/redactContributors.ts _landscape
+          else
+            bun packages/report-data/src/scripts/redactContributors.ts _reports
+          fi
+
       - name: Build Astro site (single repository)
         if: steps.mode.outputs.mode == 'single_repository'
         env:

@@ -12,6 +12,7 @@ import {
 	getContributorHref,
 	getContributorMonthlyActivity,
 	getContributorRouteParam,
+	getContributorContactAddress,
 } from "@planetnik/report-data/lib/contributors";
 import { route } from "@planetnik/report-data/lib/route";
 
@@ -119,8 +120,8 @@ const dominantImpactLabel = contributorImpact
     <div>
       <h2>{contributorName}</h2>
       <p class="subtitle">
-        <span class="email">{contributor.data.email}</span>
-        {commitShare && <> &middot; {commitShare} of all commits</>}
+        {getContributorContactAddress(contributor.data.email) !== null && <span class="email">{contributor.data.email}</span>}
+        {commitShare && <>{getContributorContactAddress(contributor.data.email) !== null && <> &middot; </>}{commitShare} of all commits</>}
       </p>
     </div>
     <div class="status-list">
@@ -288,7 +289,7 @@ const dominantImpactLabel = contributorImpact
             <tr>
               <td>
                 <a href={getContributorHref(entry.email)}>{getContributorDisplayName({ email: entry.email })}</a>
-                <div class="email-sub">{entry.email}</div>
+                {getContributorContactAddress(entry.email) !== null && <div class="email-sub">{entry.email}</div>}
               </td>
               <td class="numeric">{entry.sharedFiles.toLocaleString()}</td>
             </tr>
