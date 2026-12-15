@@ -94,6 +94,12 @@ describe("force graph layout", () => {
     expect(labelled.has("far")).toBe(true)
   })
 
+  test("keeps labelled rows a line apart, as a label renders 15px tall", () => {
+    const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: 3 })
+    const labelled = labelledIds([at("upper", 16, 100, 100), at("lower", 12, 100, 115)], undefined)
+    expect([...labelled]).toEqual(["upper"])
+  })
+
   test("drops an overlapping label in a small graph too", () => {
     const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: size * 0.6 })
     const labelled = labelledIds([at("big", 16, 100, 100), at("near", 12, 104, 104), at("far", 8, 600, 300)], undefined)

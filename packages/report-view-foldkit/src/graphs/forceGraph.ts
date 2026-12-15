@@ -208,9 +208,9 @@ const cachedLayout = (props: Props, width: number, height: number): GraphLayout 
   return layout
 }
 
-// A label's box, at the 12px label font's average character width.
+// A label's box: the 12px font's average character width, and its 15px line plus a gap.
 const LABEL_CHAR_PX = 7
-const LABEL_HEIGHT = 14
+const LABEL_HEIGHT = 18
 
 const labelBox = (node: PlacedNode) => ({
   left: node.x + node.radius + 4,
