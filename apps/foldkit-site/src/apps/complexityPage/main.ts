@@ -52,7 +52,7 @@ export const ComplexityPage = Html.component({
   view: (h) => {
     const { flags } = h.props
     return h.div.class("complexity-report").children(
-      h.h2.children("Conditional Complexity"),
+      h.h1.children("Conditional Complexity"),
       h.p.class("subtitle").children(`${flags.unitCount.toLocaleString()} units analyzed`),
       section(
         h,

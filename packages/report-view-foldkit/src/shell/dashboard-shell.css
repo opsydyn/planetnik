@@ -10,9 +10,10 @@
 	--topbar-height: 56px;
 
 	/* typography */
-	--font-ui: var(--font-body, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace);
+	/* A proportional sans for the UI and prose; the mono only for paths, hashes and code. */
+	--font-ui: var(--font-text, "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif);
 	--font-sans: var(--font-ui);
-	--font-mono: var(--font-ui);
+	--font-mono: var(--font-body, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace);
 	--font-heading-stack: var(--font-heading, "Space Grotesk", ui-sans-serif, system-ui, sans-serif);
 
 	/* semantic status — theme-independent */
@@ -47,7 +48,8 @@ html[data-theme="dark"] {
 	/* text */
 	--color-text: #E8EDF7;
 	--color-text-secondary: #97A3BF;
-	--color-text-muted: #66738F;
+	/* 5.3:1 on the card, 5.7:1 on the page: WCAG AA for body text. */
+	--color-text-muted: #7D8AA7;
 
 	/* borders */
 	--color-border: #1F2A44;
@@ -73,7 +75,7 @@ html[data-theme="dark"] {
 	--color-sidebar-strong: #E8EDF7;
 	--color-sidebar-hover: rgba(88, 166, 255, 0.10);
 	--color-sidebar-divider: rgba(88, 166, 255, 0.12);
-	--color-sidebar-section-label: rgba(232, 237, 247, 0.30);
+	--color-sidebar-section-label: rgba(232, 237, 247, 0.52);
 	--color-sidebar-active-bg: rgba(88, 166, 255, 0.18);
 
 	/* charts — saturated for dark */
@@ -124,8 +126,9 @@ html[data-theme="light"] {
 
 	/* text */
 	--color-text: #1C2433;
-	--color-text-secondary: #5E6A83;
-	--color-text-muted: #79849B;
+	--color-text-secondary: #4E596F;
+	/* 5.2:1 on the card, 4.8:1 on the page: WCAG AA for body text. */
+	--color-text-muted: #606B83;
 
 	/* borders */
 	--color-border: #D9DFEA;
@@ -151,7 +154,7 @@ html[data-theme="light"] {
 	--color-sidebar-strong: #F0F4FF;
 	--color-sidebar-hover: rgba(232, 237, 247, 0.08);
 	--color-sidebar-divider: rgba(88, 166, 255, 0.14);
-	--color-sidebar-section-label: rgba(232, 237, 247, 0.35);
+	--color-sidebar-section-label: rgba(232, 237, 247, 0.55);
 	--color-sidebar-active-bg: rgba(9, 105, 218, 0.22);
 
 	/* charts — slightly muted for parchment */
@@ -205,6 +208,48 @@ body {
 
 :where(h1, h2, h3, h4, h5, h6) {
 	font-family: var(--font-heading-stack);
+}
+
+/* Hidden until focused: the first stop for a keyboard, past the navigation to the page. */
+.skip-link {
+	position: fixed;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 1000;
+	padding: 0.5rem 0.875rem;
+	background: var(--color-card);
+	color: var(--color-text);
+	border: 2px solid var(--color-accent);
+	font-weight: 600;
+	text-decoration: none;
+	transform: translateY(-200%);
+}
+
+.skip-link:focus {
+	transform: none;
+}
+
+main:focus {
+	outline: none;
+}
+
+/* A stat card that flags a status marks its edge in the status colour; its figure stays in the text colour. */
+[data-accent] {
+	box-shadow: inset 3px 0 0 var(--card-accent);
+}
+
+:where(code, pre, kbd, samp) {
+	font-family: var(--font-mono);
+}
+
+/* Controls take the page's font rather than the browser's default Arial. */
+:where(button, input, select, textarea) {
+	font: inherit;
+}
+
+/* Figures line up in columns; elsewhere they keep their natural widths. */
+:where(table) {
+	font-variant-numeric: tabular-nums;
 }
 
 .breadcrumb {
@@ -487,6 +532,7 @@ main {
 	overflow-x: hidden;
 }
 
+main h1,
 main h2 {
 	font-size: 1.25rem;
 	font-weight: 600;
@@ -575,7 +621,9 @@ main h2 {
 		max-width: 100vw;
 	}
 
+	/* In the page header, scrolling away with it rather than floating over the content. ⌘K still opens search anywhere. */
 	.top-right-tools {
+		position: absolute;
 		top: 1.5rem;
 		right: 1.5rem;
 	}
@@ -587,6 +635,7 @@ main h2 {
 		transition: margin-left 0.2s ease, max-width 0.2s ease;
 	}
 
+	main h1,
 	main h2 {
 		font-size: 1.5rem;
 		margin-bottom: 1.5rem;

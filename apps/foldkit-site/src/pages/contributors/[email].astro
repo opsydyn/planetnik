@@ -118,7 +118,7 @@ const dominantImpactLabel = contributorImpact
 
   <header class="page-header">
     <div>
-      <h2>{contributorName}</h2>
+      <h1>{contributorName}</h1>
       <p class="subtitle">
         {getContributorContactAddress(contributor.data.email) !== null && <span class="email">{contributor.data.email}</span>}
         {commitShare && <>{getContributorContactAddress(contributor.data.email) !== null && <> &middot; </>}{commitShare} of all commits</>}
@@ -363,7 +363,7 @@ const dominantImpactLabel = contributorImpact
   }
 
   .email {
-    font-family: "SF Mono", "Fira Code", monospace;
+    font-family: var(--font-mono);
     font-size: 0.85em;
   }
 
@@ -534,7 +534,7 @@ const dominantImpactLabel = contributorImpact
 
   .numeric {
     text-align: right !important;
-    font-family: "SF Mono", "Fira Code", monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   .email-sub,
@@ -546,7 +546,7 @@ const dominantImpactLabel = contributorImpact
 
   .monospace,
   .file-path {
-    font-family: "SF Mono", "Fira Code", monospace;
+    font-family: var(--font-mono);
   }
 
   .tag-list {

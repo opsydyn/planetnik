@@ -255,7 +255,7 @@
 
 .temporal-filepath,
 .temporal-num {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-variant-numeric: tabular-nums;
 	font-size: 0.78rem;
 }
 

@@ -63,7 +63,7 @@ const sections = (topology?.data.periods ?? [])
 ---
 
 <Dashboard title="Landscape Team Topology" projectName={projectName}>
-  <h2>Team Topology</h2>
+  <h1>Team Topology</h1>
   <p class="subtitle">
     Cross-repository contributor coordination derived from shared-file work in the selected period.
   </p>
@@ -225,7 +225,7 @@ const sections = (topology?.data.periods ?? [])
   }
 
   :global(.topo-table code) {
-    font-family: "SF Mono", "Fira Code", monospace;
+    font-family: var(--font-mono);
     font-size: 0.8rem;
   }
 

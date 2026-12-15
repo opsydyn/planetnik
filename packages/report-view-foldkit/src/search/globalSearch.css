@@ -208,7 +208,7 @@ body:has(.global-search-dialog) {
 	margin-top: 0.45rem;
 	font-size: 0.76rem;
 	color: var(--color-accent);
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-family: var(--font-mono);
 }
 
 .global-search-highlight {

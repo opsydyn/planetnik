@@ -128,7 +128,7 @@
 
 .security-action-card__path,
 .security-advisory-group__repo-path {
-  font-family: var(--font-mono, "SF Mono", "Fira Code", monospace);
+  font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--color-text-muted, var(--text-secondary));
   word-break: break-all;

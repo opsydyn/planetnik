@@ -77,7 +77,7 @@ const busFactorDataForChart: Array<{ x: number; y: number; label: string }> = Ar
 	)}
 
 	<div class="page-header">
-		<h2>{heading}</h2>
+		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
 	</div>
 
@@ -90,11 +90,8 @@ const busFactorDataForChart: Array<{ x: number; y: number; label: string }> = Ar
 		<>
 			<div class="cards">
 				{cards.map((card: ComponentCard) => (
-					<div class="card">
-						<div
-							class="card-value"
-							style={card.accentColor ? `color: ${card.accentColor}` : undefined}
-						>
+					<div class="card" data-accent={card.accentColor ? "" : undefined} style={card.accentColor ? `--card-accent: ${card.accentColor}` : undefined}>
+						<div class="card-value">
 							{card.value}
 						</div>
 						<div class="card-label">{card.label}</div>

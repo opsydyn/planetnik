@@ -165,7 +165,8 @@ const disabledWhen = (disabled: boolean) => (disabled ? "" : undefined)
 
 const cell = (h: Html.H<Message>, column: GridColumnConfig, row: GridRow) => {
   const text = formatCell(column, row)
-  const td = h.td.class(cellClass(column)).attr("style", columnStyle(column))
+  // The column's name goes on each cell, for the stacked card a narrow screen shows.
+  const td = h.td.class(cellClass(column)).attrs({ style: columnStyle(column), "data-label": column.headerName })
 
   if (column.type === "link") {
     const href = column.hrefField === undefined ? null : row[column.hrefField]

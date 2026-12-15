@@ -24,6 +24,7 @@ const {
 		<meta name="color-scheme" content="light dark" />
 		<meta name="description" content={description} />
 		<title>{title} — Planetnik</title>
+		<Font cssVariable="--font-text" />
 		<Font cssVariable="--font-body" />
 		<Font cssVariable="--font-heading" />
 		<script is:inline data-astro-rerun>
@@ -46,6 +47,7 @@ const {
 		<ClientRouter />
 	</head>
 	<body class="explore-site">
+		<a class="skip-link" href="#main">Skip to content</a>
 		<header class="explore-header">
 			<div class="explore-header-inner">
 				<a class="explore-brand" href={route("/explore")} aria-label="Planetnik Explore">
@@ -64,7 +66,7 @@ const {
 			</div>
 		</header>
 
-		<main class="explore-main">
+		<main id="main" tabindex="-1" class="explore-main">
 			<slot />
 		</main>
 

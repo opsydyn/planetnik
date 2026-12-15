@@ -54,7 +54,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 	{cityModel ? (
 		<>
 			<section class="code-city-state code-city-state--summary" aria-labelledby="code-city-state-title">
-				<h2 id="code-city-state-title">{repoName} Code City</h2>
+				<h1 id="code-city-state-title">{repoName} Code City</h1>
 				<p>
 					Snapshot <code>{cityModel.snapshot.snapshotId ?? "current"}</code> contains{" "}
 					{cityModel.coverage.counts.files} files, {cityModel.coverage.counts.districts} contexts,
@@ -85,7 +85,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</>
 	) : pageState.tag === "unsupported-landscape" ? (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h2 id="code-city-state-title">Code City is not available for landscape snapshots</h2>
+			<h1 id="code-city-state-title">Code City is not available for landscape snapshots</h1>
 			<p>
 				This repository does not contain a single-repository canonical snapshot. Open the repository dashboard
 				to inspect the available landscape evidence.
@@ -94,7 +94,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</section>
 	) : pageState.tag === "empty" ? (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h2 id="code-city-state-title">{repoName} has no buildings to map</h2>
+			<h1 id="code-city-state-title">{repoName} has no buildings to map</h1>
 			<p>
 				The repository's canonical v2 snapshot is valid but its <code>files_main</code> shard contains no files.
 			</p>
@@ -103,7 +103,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</section>
 	) : (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h2 id="code-city-state-title">Code City could not use this repository report</h2>
+			<h1 id="code-city-state-title">Code City could not use this repository report</h1>
 			<p>{invalidMessage}</p>
 			<p>Generate a canonical v2 repository report, then reload this page.</p>
 			<a href={repositoryHref}>Review the repository dashboard</a>
@@ -120,7 +120,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		background: var(--color-card);
 	}
 
-	.code-city-state h2 {
+	.code-city-state h1 {
 		margin-top: 0;
 	}
 

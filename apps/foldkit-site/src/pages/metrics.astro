@@ -147,7 +147,7 @@ const testVsMainPercentage = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
 ---
 
 <Dashboard title="Metrics" projectName={projectName}>
-  <h2>Metrics</h2>
+  <h1>Metrics</h1>
   <p class="subtitle">{metrics.length} metrics</p>
 
   <div class="cards">
@@ -324,13 +324,13 @@ const testVsMainPercentage = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
   }
 
   .metric-id {
-    font-family: "SF Mono", "Fira Code", monospace;
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--color-text);
   }
 
   .metric-value {
-    font-family: "SF Mono", "Fira Code", monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--color-accent);

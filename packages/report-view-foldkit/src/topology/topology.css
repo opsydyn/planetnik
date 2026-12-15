@@ -259,7 +259,7 @@
 
 .topology-panel__email {
   color: var(--color-text-muted);
-  font-family: "SF Mono", "Fira Code", monospace;
+  font-family: var(--font-mono);
   font-size: 0.8rem;
 }
 
@@ -293,7 +293,7 @@
 }
 
 .topology-metric__value {
-  font-family: "SF Mono", "Fira Code", monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 1.1rem;
   font-weight: 700;
 }
@@ -376,7 +376,7 @@
 .topology-table td {
   padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--color-border);
-  font-family: "SF Mono", "Fira Code", monospace;
+  font-family: var(--font-mono);
   font-size: 0.8rem;
   vertical-align: top;
 }

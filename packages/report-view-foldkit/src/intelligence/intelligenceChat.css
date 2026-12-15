@@ -96,7 +96,7 @@
 }
 
 .intelligence-unconfigured code {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-family: var(--font-mono);
 	font-size: 0.85em;
 	background: var(--color-surface-muted, #f1f5f9);
 	color: var(--color-text);

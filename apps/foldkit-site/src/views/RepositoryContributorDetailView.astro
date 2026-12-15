@@ -114,7 +114,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 
 	<header class="page-header">
 		<div>
-			<h2>{contributorName}</h2>
+			<h1>{contributorName}</h1>
 			<p class="subtitle">
 				{getContributorContactAddress(email) !== null && <><span class="email">{email}</span> &middot; </>}{repoName}
 			</p>
@@ -366,7 +366,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 	}
 
 	.email {
-		font-family: "SF Mono", "Fira Code", monospace;
+		font-family: var(--font-mono);
 		font-size: 0.85em;
 	}
 
@@ -493,7 +493,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 
 	.numeric {
 		text-align: right !important;
-		font-family: "SF Mono", "Fira Code", monospace;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.email-sub, .placeholder {
@@ -502,7 +502,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 		font-size: 0.8rem;
 	}
 
-	.monospace, .file-path { font-family: "SF Mono", "Fira Code", monospace; }
+	.monospace, .file-path { font-family: var(--font-mono); }
 
 	.tag-list { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 
