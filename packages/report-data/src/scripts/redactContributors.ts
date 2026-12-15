@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, extname, join, sep } from "node:path"
 
-import { countAddresses, describeCount, filesUnder, TEXT_EXTENSIONS } from "../lib/addressCheck.js"
+import { countAddresses, describeCount, describeWhere, filesUnder, TEXT_EXTENSIONS } from "../lib/addressCheck.js"
 import { collectIdentities, redactFileName, redactValue } from "../lib/redaction.js"
 const SKIPPED = new Set([".git", "node_modules"])
 
@@ -88,11 +88,19 @@ console.log(
   `Redacted contributor addresses: ${identities.size} named, ${rewritten} files rewritten, ${renamed} files renamed.`,
 )
 
-// Check: nothing the site could publish still holds an address.
+// Check: nothing the site could publish still holds an address. On failure it
+// says where (file type and field), never which file or what address.
 const left = roots
   .map((root) => countAddresses(root, filesUnder(root).filter(isUnderData)))
   .reduce((total, count) => ({ files: total.files + count.files, inPaths: total.inPaths + count.inPaths }))
 if (left.files > 0) {
+  const where = new Set(
+    roots
+      .flatMap((root) => filesUnder(root).filter(isUnderData))
+      .filter((file) => countAddresses(dirname(file), [file]).files > 0)
+      .map(describeWhere),
+  )
   console.error(`✗ After redaction, ${describeCount(left)}. Fix the redaction before building a public site.`)
+  for (const place of where) console.error(`  found in ${place}`)
   process.exit(1)
 }

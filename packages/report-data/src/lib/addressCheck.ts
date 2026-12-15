@@ -63,3 +63,34 @@ export const countAddresses = (root: string, files: Iterable<string>): AddressCo
 /** The count as one line for a log. */
 export const describeCount = ({ files, inPaths }: AddressCount): string =>
   `${files} ${files === 1 ? "file holds" : "files hold"} an email address (${inPaths} in the file's path)`
+
+/**
+ * Where in a file an address is, safe to log: its extension, and for JSON the
+ * names of the fields that hold one. Field names come from the analyzer's
+ * schema, never from contributor data; one that is itself an address, as in a
+ * map keyed by address, is shown only as "a key".
+ */
+export const describeWhere = (file: string): string => {
+  const extension = extname(file) || "(no extension)"
+  if (extension !== ".json") return `${extension} text`
+  const fields = new Set<string>()
+  const visit = (value: unknown, field: string): void => {
+    if (typeof value === "string") {
+      if (findAddresses(value).length > 0) fields.add(field)
+    } else if (Array.isArray(value)) {
+      for (const item of value) visit(item, field)
+    } else if (typeof value === "object" && value !== null) {
+      for (const [key, item] of Object.entries(value)) {
+        const safeKey = findAddresses(key).length > 0 ? "a key" : key
+        if (safeKey === "a key") fields.add(safeKey)
+        visit(item, safeKey)
+      }
+    }
+  }
+  try {
+    visit(JSON.parse(readFileSync(file, "utf8")) as unknown, "(top level)")
+  } catch {
+    return ".json that does not parse"
+  }
+  return fields.size === 0 ? ".json, outside any string value" : `.json in ${[...fields].sort().join(", ")}`
+}

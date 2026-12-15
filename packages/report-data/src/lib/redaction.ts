@@ -36,6 +36,8 @@ const NAME_KEYS = new Set(["userName", "name", "displayName", "authorName", "com
 
 const isAddress = (value: string): boolean => new RegExp(`^(?:${ADDRESS.source})$`).test(value)
 
+const holdsAddress = (value: string): boolean => new RegExp(ADDRESS.source).test(value)
+
 const slug = (name: string): string =>
   name
     .normalize("NFKD")
@@ -71,7 +73,7 @@ export const collectIdentities = (documents: Iterable<unknown>): Map<string, str
       .filter(([key, field]) => ADDRESS_KEYS.has(key) && typeof field === "string" && isAddress(field))
       .map(([, field]) => decodeAddress(field as string).toLowerCase())
     const name = Object.entries(value).find(
-      ([key, field]) => NAME_KEYS.has(key) && typeof field === "string" && field.trim() !== "" && !isAddress(field),
+      ([key, field]) => NAME_KEYS.has(key) && typeof field === "string" && field.trim() !== "" && !holdsAddress(field),
     )?.[1] as string | undefined
     for (const address of addresses) {
       if (name !== undefined && !identities.has(address)) identities.set(address, name.trim())
@@ -88,9 +90,16 @@ const pseudonymIn =
     pseudonymFor(address, identities.get(address.toLowerCase()))
 
 // The pseudonym holds only letters, digits and hyphens, so it reads the same in
-// a link as in text, and an encoded address needs no encoded replacement.
-const redactText = (text: string, identities: ReadonlyMap<string, string>): string =>
-  text.replace(ADDRESS, (match) => pseudonymIn(identities)(decodeAddress(match)))
+// a link as in text, and an encoded address needs no encoded replacement. One
+// pass can leave an address behind where two run together (`a@b.com@c.com`
+// leaves `<pseudonym>@c.com`), so it repeats until none is left.
+const redactText = (text: string, identities: ReadonlyMap<string, string>): string => {
+  let redacted = text
+  for (let pass = 0; pass < 8 && holdsAddress(redacted); pass++) {
+    redacted = redacted.replace(ADDRESS, (match) => pseudonymIn(identities)(decodeAddress(match)))
+  }
+  return redacted
+}
 
 /**
  * The value with every address replaced by its pseudonym. A name field that
@@ -106,7 +115,10 @@ export const redactValue = (value: unknown, identities: ReadonlyMap<string, stri
         NAME_KEYS.has(key) && typeof field === "string" && isAddress(field)
           ? identities.get(decodeAddress(field).toLowerCase())
           : undefined
-      return [redactText(key, identities), named ?? redactValue(field, identities)]
+      return [
+        redactText(key, identities),
+        named === undefined ? redactValue(field, identities) : redactText(named, identities),
+      ]
     }),
   )
 }

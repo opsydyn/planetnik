@@ -122,3 +122,24 @@ describe("addresses inside encoded paths", () => {
     expect(findAddresses("/r/owner%2Frepo%2Fada%40example.com")).toEqual(["ada@example.com"])
   })
 })
+
+describe("redaction never puts an address back", () => {
+  test("a name holding an address is not used as the person's name", () => {
+    const identities = collectIdentities([
+      { email: "bob@example.com", userName: "Bob (bob@example.com)" },
+      { email: "bob@example.com", displayName: "Bob Builder" },
+    ])
+    expect(identities.get("bob@example.com")).toBe("Bob Builder")
+  })
+
+  test("a name field swapped for the person's name holds no address", () => {
+    const identities = new Map([["bob@example.com", "Bob <bob@other.org>"]])
+    const redacted = redactValue({ displayName: "bob@example.com" }, identities)
+    expect(findAddresses(JSON.stringify(redacted))).toEqual([])
+  })
+
+  test("text redacts until no address is left, even where one runs into the next", () => {
+    const redacted = redactValue("a@b.com@c.com and x@y.org", new Map()) as string
+    expect(findAddresses(redacted)).toEqual([])
+  })
+})
