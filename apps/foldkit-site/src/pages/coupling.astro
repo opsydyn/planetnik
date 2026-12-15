@@ -1,4 +1,5 @@
 ---
+import { colorOnScale, SEVERITY_SCALE } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
 import Donut from "../apps/donut/app";
@@ -101,16 +102,16 @@ const riskTierCounts = {
 
 const riskTierData = [
 	...(riskTierCounts.critical > 0
-		? [{ label: "Critical", value: riskTierCounts.critical }]
+		? [{ label: "Critical", value: riskTierCounts.critical, color: colorOnScale(SEVERITY_SCALE, "Critical") }]
 		: []),
 	...(riskTierCounts.high > 0
-		? [{ label: "High", value: riskTierCounts.high }]
+		? [{ label: "High", value: riskTierCounts.high, color: colorOnScale(SEVERITY_SCALE, "High") }]
 		: []),
 	...(riskTierCounts.medium > 0
-		? [{ label: "Medium", value: riskTierCounts.medium }]
+		? [{ label: "Medium", value: riskTierCounts.medium, color: colorOnScale(SEVERITY_SCALE, "Medium") }]
 		: []),
 	...(riskTierCounts.low > 0
-		? [{ label: "Low", value: riskTierCounts.low }]
+		? [{ label: "Low", value: riskTierCounts.low, color: colorOnScale(SEVERITY_SCALE, "Low") }]
 		: []),
 ];
 
@@ -228,7 +229,6 @@ const couplingRows = model.snapshots.map((snapshot) => ({
       title="Dominant Dimension by Component"
       data={dominantBreakdownData}
       description={chartHelp.coupling.dominantBreakdown}
-      width={424}
     />
           </section>
         )}

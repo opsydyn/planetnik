@@ -1,4 +1,5 @@
 ---
+import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryControlsView from "../../../../views/RepositoryControlsView.astro";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
@@ -69,10 +70,10 @@ const statusChartData = [
 	...(statusCounts.ignored > 0 ? [{ label: "Ignored", value: statusCounts.ignored }] : []),
 ];
 const statusChartColors = [
-	...(statusCounts.failed > 0 ? ["#ef4444"] : []),
-	...(statusCounts.tolerant > 0 ? ["#f59e0b"] : []),
-	...(statusCounts.ok > 0 ? ["#22c55e"] : []),
-	...(statusCounts.ignored > 0 ? ["#94a3b8"] : []),
+	...(statusCounts.failed > 0 ? [chartColors.red] : []),
+	...(statusCounts.tolerant > 0 ? [chartColors.orange] : []),
+	...(statusCounts.ok > 0 ? [chartColors.green] : []),
+	...(statusCounts.ignored > 0 ? [chartColors.other] : []),
 ];
 
 const goalMap = new Map<string, { total: number; failed: number; tolerant: number; ok: number; ignored: number }>();
@@ -97,7 +98,7 @@ const goalRows = [...goalMap.entries()]
 		value: stats.total,
 		detail: `${stats.failed} failed`,
 		detailSecondary: `${stats.tolerant} tolerant`,
-		color: stats.failed > 0 ? "#ef4444" : stats.tolerant > 0 ? "#f59e0b" : "#22c55e",
+		color: stats.failed > 0 ? chartColors.red : stats.tolerant > 0 ? chartColors.orange : chartColors.green,
 	}));
 
 const controlRows = [...controls]

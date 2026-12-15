@@ -18,7 +18,7 @@ import { Command, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
 
 import { CARD_WIDTH } from "../scaffold/layout.js"
-import { chartColors } from "../scaffold/palette.js"
+import { chartColors, seriesColor } from "../scaffold/palette.js"
 import { accessibleName } from "../scaffold/render.js"
 import { slicePad } from "../scaffold/arcs.js"
 
@@ -320,10 +320,11 @@ export const BigBallOfMud = Html.component({
     })
 
     const metrics = [
-      { label: "Static", value: selected.staticCoupling, color: chartColors.accent },
-      { label: "Temporal", value: selected.temporalCoupling, color: "#8b5cf6" },
-      { label: "Coordination", value: selected.coordinationCoupling, color: "#06b6d4" },
-      { label: "Knowledge", value: selected.knowledgeRisk, color: chartColors.red },
+      // The same series colours as the coupling dimensions everywhere else.
+      { label: "Static", value: selected.staticCoupling, color: seriesColor(0) },
+      { label: "Temporal", value: selected.temporalCoupling, color: seriesColor(1) },
+      { label: "Coordination", value: selected.coordinationCoupling, color: seriesColor(2) },
+      { label: "Knowledge", value: selected.knowledgeRisk, color: seriesColor(3) },
     ]
 
     return h.figure

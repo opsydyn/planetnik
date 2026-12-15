@@ -1,4 +1,5 @@
 ---
+import { colorOnScale, SEVERITY_SCALE } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { maxOf } from "@planetnik/report-data/lib/arrayMath";
 import { getCollection, getEntry } from "astro:content";
 import Donut from "../../apps/donut/app";
@@ -204,11 +205,13 @@ const severityCounts = health?.data.severityCounts ?? {
 const sharedPackages = health?.data.sharedVulnerablePackages ?? [];
 
 const severityItems = [
-	{ label: "Critical", value: severityCounts.critical, color: "#ef4444" },
-	{ label: "High", value: severityCounts.high, color: "#f59e0b" },
-	{ label: "Medium", value: severityCounts.medium, color: "#eab308" },
-	{ label: "Low", value: severityCounts.low, color: "#22c55e" },
-].filter((b) => b.value > 0);
+	{ label: "Critical", value: severityCounts.critical },
+	{ label: "High", value: severityCounts.high },
+	{ label: "Medium", value: severityCounts.medium },
+	{ label: "Low", value: severityCounts.low },
+]
+	.filter((b) => b.value > 0)
+	.map((b) => ({ ...b, color: colorOnScale(SEVERITY_SCALE, b.label) }));
 const severityDonutColors = severityItems.map((s) => s.color);
 
 const repoAlertBars = repoHealth
@@ -799,7 +802,6 @@ const securityBallRepos = repoHealth.map((r) => ({
       title="Alert Distribution"
       rows={repoAlertBars}
       valueLabel="Open Alerts"
-      barColor="var(--color-warning, #f59e0b)"
       description="Repositories with the most open vulnerability alerts."
     />
           </div>

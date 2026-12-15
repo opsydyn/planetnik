@@ -1,4 +1,5 @@
 ---
+import { seriesColor } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
 import HorizontalBar from "../apps/horizontalBar/app";
@@ -77,10 +78,10 @@ const contributorsByYear = yearlyData.map((t) => ({
 
 const timelineSeries = [
 	...(commitsByYear.length > 0
-		? [{ name: "Commits", data: commitsByYear, color: "#3b82f6" }]
+		? [{ name: "Commits", data: commitsByYear, color: seriesColor(0) }]
 		: []),
 	...(contributorsByYear.length > 0
-		? [{ name: "Contributors", data: contributorsByYear, color: "#22c55e" }]
+		? [{ name: "Contributors", data: contributorsByYear, color: seriesColor(1) }]
 		: []),
 ];
 

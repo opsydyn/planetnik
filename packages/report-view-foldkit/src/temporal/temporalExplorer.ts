@@ -47,8 +47,6 @@ export const Props = Schema.Struct({
   forceGraphHelp: Schema.optionalKey(Schema.String),
   strongestPairsHelp: Schema.optionalKey(Schema.String),
   hotspotFilesHelp: Schema.optionalKey(Schema.String),
-  /** The width of a half-page chart panel. */
-  panelWidth: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -202,7 +200,6 @@ export const TemporalExplorer = Html.component({
       h.article
         .class("temporal-summary-card")
         .children(h.span.children(label), h.strong.children(value), h.small.children(note))
-    const panelWidth = props.panelWidth === undefined ? {} : { width: props.panelWidth }
 
     return h.div.class("temporal-explorer").children(
       toolbar,
@@ -260,7 +257,6 @@ export const TemporalExplorer = Html.component({
                   rows: view.pairChart,
                   valueLabel: "shared commits",
                   maxItems: 12,
-                  ...panelWidth,
                   ...(props.strongestPairsHelp === undefined ? {} : { description: props.strongestPairsHelp }),
                 },
               })
@@ -276,8 +272,6 @@ export const TemporalExplorer = Html.component({
                   rows: view.hotspotChart,
                   valueLabel: "shared commits",
                   maxItems: 12,
-                  barColor: "#8b5cf6",
-                  ...panelWidth,
                   ...(props.hotspotFilesHelp === undefined ? {} : { description: props.hotspotFilesHelp }),
                 },
               })

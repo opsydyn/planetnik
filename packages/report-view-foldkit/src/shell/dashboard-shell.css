@@ -89,12 +89,22 @@ html[data-theme="dark"] {
 	--chart-yellow: #D4A847;
 	--chart-orange: #C87A3A;
 	--chart-red: #C86464;
-	--chart-palette-1: #58A6FF;
-	--chart-palette-2: #C1A36A;
-	--chart-palette-3: #3CB5C5;
-	--chart-palette-4: #5F9F7A;
-	--chart-palette-5: #E8A455;
-	--chart-palette-6: #C86464;
+	/* Series, scale and Other: see packages/report-view-foldkit/src/scaffold/palette.ts.
+	   Validated with the dataviz skill's checks on the #0E1525 card. */
+	--chart-palette-1: #338ced;
+	--chart-palette-2: #e76624;
+	--chart-palette-3: #00a888;
+	--chart-palette-4: #d28e05;
+	--chart-palette-5: #e24d8b;
+	--chart-palette-6: #0aac23;
+	--chart-palette-7: #9887ef;
+	--chart-palette-8: #eb6263;
+	--chart-scale-1: #a43f00;
+	--chart-scale-2: #c45616;
+	--chart-scale-3: #e17139;
+	--chart-scale-4: #fa8f5c;
+	--chart-scale-5: #ffad7e;
+	--chart-other: #6b7385;
 }
 
 /* ─── Weathered Parchment — light ────────────────────────── */
@@ -152,12 +162,22 @@ html[data-theme="light"] {
 	--chart-yellow: #B8942E;
 	--chart-orange: #B56C2A;
 	--chart-red: #B15C5C;
-	--chart-palette-1: #0969DA;
-	--chart-palette-2: #A67C45;
-	--chart-palette-3: #2B95A5;
-	--chart-palette-4: #4A8A6A;
-	--chart-palette-5: #C8903A;
-	--chart-palette-6: #B15C5C;
+	/* Validated on the #FCFBF7 card. Four series sit under 3:1, so every chart
+	   that uses them prints its labels or carries a table. */
+	--chart-palette-1: #257de0;
+	--chart-palette-2: #f47230;
+	--chart-palette-3: #00b894;
+	--chart-palette-4: #f2a600;
+	--chart-palette-5: #ee7fac;
+	--chart-palette-6: #008a17;
+	--chart-palette-7: #6a4ce2;
+	--chart-palette-8: #ec4647;
+	--chart-scale-1: #ff9462;
+	--chart-scale-2: #e67640;
+	--chart-scale-3: #ca5a1a;
+	--chart-scale-4: #a94300;
+	--chart-scale-5: #8a2d00;
+	--chart-other: #807b70;
 }
 
 html,

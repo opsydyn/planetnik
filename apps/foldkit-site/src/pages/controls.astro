@@ -1,4 +1,5 @@
 ---
+import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
 import Donut from "../apps/donut/app";
@@ -29,16 +30,16 @@ const statusCounts = {
 
 const statusChartData = [
 	...(statusCounts.failed > 0
-		? [{ label: "Failed", value: statusCounts.failed, color: "#ef4444" }]
+		? [{ label: "Failed", value: statusCounts.failed, color: chartColors.red }]
 		: []),
 	...(statusCounts.tolerant > 0
-		? [{ label: "Tolerant", value: statusCounts.tolerant, color: "#f59e0b" }]
+		? [{ label: "Tolerant", value: statusCounts.tolerant, color: chartColors.orange }]
 		: []),
 	...(statusCounts.ok > 0
-		? [{ label: "OK", value: statusCounts.ok, color: "#22c55e" }]
+		? [{ label: "OK", value: statusCounts.ok, color: chartColors.green }]
 		: []),
 	...(statusCounts.ignored > 0
-		? [{ label: "Ignored", value: statusCounts.ignored, color: "#94a3b8" }]
+		? [{ label: "Ignored", value: statusCounts.ignored, color: chartColors.other }]
 		: []),
 ];
 
@@ -83,7 +84,7 @@ const goalRows = [...goalMap.entries()]
 		detail: `${stats.failed} failed`,
 		detailSecondary: `${stats.tolerant} tolerant`,
 		color:
-			stats.failed > 0 ? "#ef4444" : stats.tolerant > 0 ? "#f59e0b" : "#22c55e",
+			stats.failed > 0 ? chartColors.red : stats.tolerant > 0 ? chartColors.orange : chartColors.green,
 	}));
 
 const controlRows = [...controls]

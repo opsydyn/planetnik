@@ -2,8 +2,6 @@ import { describe, expect, test } from "bun:test"
 import { HtmlServer } from "effect/ui/html"
 
 import { CommitHeatmap } from "../charts/commitHeatmap.js"
-import { Distribution } from "../charts/distribution.js"
-import { HorizontalBar } from "../charts/horizontalBar.js"
 import { LineChart } from "../charts/lineChart.js"
 import { Scatter } from "../charts/scatter.js"
 import { Treemap } from "../charts/treemap.js"
@@ -19,17 +17,6 @@ const sized = (width: number) => ({
 })
 
 const charts = {
-  "horizontal bar": (width?: number) =>
-    HtmlServer.renderToHtml(HorizontalBar, {
-      title: "Bars",
-      rows: [{ label: "parse", value: 4 }],
-      ...(width === undefined ? {} : { width }),
-    }),
-  distribution: (width?: number) =>
-    HtmlServer.renderToHtml(Distribution, {
-      data: [{ label: "Low", value: 4, detail: "4 units" }],
-      ...(width === undefined ? {} : { width }),
-    }),
   scatter: (width?: number) =>
     HtmlServer.renderToHtml(Scatter, {
       data: [{ x: 1, y: 2, label: "parse" }],

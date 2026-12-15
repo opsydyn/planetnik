@@ -6,7 +6,6 @@ import * as Distribution from "../charts/distribution.js"
 import * as Donut from "../charts/donut.js"
 import * as HorizontalBar from "../charts/horizontalBar.js"
 import * as Scatter from "../charts/scatter.js"
-import { CARD_WIDTH } from "../scaffold/layout.js"
 import { serverRender } from "./serverRender.js"
 
 describe("chart hover state", () => {
@@ -43,16 +42,38 @@ describe("donut chart, server-rendered", () => {
     expect(html).toContain("25.0%")
   })
 
-  test("paints slices and swatches from a given palette, cycling it", async () => {
-    const three = [...data, { label: "mid", value: 5 }]
+  test("paints slices and swatches with the colours given, one per item", async () => {
     const html = await serverRender(
-      HtmlServer.renderToHtml(Donut.Donut, { data: three, colors: ["#111111", "#222222"] }),
+      HtmlServer.renderToHtml(Donut.Donut, { data, colors: ["var(--chart-scale-1)", "var(--chart-scale-5)"] }),
     )
 
-    expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-0"/)
-    expect(html).toMatch(/fill="#222222"[^>]*data-testid="donut-slice-1"/)
-    expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-2"/)
-    expect(html).toContain('style="background:#222222"')
+    expect(html).toMatch(/fill="var\(--chart-scale-1\)"[^>]*data-testid="donut-slice-0"/)
+    expect(html).toMatch(/fill="var\(--chart-scale-5\)"[^>]*data-testid="donut-slice-1"/)
+    expect(html).toContain('style="background:var(--chart-scale-5)"')
+  })
+
+  test("paints an item its own colour, as a distribution bucket is painted", async () => {
+    const html = await serverRender(
+      HtmlServer.renderToHtml(Donut.Donut, {
+        data: [
+          { label: "Low", value: 3, color: "var(--chart-scale-1)" },
+          { label: "Critical", value: 1, color: "var(--chart-scale-5)" },
+        ],
+      }),
+    )
+
+    expect(html).toMatch(/fill="var\(--chart-scale-1\)"[^>]*data-testid="donut-slice-0"/)
+    expect(html).toMatch(/fill="var\(--chart-scale-5\)"[^>]*data-testid="donut-slice-1"/)
+  })
+
+  test("folds a ninth part and beyond into 'Other', so no colour repeats", async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({ label: `L${index}`, value: 12 - index }))
+    const html = await serverRender(HtmlServer.renderToHtml(Donut.Donut, { data: many }))
+
+    expect(html).toContain('data-testid="donut-slice-7"')
+    expect(html).not.toContain('data-testid="donut-slice-8"')
+    expect(html).toContain("<title>Other: 15 total</title>")
+    expect(html).toContain('fill="var(--chart-other)"')
   })
 
   test("draws a tiny slice as a sliver, never the long way round the ring", async () => {
@@ -70,46 +91,54 @@ describe("donut chart, server-rendered", () => {
     const html = await serverRender(HtmlServer.renderToHtml(Donut.Donut, { data: mix }))
 
     const flags = [...html.matchAll(/<path d="M[^A]*A[\d.]+,[\d.]+,0,([01]),/g)].map((match) => match[1])
-    expect(flags).toHaveLength(mix.length)
+    expect(flags).toHaveLength(8)
     expect(flags.every((flag) => flag === "0")).toBe(true)
   })
 })
 
 describe("distribution chart, server-rendered", () => {
   const data = [
-    { label: "1-5", value: 120, detail: "120 units", detailSecondary: "40%" },
-    { label: "26+ (very complex)", value: 4, detail: "4 units" },
+    { label: "1-5", value: 120, detail: "120 units", detailSecondary: "40%", color: "var(--chart-scale-1)" },
+    { label: "26+ (very complex)", value: 4, detail: "4 units", color: "var(--chart-scale-5)" },
   ]
+  const render = (props: Distribution.Props) => serverRender(HtmlServer.renderToHtml(Distribution.Distribution, props))
 
-  test("draws a bar per bucket with its readout as a tooltip", async () => {
-    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data }))
+  test("draws a row per bucket, in HTML, so its text is set at its real size", async () => {
+    const html = await render({ data })
 
     expect(html).toContain('data-testid="distribution-bar-0"')
-    expect(html).toContain("<title>1-5: 120 units · 40%</title>")
+    expect(html).toContain('data-testid="distribution-bar-1"')
+    expect(html).not.toContain("<svg")
   })
 
-  test("shows no readout until a bucket is hovered", async () => {
-    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data }))
+  test("keeps the buckets in their order, which is the scale's", async () => {
+    const html = await render({ data })
 
-    expect(html).not.toContain('data-testid="chart-readout"')
+    expect([...html.matchAll(/class="chart-bars__label">([^<]*)</g)].map((match) => match[1])).toEqual([
+      "1-5",
+      "26+ (very complex)",
+    ])
   })
 
-  // Text x positions in a row, left to right: the label, then the details.
-  const detailPositions = (html: string, first: string, second: string) => {
-    const at = (text: string) => Number(html.match(new RegExp(`<text x="([\\d.]+)"[^>]*>${text}</text>`))?.[1])
-    return { first: at(first), second: at(second) }
-  }
+  test("shows each bucket's details as text, so nothing hides behind a hover", async () => {
+    const html = await render({ data })
 
-  test("widens the detail column to its longest detail, so the details do not overlap or clip", async () => {
-    const long = [{ label: "Balanced", value: 3, detail: "balanced contributors", detailSecondary: "2808 hotspots" }]
-    const html = await serverRender(HtmlServer.renderToHtml(Distribution.Distribution, { data: long }))
-    const { first, second } = detailPositions(html, "balanced contributors", "2808 hotspots")
+    expect(html).toContain(">120 units<")
+    expect(html).toContain(">40%<")
+    expect(html).toContain(">4 units<")
+  })
 
-    // 21 characters at 12px need more than the 80px the column had.
-    expect(second - first).toBeGreaterThan(21 * 7.5)
-    // The second detail, 13 characters, still ends inside the chart.
-    const left = Number(html.match(/translate\(([\d.]+), 0\)/)?.[1])
-    expect(left + second + 13 * 7.5).toBeLessThanOrEqual(CARD_WIDTH)
+  test("paints each bucket its scale colour", async () => {
+    const html = await render({ data })
+
+    expect(html).toContain("background:var(--chart-scale-1)")
+    expect(html).toContain("background:var(--chart-scale-5)")
+  })
+
+  test("is a list named by its title", async () => {
+    const html = await render({ data, title: "McCabe distribution" })
+
+    expect(html).toMatch(/<ol[^>]*aria-label="McCabe distribution"/)
   })
 })
 

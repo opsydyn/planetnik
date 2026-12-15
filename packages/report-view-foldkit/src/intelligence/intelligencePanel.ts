@@ -33,8 +33,6 @@ const EXPANDED_STORAGE_KEY = "planetnik.intelligence.expanded"
 const MAX_FOLLOW_UPS = 3
 const ERROR_LABEL = "The weather station hit turbulence. Please try again."
 const TOOL_NAMES = FRONTEND_TOOLS.map((tool) => tool.name)
-/** The width charts are drawn at: the chat column's, so their labels keep the page's type size. */
-const CHART_WIDTH = 360
 
 const ContextEntry = Schema.Struct({ description: Schema.String, value: Schema.String })
 
@@ -349,7 +347,6 @@ export const IntelligencePanel = Html.component({
               key: call.id,
               props: {
                 title: valueLabel ?? "Chart",
-                width: CHART_WIDTH,
                 rows: chartItems(call, false).map(({ label, value }) => ({ label, value })),
                 ...(valueLabel === undefined ? {} : { valueLabel }),
               },
@@ -367,7 +364,7 @@ export const IntelligencePanel = Html.component({
           )
         case "renderDistributionChart":
           return chart("distribution chart", () =>
-            Distribution(h, { key: call.id, props: { data: chartItems(call, true), width: CHART_WIDTH } }),
+            Distribution(h, { key: call.id, props: { data: chartItems(call, true) } }),
           )
         case "navigateToPage": {
           const path = typeof args?.["path"] === "string" ? args["path"] : undefined

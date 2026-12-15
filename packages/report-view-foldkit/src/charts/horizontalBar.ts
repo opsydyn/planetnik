@@ -1,34 +1,28 @@
 /**
- * Horizontal bar chart island.
+ * Horizontal bar chart island: the site's top-N chart (30 call sites).
  *
- * Replaces the React/visx `HorizontalBarChart`, the most-used island in
- * `apps/site` (15 call sites). Astro prepares the rows in frontmatter and
- * passes them as props, exactly as the React version receives them.
+ * The rows are laid out in HTML and CSS, not drawn into a scaled SVG. An SVG
+ * drawn at one width and scaled to fit its card scaled its text with it, down
+ * to 6px in a half-width card. In HTML the text is set at its size whatever
+ * the card's width, long labels wrap instead of being cut, and every label and
+ * value is visible text, so nothing depends on a hover tooltip.
  *
- * The rows stay in props, which the server serialises once for the island;
- * the Model holds only which bar the pointer is over.
+ * The bars are ranked largest first: this chart answers "which are the
+ * biggest", and every call site shows unordered things (files, people,
+ * languages). An ordered scale belongs in the distribution chart instead.
  */
 
 import { Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
-import { categoryBands, numericAxis } from "../scaffold/axes.js"
-import { CARD_WIDTH, chartLayout, DEFAULT_MARGINS, heightForRows, LABEL_CHAR_WIDTH } from "../scaffold/layout.js"
-import { categoryAxisLabels, gridLines, numericAxisLabels, svgRoot } from "../scaffold/render.js"
+import { seriesColor } from "../scaffold/palette.js"
+import { accessibleName } from "../scaffold/render.js"
 
-const ROW_HEIGHT = 26
-// The label column is sized to the longest label shown, as the distribution
-// chart's is: an SVG clips to its viewport, and a fixed column cut long paths
-// off at the left edge.
-const MIN_LABEL_WIDTH = 110
-const LABEL_GAP = 12
-const BAR = "var(--chart-bar, #6366f1)"
-const BAR_ACTIVE = "var(--chart-bar-active, #4338ca)"
-/** A label as the React chart shows it: past 20 characters, its first 18 and an ellipsis. */
-const displayLabel = (label: string): string => (label.length > 20 ? `${label.slice(0, 18)}…` : label)
+/** One series, so one hue: the first series colour. */
+const BAR = seriesColor(0)
 
-/** The React chart's default: a bar chart is a top-N view, not a full list. */
+/** A bar chart is a top-N view, not a full list. */
 const DEFAULT_MAX_ITEMS = 15
 
 export const Row = Schema.Struct({ label: Schema.String, value: Schema.Number })
@@ -38,14 +32,10 @@ export const Props = Schema.Struct({
   title: Schema.String,
   rows: Schema.Array(Row),
   description: Schema.optionalKey(Schema.String),
-  /** The unit after each value in its tooltip, such as "commits". */
+  /** The values' unit, such as "commits", read to screen readers after each value. */
   valueLabel: Schema.optionalKey(Schema.String),
-  /** How many rows to show, from the first. Defaults to 15. */
+  /** How many of the largest to show. Defaults to 15. */
   maxItems: Schema.optionalKey(Schema.Number),
-  /** One colour for every bar, as the React chart's `barColor` set; the theme's otherwise. */
-  barColor: Schema.optionalKey(Schema.String),
-  /** The width to draw at: the card's width when it is narrower than a full one. */
-  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
 
@@ -74,75 +64,38 @@ export const HorizontalBar = Html.component({
   init: () => Option.none(),
   update: ($, message) => update($.model, message),
   view: (h, active) => {
-    const { title, description, valueLabel, barColor } = h.props
-    const width = h.props.width ?? CARD_WIDTH
-    const rows = h.props.rows.slice(0, h.props.maxItems ?? DEFAULT_MAX_ITEMS)
-    const withUnit = (value: number) => (valueLabel === undefined ? String(value) : `${value} ${valueLabel}`)
-    const height = heightForRows(rows.length, ROW_HEIGHT)
-    const labels = rows.map((row) => displayLabel(row.label))
-    const longestLabel = labels.reduce((running, label) => Math.max(running, label.length), 0)
-    const layout = chartLayout(
-      { width, height },
-      { ...DEFAULT_MARGINS, left: Math.max(MIN_LABEL_WIDTH, longestLabel * LABEL_CHAR_WIDTH + LABEL_GAP) },
-    )
-    const max = rows.reduce((m, r) => Math.max(m, r.value), 0)
-    const axis = numericAxis(max, layout.plot.width)
-    const bands = categoryBands(labels, layout.plot.height)
-
-    const bars = rows.flatMap((row, index) => {
-      const slot = bands[index]
-      if (slot === undefined) return []
-      const isActive = Option.contains(active, index)
-      return [
-        h
-          .el("rect")
-          .attrs({
-            x: "0",
-            y: String(slot.start),
-            width: String(axis.scale(row.value)),
-            height: String(slot.size),
-            rx: "2",
-            fill: barColor ?? (isActive ? BAR_ACTIVE : BAR),
-            // A given colour has no darker shade to hover to, so it dims instead.
-            "fill-opacity": barColor !== undefined && isActive ? "0.8" : undefined,
-            "data-testid": `bar-${index}`,
-          })
-          .on("pointerenter", Message.HoveredBar({ index }))
-          .on("pointerleave", Message.LeftBar())
-          // A native tooltip, so the bar still names itself when the chart is
-          // server-rendered and ships without a runtime.
-          .children(h.el("title").children(`${row.label}: ${withUnit(row.value)}`)),
-        h
-          .el("text")
-          .attrs({
-            x: String(axis.scale(row.value) + 6),
-            y: String(slot.centre + 4),
-            "font-size": "10",
-            fill: "currentColor",
-            "aria-hidden": "true",
-          })
-          .children(String(row.value)),
-      ]
-    })
+    const { title, description, valueLabel } = h.props
+    const rows = [...h.props.rows].sort((a, b) => b.value - a.value).slice(0, h.props.maxItems ?? DEFAULT_MAX_ITEMS)
+    const max = rows.reduce((running, row) => Math.max(running, row.value), 0)
+    const share = (value: number): number => (max > 0 ? Math.round((value / max) * 100) : 0)
 
     return h.figure.attr("data-chart", "horizontal-bar").children(
-      svgRoot(h, { layout, title, responsive: true, ...(description === undefined ? {} : { description }) }, [
-        ...gridLines(h, axis.ticks, layout.plot.height),
-        ...numericAxisLabels(h, axis.ticks, layout.plot.height),
-        ...categoryAxisLabels(h, bands),
-        ...bars,
-      ]),
-      // The accessible table carries the same data for screen readers and for
-      // anyone who needs the exact values rather than the shape.
-      h.table
-        .class("chart-data-table")
-        .attr("data-chart-table", "true")
+      h.ol
+        .class("chart-bars")
+        .attrs({ "aria-label": accessibleName(title, description) })
+        .on("pointerleave", Message.LeftBar())
         .children(
-          h.caption.children(title),
-          h.tbody.children(
-            ...rows.map((row) =>
-              h.tr.children(h.th.attr("scope", "row").children(row.label), h.td.children(String(row.value))),
-            ),
+          ...rows.map((row, index) =>
+            h.li
+              .class("chart-bars__row")
+              .attrs({
+                "data-testid": `bar-${index}`,
+                "data-active": Option.contains(active, index) ? "true" : undefined,
+              })
+              .on("pointerenter", Message.HoveredBar({ index }))
+              .children(
+                h.span.class("chart-bars__label").children(row.label),
+                h.span
+                  .class("chart-bars__track")
+                  .attr("aria-hidden", "true")
+                  .children(
+                    h.span
+                      .class("chart-bars__fill")
+                      .attr("style", `width:${Math.max(share(row.value), 1)}%;background:${BAR}`),
+                  ),
+                h.span.class("chart-bars__value").children(row.value.toLocaleString("en")),
+                valueLabel === undefined ? null : h.span.class("chart-sr").children(` ${valueLabel}`),
+              ),
           ),
         ),
     )
