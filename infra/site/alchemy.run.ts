@@ -4,8 +4,8 @@
  *
  * The site is built before Alchemy runs, from the analysis CI has just made, and Alchemy
  * deploys whatever is in dist. It hashes dist, so new data deploys even when no source
- * changed, and an unchanged build is a no-op. check-dist.ts refuses a build made for
- * GitHub Pages' /planetnik base or holding a file Cloudflare cannot serve.
+ * changed, and an unchanged build is a no-op. check-dist.ts refuses a build made under
+ * /planetnik, holding a file Cloudflare cannot serve, or holding a contributor address.
  *
  *   bun run plan      # what a deploy would change, for your dev_$USER stage
  *   bun run deploy    # build the site at / and deploy it

@@ -202,7 +202,7 @@ Current workflow direction is good, but keep these rules in mind:
 Main workflows:
 
 - [.github/workflows/ci.yml](/Users/alan/Projects/planetnik/.github/workflows/ci.yml)
-- [.github/workflows/deploy.yml](/Users/alan/Projects/planetnik/.github/workflows/deploy.yml)
+- [.github/workflows/deploy-site.yml](/Users/alan/Projects/planetnik/.github/workflows/deploy-site.yml)
 
 ### Secret Hygiene
 

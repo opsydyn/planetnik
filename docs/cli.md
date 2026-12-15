@@ -460,13 +460,11 @@ Notes:
 - In landscape mode, root single-repo routes such as `/contributors` and `/topology` redirect to their `/landscape/*` equivalents.
 - In this environment, running from `apps/site` directly was more reliable than repo-root filtered commands for landscape mode. Prefer the direct `cd apps/site && bun run ...` form until that is reviewed.
 
-### Deploy to GitHub Pages
+### Deploy the site
 
-The included GitHub Actions workflow ([deploy.yml](/Users/alan/Projects/planetnik/.github/workflows/deploy.yml)) automates the full pipeline:
+The [deploy-site.yml](/Users/alan/Projects/planetnik/.github/workflows/deploy-site.yml) workflow runs the analysis, redacts contributor addresses, builds `apps/foldkit-site` and deploys it to Cloudflare at <https://planetnik.opsydyn.xyz/>. It runs on pushes to `main`, every Monday, and by hand. A PR labelled `preview` gets its own preview deployment. See [infra/site/README.md](/Users/alan/Projects/planetnik/infra/site/README.md).
 
-1. Trigger manually via `workflow_dispatch` with a `repo` input
-2. Or push to `main` to analyze the repository itself
-3. The workflow runs `analyzeRemote`, builds the Astro site, and deploys to GitHub Pages
+The GitHub Pages workflow (`deploy.yml`) is retired. The deployment pages below still describe it, and their configuration sections still apply.
 
 For the Diátaxis deployment set, see:
 
