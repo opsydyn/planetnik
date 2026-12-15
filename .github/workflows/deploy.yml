@@ -195,6 +195,10 @@ jobs:
         working-directory: apps/foldkit-site
         run: bun run build
 
+      # Fail closed: nothing is uploaded if an address survived redaction. Counts only.
+      - name: Check the build holds no addresses
+        run: bun packages/report-data/src/scripts/checkNoAddresses.ts apps/foldkit-site/dist
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

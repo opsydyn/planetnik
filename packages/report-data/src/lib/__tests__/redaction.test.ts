@@ -83,3 +83,42 @@ describe("findAddresses", () => {
     expect(findAddresses(`<td>${pseudonymFor("ada@example.com", "Ada")}</td>`)).toEqual([])
   })
 })
+
+describe("addresses the analyzer writes in other forms", () => {
+  const bot = "49699333+dependabot[bot]@users.noreply.github.com"
+
+  test("a bot identity, with brackets before the @, is an address and is named", () => {
+    const identities = collectIdentities([{ email: bot, userName: "dependabot[bot]" }])
+    expect(identities.get(bot)).toBe("dependabot[bot]")
+    expect(redactValue({ email: bot }, identities)).toEqual({ email: pseudonymFor(bot, "dependabot[bot]") })
+  })
+
+  test("an address inside a link, encoded as %40 or as the site's $40, is replaced with the same pseudonym", () => {
+    const identities = new Map([["ada@example.com", "Ada Lovelace"]])
+    const pseudonym = pseudonymFor("ada@example.com", "Ada Lovelace")
+    expect(redactValue({ top_routes: ["/contributors/ada%40example.com", "/topology"] }, identities)).toEqual({
+      top_routes: [`/contributors/${pseudonym}`, "/topology"],
+    })
+    expect(redactValue("/c/Ada$40Example.com/", identities)).toBe(`/c/${pseudonym}/`)
+  })
+
+  test("an encoded bot identity is replaced whole, leaving no part of the address", () => {
+    const encoded = encodeURIComponent(bot)
+    const redacted = redactValue(`/contributors/${encoded}`, new Map()) as string
+    expect(redacted).toBe(`/contributors/${pseudonymFor(bot)}`)
+    expect(findAddresses(redacted)).toEqual([])
+    expect(findAddresses(encoded.replace(/%/g, "$"))).toEqual([bot])
+  })
+
+  test("a file named after an encoded bot identity is renamed", () => {
+    expect(redactFileName(`${encodeURIComponent(bot)}.json`, new Map())).toBe(`${pseudonymFor(bot)}.json`)
+  })
+})
+
+describe("addresses inside encoded paths", () => {
+  test("an encoded slash before an address stays part of the path", () => {
+    const pseudonym = pseudonymFor("ada@example.com")
+    expect(redactValue("owner$2Frepo$2Fada$40example.com", new Map())).toBe(`owner$2Frepo$2F${pseudonym}`)
+    expect(findAddresses("/r/owner%2Frepo%2Fada%40example.com")).toEqual(["ada@example.com"])
+  })
+})
