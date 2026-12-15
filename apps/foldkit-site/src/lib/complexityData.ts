@@ -7,6 +7,7 @@
  */
 
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp"
+import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette"
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid"
 import { getCollection } from "astro:content"
 
@@ -45,12 +46,21 @@ const FIXTURE: ReadonlyArray<Unit> = [
   { shortName: "FormattingUtils.pad", relativeFileName: "src/FormattingUtils.ts", mcCabeIndex: 2, linesOfCode: 28 },
 ]
 
-const BUCKETS = [
-  { label: "1-5 (simple)", min: 1, max: 5, color: "#22c55e" },
-  { label: "6-10 (moderate)", min: 6, max: 10, color: "#eab308" },
-  { label: "11-25 (complex)", min: 11, max: 25, color: "#f97316" },
-  { label: "26+ (very complex)", min: 26, max: Number.POSITIVE_INFINITY, color: "#ef4444" },
+// An ordered scale: each bucket's colour comes from its place on it, so the
+// risk donut and the distribution show a bucket in the same colour.
+const BUCKET_RANGES = [
+  { label: "1-5 (simple)", min: 1, max: 5 },
+  { label: "6-10 (moderate)", min: 6, max: 10 },
+  { label: "11-25 (complex)", min: 11, max: 25 },
+  { label: "26+ (very complex)", min: 26, max: Number.POSITIVE_INFINITY },
 ] as const
+const BUCKETS = BUCKET_RANGES.map((bucket) => ({
+  ...bucket,
+  color: colorOnScale(
+    BUCKET_RANGES.map((range) => range.label),
+    bucket.label,
+  ),
+}))
 
 const GRID_COLUMNS = [
   { field: "unit", headerName: "Unit", minWidth: 260 },
@@ -123,7 +133,7 @@ export const complexityFlags = (units: ReadonlyArray<Unit>, projectName: string)
   return {
     projectName,
     unitCount: sorted.length,
-    risk: counts.filter((bucket) => bucket.count > 0).map((b) => ({ label: b.label, value: b.count })),
+    risk: counts.filter((bucket) => bucket.count > 0).map((b) => ({ label: b.label, value: b.count, color: b.color })),
     distribution: counts.map((b) => ({
       label: b.label,
       value: b.count,

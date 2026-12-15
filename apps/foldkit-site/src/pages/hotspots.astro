@@ -1,4 +1,5 @@
 ---
+import { colorOnScale, SEVERITY_SCALE } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
 import Donut from "../apps/donut/app";
@@ -47,16 +48,16 @@ const dominantCounts = {
 
 const severityData = [
 	...(severityCounts.critical > 0
-		? [{ label: "Critical", value: severityCounts.critical, color: "#dc2626" }]
+		? [{ label: "Critical", value: severityCounts.critical, color: colorOnScale(SEVERITY_SCALE, "Critical") }]
 		: []),
 	...(severityCounts.high > 0
-		? [{ label: "High", value: severityCounts.high, color: "#ea580c" }]
+		? [{ label: "High", value: severityCounts.high, color: colorOnScale(SEVERITY_SCALE, "High") }]
 		: []),
 	...(severityCounts.medium > 0
-		? [{ label: "Medium", value: severityCounts.medium, color: "#d97706" }]
+		? [{ label: "Medium", value: severityCounts.medium, color: colorOnScale(SEVERITY_SCALE, "Medium") }]
 		: []),
 	...(severityCounts.low > 0
-		? [{ label: "Low", value: severityCounts.low, color: "#16a34a" }]
+		? [{ label: "Low", value: severityCounts.low, color: colorOnScale(SEVERITY_SCALE, "Low") }]
 		: []),
 ];
 

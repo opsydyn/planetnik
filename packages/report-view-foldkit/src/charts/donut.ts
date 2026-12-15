@@ -13,7 +13,7 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { slicePad } from "../scaffold/arcs.js"
-import { chartColors, seriesColor } from "../scaffold/palette.js"
+import { chartColors, foldToOther, seriesColor } from "../scaffold/palette.js"
 import { accessibleName } from "../scaffold/render.js"
 
 const SIZE = 260
@@ -21,7 +21,12 @@ const THICKNESS = 40
 const PAD_ANGLE = 0.02
 const LEGEND_LIMIT = 10
 
-export const Item = Schema.Struct({ label: Schema.String, value: Schema.Number })
+export const Item = Schema.Struct({
+  label: Schema.String,
+  value: Schema.Number,
+  /** The item's own colour: its step on an ordered scale, or its status colour. */
+  color: Schema.optionalKey(Schema.String),
+})
 export type Item = typeof Item.Type
 
 export const Props = Schema.Struct({
@@ -29,7 +34,7 @@ export const Props = Schema.Struct({
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
   valueLabel: Schema.optionalKey(Schema.String),
-  /** Slice colours, cycled; the series palette when absent. */
+  /** One colour per item, in order: an ordered scale's from `orderedScale`. The series palette when absent. */
   colors: Schema.optionalKey(Schema.Array(Schema.String)),
 })
 export type Props = typeof Props.Type
@@ -65,7 +70,9 @@ export const Donut = Html.component({
   init: () => Option.none(),
   update: ($, message) => update($.model, message),
   view: (h, active) => {
-    const { data, description } = h.props
+    const { description } = h.props
+    // Eight colours at most, so a ninth part and beyond are folded into "Other".
+    const data = foldToOther(h.props.data)
     const title = h.props.title ?? "Breakdown"
     const valueLabel = h.props.valueLabel ?? "total"
     const total = data.reduce((running, item) => running + item.value, 0)
@@ -73,9 +80,12 @@ export const Donut = Html.component({
     const innerRadius = Math.max(radius - THICKNESS, radius * 0.58)
     const arcs = pie([...data], { value: (item) => item.value, sort: null, padAngle: PAD_ANGLE })
     const isActive = (index: number): boolean => Option.contains(active, index)
-    const palette = h.props.colors
-    const colorOf = (index: number): string =>
-      palette !== undefined && palette.length > 0 ? palette[index % palette.length]! : seriesColor(index)
+    const folded = h.props.data.length > data.length
+    const colorOf = (index: number): string => {
+      const item: Item | undefined = data[index]
+      if (folded && index === data.length - 1) return chartColors.other
+      return item?.color ?? h.props.colors?.[index] ?? seriesColor(index)
+    }
 
     const slices = arcs.map((datum, index) =>
       h
@@ -164,7 +174,8 @@ export const Donut = Html.component({
           .children(
             h.caption.children(title),
             h.tbody.children(
-              ...data.map((item) =>
+              // Every part, unfolded: the table is where the exact values are.
+              ...h.props.data.map((item) =>
                 h.tr.children(
                   h.th.attr("scope", "row").children(item.label),
                   h.td.children(item.value.toLocaleString()),

@@ -62,7 +62,12 @@ export const ComplexityPage = Html.component({
         "Complexity Risk",
         Donut.Donut(h, {
           key: "complexity-risk",
-          props: { title: "Complexity risk", valueLabel: "units", data: flags.risk, description: flags.riskHelp },
+          props: {
+            title: "Complexity risk",
+            valueLabel: "units",
+            data: flags.risk,
+            description: flags.riskHelp,
+          },
         }),
       ),
       section(

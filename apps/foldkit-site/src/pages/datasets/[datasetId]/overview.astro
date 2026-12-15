@@ -190,7 +190,6 @@ const reportError = report.tag === "ready" ? null : report.message
     />
               <Treemap
       title="Language map"
-      width={413}
       data={mainChartData}
       valueLabel="LOC"
       description={chartHelp.overview.mainLanguageTreemap}
@@ -244,7 +243,6 @@ const reportError = report.tag === "ready" ? null : report.message
       title="Test language footprint"
       rows={testChartData}
       valueLabel="LOC"
-      barColor="#8b5cf6"
       description={chartHelp.overview.testLanguageBars}
     />
             <StaticReportTable ariaLabel="Dataset test scope by language">

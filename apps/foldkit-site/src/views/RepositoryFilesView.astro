@@ -102,6 +102,7 @@ const { view, repoName, viewLinks, size, age, churn, temporal } = Astro.props as
 const donutAgeData = (age?.distribution ?? []).map((item) => ({
 	label: item.label,
 	value: item.value,
+	color: item.color,
 }));
 ---
 
@@ -326,7 +327,6 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 					forceGraphHelp={chartHelp.temporalDependencies.forceGraph}
 					strongestPairsHelp={chartHelp.temporalDependencies.strongestPairs}
 					hotspotFilesHelp={chartHelp.temporalDependencies.hotspotFiles}
-					panelWidth={426}
 				/>
 			)}
 		</div>

@@ -1,4 +1,5 @@
 ---
+import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryUnitsView from "../../../../../views/RepositoryUnitsView.astro";
 import Dashboard from "../../../../../layouts/Dashboard.astro";
 import {
@@ -114,6 +115,8 @@ const sizeDistribution = unitSizeBuckets.map((bucket) => ({
 	detail: `${bucket.count} units`,
 	detailSecondary: `${bucket.loc.toLocaleString()} LOC`,
 }));
+// Size risk is an ordered scale: each band's colour comes from its place on it.
+const SIZE_RISK = ["Low (1-20 LOC)", "Medium (21-50 LOC)", "High (51-100 LOC)", "Very High (101+ LOC)"];
 const sizeRisk = [
 	{
 		label: "Low (1-20 LOC)",
@@ -122,7 +125,9 @@ const sizeRisk = [
 	{ label: "Medium (21-50 LOC)", value: unitSizeBuckets[2]?.count ?? 0 },
 	{ label: "High (51-100 LOC)", value: unitSizeBuckets[3]?.count ?? 0 },
 	{ label: "Very High (101+ LOC)", value: unitSizeBuckets[4]?.count ?? 0 },
-].filter((item) => item.value > 0);
+]
+	.filter((item) => item.value > 0)
+	.map((item) => ({ ...item, color: colorOnScale(SIZE_RISK, item.label) }));
 const unitSizeRows = sortedUnitsBySize.map((unit) => ({
 	id: `${unit.relativeFileName}:${unit.startLine}`,
 	unit: unit.shortName,
@@ -137,11 +142,11 @@ const sortedUnitsByComplexity = [...units].sort(
 	(a, b) => b.mcCabeIndex - a.mcCabeIndex,
 );
 const complexityBuckets = [
-	{ label: "1-5 (simple)", min: 1, max: 5, count: 0, color: "#22c55e" },
-	{ label: "6-10 (moderate)", min: 6, max: 10, count: 0, color: "#eab308" },
-	{ label: "11-25 (complex)", min: 11, max: 25, count: 0, color: "#f97316" },
-	{ label: "26+ (very complex)", min: 26, max: Infinity, count: 0, color: "#ef4444" },
-];
+	{ label: "1-5 (simple)", min: 1, max: 5, count: 0 },
+	{ label: "6-10 (moderate)", min: 6, max: 10, count: 0 },
+	{ label: "11-25 (complex)", min: 11, max: 25, count: 0 },
+	{ label: "26+ (very complex)", min: 26, max: Infinity, count: 0 },
+].map((bucket, _, all) => ({ ...bucket, color: colorOnScale(all.map((entry) => entry.label), bucket.label) }));
 for (const unit of sortedUnitsByComplexity) {
 	for (const bucket of complexityBuckets) {
 		if (unit.mcCabeIndex >= bucket.min && unit.mcCabeIndex <= bucket.max) {
@@ -152,7 +157,7 @@ for (const unit of sortedUnitsByComplexity) {
 }
 const complexityRisk = complexityBuckets
 	.filter((bucket) => bucket.count > 0)
-	.map((bucket) => ({ label: bucket.label, value: bucket.count }));
+	.map((bucket) => ({ label: bucket.label, value: bucket.count, color: bucket.color }));
 const complexityDistribution = complexityBuckets.map((bucket) => ({
 	label: bucket.label,
 	value: bucket.count,

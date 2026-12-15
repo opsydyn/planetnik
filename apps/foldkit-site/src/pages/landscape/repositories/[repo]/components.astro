@@ -1,4 +1,5 @@
 ---
+import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryComponentsView from "../../../../views/RepositoryComponentsView.astro";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
@@ -105,10 +106,10 @@ const componentCoverageData = [
 	...(unassigned.length > 0 ? [{ label: "Unassigned files", value: unassigned.length }] : []),
 ];
 const componentCoverageColors = [
-	...(singleOwnerComponents > 0 ? ["#ef4444"] : []),
-	...(twoContributors > 0 ? ["#f59e0b"] : []),
-	...(distributedComponents > 0 ? ["#22c55e"] : []),
-	...(unassigned.length > 0 ? ["#94a3b8"] : []),
+	...(singleOwnerComponents > 0 ? [chartColors.red] : []),
+	...(twoContributors > 0 ? [chartColors.orange] : []),
+	...(distributedComponents > 0 ? [chartColors.green] : []),
+	...(unassigned.length > 0 ? [chartColors.other] : []),
 ];
 
 const compBarData = components.slice(0, 15).map(([name, summary]) => ({

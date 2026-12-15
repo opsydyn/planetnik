@@ -104,11 +104,13 @@ const DIMENSION_LABELS: Record<CouplingDimensionId, string> = {
   knowledgeRisk: "Knowledge",
 }
 
+// Four unordered dimensions, so the first four series colours, in this order
+// on every chart (see report-view-foldkit's scaffold/palette.ts).
 const DIMENSION_COLORS: Record<CouplingDimensionId, string> = {
-  staticCoupling: "#58A6FF",
-  temporalCoupling: "#8b5cf6",
-  coordinationCoupling: "#06b6d4",
-  knowledgeRisk: "#ef4444",
+  staticCoupling: "var(--chart-palette-1)",
+  temporalCoupling: "var(--chart-palette-2)",
+  coordinationCoupling: "var(--chart-palette-3)",
+  knowledgeRisk: "var(--chart-palette-4)",
 }
 
 function round1(value: number): number {

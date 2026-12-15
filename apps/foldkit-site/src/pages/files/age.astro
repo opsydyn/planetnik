@@ -1,4 +1,5 @@
 ---
+import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../../apps/distribution/app";
 import Donut from "../../apps/donut/app";
@@ -27,7 +28,6 @@ const ageCategories = [
 	{ label: "Very High Risk", metric: "FILE_AGE_VERY_HIGH_RISK_COUNT" },
 ];
 
-const riskColors = ["#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444"];
 const distData = ageCategories
 	.map((cat, i) => {
 		const val = getMetric(cat.metric);
@@ -35,7 +35,7 @@ const distData = ageCategories
 			label: cat.label,
 			value: val ?? 0,
 			detail: (val ?? 0).toLocaleString() + " files",
-			color: riskColors[i],
+			color: colorOnScale(ageCategories.map((category) => category.label), cat.label),
 		};
 	})
 	.filter((d) => d.value > 0);
@@ -84,7 +84,7 @@ const ageDetailRows = ageCategories
       <h3>Age Risk Overview</h3>
       <Donut
       title="Age Risk Overview"
-      data={distData.map((d) => ({ label: d.label, value: d.value }))}
+      data={distData.map((d) => ({ label: d.label, value: d.value, color: d.color }))}
       valueLabel="files"
       description={chartHelp.fileAge.overview}
     />

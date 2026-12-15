@@ -1,4 +1,5 @@
 ---
+import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../../apps/distribution/app";
 import Donut from "../../apps/donut/app";
@@ -42,12 +43,16 @@ const distData = buckets.map((b) => ({
 	detailSecondary: b.loc.toLocaleString() + " LOC",
 }));
 
+// Size risk is an ordered scale: each band's colour comes from its place on it.
+const SIZE_RISK = ["Low (1-20 LOC)", "Medium (21-50 LOC)", "High (51-100 LOC)", "Very High (101+ LOC)"];
 const riskData = [
 	{ label: "Low (1-20 LOC)", value: buckets[0].count + buckets[1].count },
 	{ label: "Medium (21-50 LOC)", value: buckets[2].count },
 	{ label: "High (51-100 LOC)", value: buckets[3].count },
 	{ label: "Very High (101+ LOC)", value: buckets[4].count },
-].filter((d) => d.value > 0);
+]
+	.filter((d) => d.value > 0)
+	.map((d) => ({ ...d, color: colorOnScale(SIZE_RISK, d.label) }));
 
 const unitSizeRows = sorted.map((u) => ({
 	id: u.id,
