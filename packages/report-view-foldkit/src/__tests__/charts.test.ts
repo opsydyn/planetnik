@@ -16,7 +16,6 @@ describe("chart hover state", () => {
 
     expect(Donut.update(Option.none(), Donut.Message.HoveredSlice({ index: 1 }))).toEqual(Option.some(1))
     expect(Distribution.update(Option.some(1), Distribution.Message.LeftChart())).toEqual(Option.none())
-    expect(Scatter.update(Option.none(), Scatter.Message.HoveredPoint({ index: 0 }))).toEqual(Option.some(0))
   })
 })
 
@@ -147,29 +146,102 @@ describe("scatter plot, server-rendered", () => {
     { x: 20, y: 3, label: "small" },
     { x: 400, y: 30, label: "risky" },
   ]
+  const render = (props: Scatter.Props) => serverRender(HtmlServer.renderToHtml(Scatter.Scatter, props))
+  const base = { xLabel: "Lines of Code", yLabel: "McCabe Index" }
 
-  test("colours a point past either threshold in the risk colour", async () => {
-    const html = await serverRender(
-      HtmlServer.renderToHtml(Scatter.Scatter, {
-        data,
-        xLabel: "Lines of Code",
-        yLabel: "McCabe Index",
-        thresholdX: 50,
-        thresholdY: 10,
-      }),
-    )
+  test("sets its axis labels as HTML text, so they keep their size in a narrow card", async () => {
+    const html = await render({ ...base, data })
 
-    const point = (index: number) =>
-      html.match(new RegExp(`<circle[^>]*data-testid="scatter-point-${index}"[^>]*>`))?.[0]
+    expect(html).toContain('class="chart-plot__y-tick"')
+    expect(html).toContain('class="chart-plot__x-tick"')
+    expect(html).toContain(">Lines of Code<")
+    expect(html).not.toContain("<text")
+  })
+
+  test("colours a point past either threshold in the risk colour, and says so in a legend", async () => {
+    const html = await render({ ...base, data, thresholdX: 50, thresholdY: 10 })
+
+    const point = (index: number) => html.match(new RegExp(`<span[^>]*data-testid="scatter-point-${index}"[^>]*>`))?.[0]
     expect(point(0)).not.toContain("--chart-red")
     expect(point(1)).toContain("--chart-red")
+    expect(html).toContain("Past a threshold")
+    expect(html).toContain("Within thresholds")
+  })
+
+  test("keys only the colours it draws", async () => {
+    const html = await render({ ...base, data: [{ x: 400, y: 30, label: "risky" }], thresholdX: 50 })
+
+    expect(html).toContain("Past a threshold")
+    expect(html).not.toContain("Within thresholds")
+  })
+
+  test("steps a whole-number axis in whole numbers", async () => {
+    const html = await render({ ...base, data: [{ x: 10, y: 1, label: "a" }] })
+
+    expect([...html.matchAll(/class="chart-plot__y-tick"[^>]*>([^<]*)</g)].map((match) => match[1])).toEqual([
+      "0",
+      "1",
+      "2",
+    ])
+  })
+
+  test("names each point in a tooltip, on hover or focus", async () => {
+    const html = await render({ ...base, data })
+
+    expect(html).toContain('class="chart-tip"')
+    expect(html).toContain("risky — Lines of Code: 400, McCabe Index: 30")
+    expect(html).toContain('aria-label="risky — Lines of Code: 400, McCabe Index: 30"')
+  })
+
+  test("switches to a log x axis when the values span two decades or more", async () => {
+    const wide = [
+      { x: 3, y: 1, label: "a" },
+      { x: 4_200, y: 9, label: "b" },
+    ]
+    const html = await render({ ...base, data: wide })
+
+    expect(html).toContain(">10<")
+    expect(html).toContain(">1,000<")
+    expect(html).toContain("(log scale)")
+  })
+
+  test("keeps a linear axis when asked to", async () => {
+    const wide = [
+      { x: 3, y: 1, label: "a" },
+      { x: 4_200, y: 9, label: "b" },
+    ]
+    const html = await render({ ...base, data: wide, logX: false })
+
+    expect(html).not.toContain("(log scale)")
+  })
+
+  test("draws points at the same place as one mark that names them all", async () => {
+    const stacked = [
+      { x: 10, y: 2, label: "first" },
+      { x: 10, y: 2, label: "second" },
+      { x: 90, y: 7, label: "alone" },
+    ]
+    const html = await render({ ...base, data: stacked })
+
+    expect(html).toContain('data-testid="scatter-point-0"')
+    expect(html).toContain('data-testid="scatter-point-1"')
+    expect(html).not.toContain('data-testid="scatter-point-2"')
+    expect(html).toContain("2 at Lines of Code: 10, McCabe Index: 2 — first, second")
+  })
+
+  test("keeps dense points out of the tab order, and lists every point in its table", async () => {
+    const many = Array.from({ length: 80 }, (_, index) => ({ x: index + 1, y: index % 7, label: `u${index}` }))
+    const html = await render({ ...base, data: many })
+
+    expect(html).toContain('tabindex="-1"')
+    expect(html).not.toContain('tabindex="0"')
+    expect(html).toContain('data-chart-table="true"')
+    expect(html).toContain(">u79<")
   })
 
   test("titles itself from its axes when no title is given", async () => {
-    const html = await serverRender(
-      HtmlServer.renderToHtml(Scatter.Scatter, { data, xLabel: "Lines of Code", yLabel: "McCabe Index" }),
-    )
+    const html = await render({ ...base, data })
 
-    expect(html).toContain("<title>McCabe Index against Lines of Code</title>")
+    expect(html).toContain('aria-label="McCabe Index against Lines of Code"')
   })
 })

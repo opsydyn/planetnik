@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test"
-import { Option } from "effect"
 import { HtmlServer } from "effect/ui/html"
 
 import * as Matrix from "../charts/dependencyMatrix.js"
@@ -45,15 +44,10 @@ describe("treemap layout", () => {
     )
     expect(tiles.map((tile) => tile.color)).toEqual(["var(--chart-palette-1)", "var(--chart-palette-2)"])
   })
-
-  test("shortens a label to the characters that fit the tile", () => {
-    expect(Treemap.fitLabel("packages/analyzer", 70)).toBe("packages/…")
-    expect(Treemap.fitLabel("site", 70)).toBe("site")
-  })
 })
 
 describe("treemap, server-rendered", () => {
-  test("names every tile with a native tooltip and lists every item in its table", async () => {
+  test("lays out every tile in HTML, each with a tooltip, and lists every item in its table", async () => {
     const html = await serverRender(
       HtmlServer.renderToHtml(Treemap.Treemap, {
         data: [
@@ -67,14 +61,13 @@ describe("treemap, server-rendered", () => {
 
     expect(html).toContain('data-chart="treemap"')
     expect(html.match(/data-testid="treemap-tile-\d"/g)).toHaveLength(2)
-    expect(html).toContain("<title>analyzer (packages): 600 LOC</title>")
+    expect(html).toContain('class="chart-tip" aria-hidden="true">analyzer (packages): 600 LOC<')
+    expect(html).toContain('class="chart-tile__name">analyzer<')
+    expect(html).toMatch(
+      /style="left:[\d.]+%;top:[\d.]+%;width:[\d.]+%;height:[\d.]+%;--tile-color:var\(--chart-palette-1\)"/,
+    )
     expect(html).toMatch(/<th scope="row">site<\/th><td>apps<\/td><td>100<\/td>/)
-  })
-
-  test("follows the pointer onto a tile and clears when it leaves", () => {
-    const hovered = Treemap.update(Option.none(), Treemap.Message.HoveredTile({ index: 1 }))
-    expect(hovered).toEqual(Option.some(1))
-    expect(Treemap.update(hovered, Treemap.Message.LeftChart())).toEqual(Option.none())
+    expect(html).not.toContain("<svg")
   })
 })
 

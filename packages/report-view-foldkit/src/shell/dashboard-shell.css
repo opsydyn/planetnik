@@ -104,6 +104,11 @@ html[data-theme="dark"] {
 	--chart-scale-3: #e17139;
 	--chart-scale-4: #fa8f5c;
 	--chart-scale-5: #ffad7e;
+	--chart-seq-1: #06519d;
+	--chart-seq-2: #246ec4;
+	--chart-seq-3: #408dea;
+	--chart-seq-4: #67adff;
+	--chart-seq-5: #8cceff;
 	--chart-other: #6b7385;
 }
 
@@ -177,6 +182,11 @@ html[data-theme="light"] {
 	--chart-scale-3: #ca5a1a;
 	--chart-scale-4: #a94300;
 	--chart-scale-5: #8a2d00;
+	--chart-seq-1: #6eb4ff;
+	--chart-seq-2: #4a95f1;
+	--chart-seq-3: #2b77d0;
+	--chart-seq-4: #125bab;
+	--chart-seq-5: #004087;
 	--chart-other: #807b70;
 }
 
