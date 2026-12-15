@@ -143,3 +143,15 @@ describe("redaction never puts an address back", () => {
     expect(findAddresses(redacted)).toEqual([])
   })
 })
+
+describe("JSON escapes", () => {
+  test("a decorator after an escaped newline is code, not an address", () => {
+    expect(findAddresses(JSON.stringify({ code: "def f():\n@app.route\n@pytest.fixture" }))).toEqual([])
+    expect(findAddresses('"x\\u000a@app.route"')).toEqual([])
+  })
+
+  test("an address on the line after an escaped newline is still found", () => {
+    expect(findAddresses(JSON.stringify({ message: "Signed-off-by:\nbob@example.com" }))).toEqual(["bob@example.com"])
+    expect(findAddresses('"\\tbob@example.com"')).toEqual(["bob@example.com"])
+  })
+})

@@ -19,10 +19,12 @@ import { extname } from "node:path"
  * `49699333+dependabot[bot]@users.noreply.github.com`. Only the escapes for
  * `+`, `[` and `]` count as part of it, so an encoded `/` before an address in a
  * path (`owner$2Frepo`) is never read as part of one, nor are the hex digits of
- * an escape just before it.
+ * an escape just before it. Nor is the letter of a JSON escape: raw JSON holds a
+ * Python decorator at the start of a line as `\n@app.route`, which is code, not
+ * the address `n@app.route`.
  */
 const ADDRESS =
-  /(?<![%$][0-9A-Fa-f]?)(?:[A-Za-z0-9._+\-[\]]|[%$](?:2[Bb]|5[BbDd]))+(?:@|%40|\$40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
+  /(?<![%$][0-9A-Fa-f]?)(?<!\\(?:u[0-9A-Fa-f]{0,3})?)(?:[A-Za-z0-9._+\-[\]]|[%$](?:2[Bb]|5[BbDd]))+(?:@|%40|\$40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
 
 /** The address a match stands for, with any `%XX` or `$XX` escapes decoded. */
 const decodeAddress = (match: string): string =>
