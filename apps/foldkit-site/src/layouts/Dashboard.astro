@@ -37,6 +37,12 @@ import { route } from "@planetnik/report-data/lib/route";
 interface Props {
 	title: string;
 	projectName?: string;
+	/**
+	 * The page's own address, when it is rendered at another one too: the
+	 * landscape dashboard at the root. The sidebar marks it as current, and
+	 * search engines are pointed at it.
+	 */
+	canonicalPath?: string;
 	repoScope?: {
 		repoKey: string;
 		repoName: string;
@@ -74,6 +80,7 @@ const {
 	title,
 	projectName = reportContext?.data.title ?? "Planetnik",
 	repoScope,
+	canonicalPath,
 } = Astro.props;
 
 const singleRepoNavSections: NavSection[] = [
@@ -286,7 +293,7 @@ function getLandscapeRepoNavSections(
 	];
 }
 
-const currentPath = Astro.url.pathname;
+const currentPath = canonicalPath ?? Astro.url.pathname;
 const isLandscapeRepoScope = reportMode === "landscape" && repoScope;
 const navSections = isLandscapeRepoScope
 	? getLandscapeRepoNavSections(repoScope.repoKey, repoScope.repoName)
@@ -307,6 +314,7 @@ function isActiveLink(href: string): boolean {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>{title} — {projectName}</title>
+    {canonicalPath !== undefined && <link rel="canonical" href={canonicalPath.endsWith("/") ? canonicalPath : `${canonicalPath}/`} />}
 		<Font cssVariable="--font-body" />
 		<Font cssVariable="--font-heading" />
     <script is:inline data-astro-rerun>

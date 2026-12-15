@@ -1,0 +1,17 @@
+---
+/*
+ * The root renders the dashboard itself rather than redirecting to it: a
+ * static redirect is a meta refresh, and Astro waits two seconds before it
+ * follows a 302. In landscape mode the page is the landscape dashboard, which
+ * names /landscape as its canonical address.
+ */
+import { getEntry } from "astro:content";
+import LandscapeDashboardPage from "../views/LandscapeDashboardPage.astro";
+import RepositoryDashboardPage from "../views/RepositoryDashboardPage.astro";
+import { route } from "@planetnik/report-data/lib/route";
+
+const reportContext = await getEntry("reportContext", "context");
+const isLandscape = reportContext?.data.reportMode === "landscape";
+---
+
+{isLandscape ? <LandscapeDashboardPage canonicalPath={route("/landscape")} /> : <RepositoryDashboardPage />}

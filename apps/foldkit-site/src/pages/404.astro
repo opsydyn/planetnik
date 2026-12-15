@@ -1,5 +1,117 @@
 ---
-import { route } from "@planetnik/report-data/lib/route"
+/*
+ * Served for any address with no page, at whatever depth it was asked for, so
+ * every link and asset here is absolute. It says what happened, shows the
+ * address that missed, and offers the ways back: search, which the shell's top
+ * bar already carries, and the pages a visitor most likely wanted.
+ */
+import { getEntry } from "astro:content";
+import Dashboard from "../layouts/Dashboard.astro";
+import { route } from "@planetnik/report-data/lib/route";
 
-return Astro.redirect(route("/"))
+const reportContext = await getEntry("reportContext", "context");
+const isLandscape = reportContext?.data.reportMode === "landscape";
+
+const destinations = isLandscape
+	? [
+			{ href: route("/landscape"), label: "Landscape dashboard", detail: "The whole portfolio at a glance" },
+			{ href: route("/landscape/repositories"), label: "Repositories", detail: "Every repository, searchable" },
+			{ href: route("/landscape/contributors"), label: "Contributors", detail: "Who works where" },
+		]
+	: [
+			{ href: route("/"), label: "Dashboard", detail: "The repository at a glance" },
+			{ href: route("/hotspots"), label: "Hotspots", detail: "Where risk concentrates" },
+			{ href: route("/files/size"), label: "Files", detail: "Every file, by size, age and churn" },
+		];
 ---
+
+<Dashboard title="Page not found">
+	<section class="not-found" aria-labelledby="not-found-title">
+		<p class="not-found__code">404</p>
+		<h2 id="not-found-title">This page doesn’t exist</h2>
+		<p class="not-found__lead">
+			Nothing is published at <code class="not-found__path" data-not-found-path>this address</code>. It may have
+			moved when the analysis was refreshed, or the link may be mistyped.
+		</p>
+		<p class="not-found__lead">Search the report from the top bar, or start from one of these:</p>
+		<ul class="not-found__links">
+			{
+				destinations.map((destination) => (
+					<li>
+						<a href={destination.href}>
+							<span class="not-found__label">{destination.label}</span>
+							<span class="not-found__detail">{destination.detail}</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Dashboard>
+
+<script is:inline>
+	// The page is static; the address that missed is only known in the browser.
+	document.querySelectorAll("[data-not-found-path]").forEach((element) => {
+		element.textContent = decodeURIComponent(window.location.pathname)
+	})
+</script>
+
+<style>
+	.not-found {
+		max-width: 40rem;
+		padding-block: 3rem 4rem;
+	}
+
+	.not-found__code {
+		font-size: 0.875rem;
+		letter-spacing: 0.08em;
+		color: var(--color-text-secondary);
+		margin-bottom: 0.5rem;
+	}
+
+	.not-found h2 {
+		margin-bottom: 1rem;
+	}
+
+	.not-found__lead {
+		color: var(--color-text-secondary);
+		line-height: 1.6;
+		margin-bottom: 1rem;
+	}
+
+	.not-found__path {
+		color: var(--color-text);
+		overflow-wrap: anywhere;
+	}
+
+	.not-found__links {
+		list-style: none;
+		display: grid;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+
+	.not-found__links a {
+		display: grid;
+		gap: 0.25rem;
+		padding: 1rem 1.25rem;
+		background: var(--color-card);
+		border: 1px solid var(--color-border);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.not-found__links a:hover,
+	.not-found__links a:focus-visible {
+		border-color: var(--color-accent);
+	}
+
+	.not-found__label {
+		font-weight: 600;
+	}
+
+	.not-found__detail {
+		color: var(--color-text-secondary);
+		font-size: 0.875rem;
+	}
+</style>
