@@ -1,5 +1,5 @@
 ---
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import Scatter from "../apps/scatter/app";
 import Treemap from "../apps/treemap/app";
@@ -105,7 +105,7 @@ const busFactorDataForChart: Array<{ x: number; y: number; label: string }> = Ar
 			{hasCoverage && (
 				<section class="section">
 					<h3>Knowledge Coverage</h3>
-					<Donut title="Knowledge Coverage" data={componentCoverageData} valueLabel="components" colors={componentCoverageColors} />
+					<Breakdown title="Knowledge Coverage" data={componentCoverageData} valueLabel="components" colors={componentCoverageColors} />
 				</section>
 			)}
 

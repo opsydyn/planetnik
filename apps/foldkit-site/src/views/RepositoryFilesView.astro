@@ -1,6 +1,6 @@
 ---
 import Distribution from "../apps/distribution/app";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import Scatter from "../apps/scatter/app";
 import DataGrid from "../apps/dataGrid/app";
@@ -184,19 +184,11 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 				<div>
 					<section class="section">
 						<h3>Age Risk Overview</h3>
-						<Donut
+						<Breakdown
       title="Age Risk Overview"
       data={donutAgeData}
       valueLabel="files"
       description="Shows how files split across age bands. Older risky areas often need extra care because change has more history and hidden assumptions behind it."
-    />
-					</section>
-					<section class="section">
-						<h3>File Age Distribution</h3>
-						<Distribution
-      title="File Age Distribution"
-      data={age.distribution}
-      description="Shows the age spread of files so you can tell whether legacy risk is concentrated or widespread. Pair old age with churn and dependencies to prioritize safely."
     />
 					</section>
 				</div>

@@ -47,7 +47,7 @@ const FIXTURE: ReadonlyArray<Unit> = [
 ]
 
 // An ordered scale: each bucket's colour comes from its place on it, so the
-// risk donut and the distribution show a bucket in the same colour.
+// risk breakdown shows a bucket in the same colour as every other chart of the scale.
 const BUCKET_RANGES = [
   { label: "1-5 (simple)", min: 1, max: 5 },
   { label: "6-10 (moderate)", min: 6, max: 10 },
@@ -134,12 +134,6 @@ export const complexityFlags = (units: ReadonlyArray<Unit>, projectName: string)
     projectName,
     unitCount: sorted.length,
     risk: counts.filter((bucket) => bucket.count > 0).map((b) => ({ label: b.label, value: b.count, color: b.color })),
-    distribution: counts.map((b) => ({
-      label: b.label,
-      value: b.count,
-      detail: b.count.toString(),
-      color: b.color,
-    })),
     scatter: sorted.slice(0, SCATTER_LIMIT).map((unit) => ({
       x: unit.linesOfCode,
       y: unit.mcCabeIndex,
@@ -150,7 +144,6 @@ export const complexityFlags = (units: ReadonlyArray<Unit>, projectName: string)
     gridRowsUrl: COMPLEXITY_ROWS_URL,
     gridColumns: [...GRID_COLUMNS],
     riskHelp: chartHelp.unitComplexity.risk,
-    distributionHelp: chartHelp.unitComplexity.distribution,
     scatterHelp: chartHelp.unitComplexity.locVsComplexity,
   }
 }

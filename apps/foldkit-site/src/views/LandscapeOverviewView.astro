@@ -1,8 +1,6 @@
 ---
-import Donut from "../apps/donut/app";
-import type { Item as DonutItem } from "@planetnik/report-view-foldkit/charts/donut";
-import HorizontalBar from "../apps/horizontalBar/app";
-import type { Row as HorizontalBarItem } from "@planetnik/report-view-foldkit/charts/horizontalBar";
+import Breakdown from "../apps/breakdown/app";
+import type { Item as DonutItem } from "@planetnik/report-view-foldkit/charts/breakdown";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import { formatReportDate } from "@planetnik/report-data/lib/reportDates";
 
@@ -32,11 +30,9 @@ interface Props {
 	subtitle: string;
 	cards: ReadonlyArray<MetricCard>;
 	languageMix: ReadonlyArray<DonutItem>;
-	largestLanguages: ReadonlyArray<HorizontalBarItem>;
 	topRepositories: ReadonlyArray<TopRepositoryRow>;
 	languageInventory: ReadonlyArray<LanguageInventoryRow>;
 	languageMixHelpText?: string;
-	largestLanguagesHelpText?: string;
 	mutedNote?: string;
 }
 
@@ -45,11 +41,9 @@ const {
 	subtitle,
 	cards,
 	languageMix,
-	largestLanguages,
 	topRepositories,
 	languageInventory,
 	languageMixHelpText,
-	largestLanguagesHelpText,
 	mutedNote,
 } = Astro.props as Props;
 ---
@@ -68,23 +62,10 @@ const {
 
 {
 	languageMix.length > 0 ? (
-		<div class="two-up">
-			<section class="section">
-				<h3>Language Mix</h3>
-				<Donut title="Language Mix" data={languageMix} valueLabel="LOC" description={languageMixHelpText} />
-			</section>
-
-			<section class="section">
-				<h3>Largest Languages</h3>
-				<HorizontalBar
-      title="Largest Languages"
-      rows={largestLanguages}
-      valueLabel="LOC"
-      maxItems={10}
-      description={largestLanguagesHelpText}
-    />
-			</section>
-		</div>
+		<section class="section">
+			<h3>Language Mix</h3>
+			<Breakdown title="Language Mix" data={languageMix} valueLabel="LOC" description={languageMixHelpText} />
+		</section>
 	) : null
 }
 
@@ -205,12 +186,6 @@ const {
 		margin-bottom: 0.8rem;
 	}
 
-	.two-up {
-		display: grid;
-		gap: 1.25rem;
-		margin-bottom: 1rem;
-	}
-
 	.section-muted {
 		color: var(--color-text-muted);
 	}
@@ -228,10 +203,6 @@ const {
 	@media (min-width: 720px) {
 		.cards {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-
-		.two-up {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

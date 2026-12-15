@@ -1,6 +1,6 @@
 ---
 import type { DatasetDescriptor } from "@planetnik/common"
-import Donut from "../../../apps/donut/app";
+import Breakdown from "../../../apps/breakdown/app";
 import HorizontalBar from "../../../apps/horizontalBar/app";
 import Treemap from "../../../apps/treemap/app";
 import DatasetReportHeader from "../../../components/datasets/DatasetReportHeader.astro"
@@ -182,7 +182,7 @@ const reportError = report.tag === "ready" ? null : report.message
               <p>Use the dominant language slices to focus standards, ownership, and health work.</p>
             </div>
             <div class="chart-grid">
-              <Donut
+              <Breakdown
       title="Language mix"
       data={mainChartData}
       valueLabel="LOC"

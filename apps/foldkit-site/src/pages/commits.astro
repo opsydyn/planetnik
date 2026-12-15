@@ -76,15 +76,6 @@ const contributorsByYear = yearlyData.map((t) => ({
 	value: t.data.contributors,
 }));
 
-const timelineSeries = [
-	...(commitsByYear.length > 0
-		? [{ name: "Commits", data: commitsByYear, color: seriesColor(0) }]
-		: []),
-	...(contributorsByYear.length > 0
-		? [{ name: "Contributors", data: contributorsByYear, color: seriesColor(1) }]
-		: []),
-];
-
 const extensionBarData = [...commitsPerExtension]
 	.sort((a, b) => b.data.commitsCount - a.data.commitsCount)
 	.slice(0, 15)
@@ -138,17 +129,28 @@ const extensionBarData = [...commitsPerExtension]
     )}
   </div>
 
-  {timelineSeries.length > 0 && (
-    <section class="section">
-      <h3>Commits &amp; Contributors Per Year</h3>
-      <LineChart
-      title="Commits &amp; Contributors Per Year"
-      series={timelineSeries}
-      xLabel="Year"
-      yLabel="Count"
-      description={chartHelp.commits.yearlyTrends}
-    />
-    </section>
+  {yearlyData.length > 0 && (
+    <div class="two-up">
+      <section class="section">
+        <h3>Commits Per Year</h3>
+        <LineChart
+          title="Commits per year"
+          series={[{ name: "Commits", data: commitsByYear, color: seriesColor(0) }]}
+          xLabel="Year"
+          yLabel="Commits"
+          description={chartHelp.commits.yearlyTrends}
+        />
+      </section>
+      <section class="section">
+        <h3>Contributors Per Year</h3>
+        <LineChart
+          title="Contributors per year"
+          series={[{ name: "Contributors", data: contributorsByYear, color: seriesColor(0) }]}
+          xLabel="Year"
+          yLabel="Contributors"
+        />
+      </section>
+    </div>
   )}
 
   <section class="section">
@@ -201,6 +203,18 @@ const extensionBarData = [...commitsPerExtension]
 </Dashboard>
 
 <style>
+  .two-up {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .two-up {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
   .card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.25rem; }
   .card-value { font-size: 1.75rem; font-weight: 700; color: var(--color-accent); line-height: 1; }

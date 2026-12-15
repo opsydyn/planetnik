@@ -11,8 +11,7 @@
  * its own row fetch, so nothing is forwarded through the page.
  */
 
-import * as Distribution from "@planetnik/report-view-foldkit/charts/distribution"
-import * as Donut from "@planetnik/report-view-foldkit/charts/donut"
+import * as Breakdown from "@planetnik/report-view-foldkit/charts/breakdown"
 import * as Scatter from "@planetnik/report-view-foldkit/charts/scatter"
 import * as DataGrid from "@planetnik/report-view-foldkit/tables/dataGrid"
 import { GridColumnConfig, GridRow } from "@planetnik/report-view-foldkit/tables/grid"
@@ -27,8 +26,7 @@ import { Html } from "effect/ui/html"
 export const Flags = Schema.Struct({
   projectName: Schema.String,
   unitCount: Schema.Number,
-  risk: Schema.Array(Donut.Item),
-  distribution: Schema.Array(Distribution.Item),
+  risk: Schema.Array(Breakdown.Item),
   scatter: Schema.Array(Scatter.Point),
   /** One page of rows; the rest are fetched from `gridRowsUrl`. */
   gridRows: Schema.Array(GridRow),
@@ -36,7 +34,6 @@ export const Flags = Schema.Struct({
   gridRowsUrl: Schema.String,
   gridColumns: Schema.Array(GridColumnConfig),
   riskHelp: Schema.String,
-  distributionHelp: Schema.String,
   scatterHelp: Schema.String,
 })
 export type Flags = typeof Flags.Type
@@ -60,25 +57,13 @@ export const ComplexityPage = Html.component({
       section(
         h,
         "Complexity Risk",
-        Donut.Donut(h, {
+        Breakdown.Breakdown(h, {
           key: "complexity-risk",
           props: {
             title: "Complexity risk",
             valueLabel: "units",
             data: flags.risk,
             description: flags.riskHelp,
-          },
-        }),
-      ),
-      section(
-        h,
-        "McCabe Complexity Distribution",
-        Distribution.Distribution(h, {
-          key: "complexity-distribution",
-          props: {
-            title: "McCabe complexity distribution",
-            data: flags.distribution,
-            description: flags.distributionHelp,
           },
         }),
       ),

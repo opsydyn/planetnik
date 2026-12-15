@@ -93,6 +93,13 @@ describe("force graph layout", () => {
     expect(labelled.has("near")).toBe(false)
     expect(labelled.has("far")).toBe(true)
   })
+
+  test("drops an overlapping label in a small graph too", () => {
+    const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: size * 0.6 })
+    const labelled = labelledIds([at("big", 16, 100, 100), at("near", 12, 104, 104), at("far", 8, 600, 300)], undefined)
+    expect([...labelled].toSorted()).toEqual(["big", "far"])
+    expect(labelledIds([at("big", 16, 100, 100), at("near", 12, 104, 104)], "near").has("near")).toBe(true)
+  })
 })
 
 describe("force graph interaction", () => {
@@ -144,6 +151,12 @@ describe("force graph, server-rendered", () => {
     const linked = [node("a", 10, "/contributors/a"), node("b")]
     const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes: linked, edges: [edge("a", "b", 1)] }))
     expect(html).toContain('<a href="/contributors/a"><circle')
+  })
+
+  test("puts a node with no record in the tab order, so focus names it as hover does", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
+    expect(html.match(/<circle [^>]*tabindex="0"/g)).toHaveLength(5)
+    expect(html).toMatch(/<circle [^>]*aria-label="a[":]/)
   })
 
   test("shows the footer note, and the empty message without a graph", async () => {

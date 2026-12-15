@@ -12,7 +12,7 @@ import { Command, UiSchema, type View } from "effect/ui"
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
 
 import { Distribution } from "../charts/distribution.js"
-import { Donut } from "../charts/donut.js"
+import { Breakdown } from "../charts/breakdown.js"
 import { HorizontalBar } from "../charts/horizontalBar.js"
 import {
   AgUiMessage,
@@ -352,9 +352,10 @@ export const IntelligencePanel = Html.component({
               },
             }),
           )
+        // The agent's tool keeps its name; a split is drawn as a breakdown.
         case "renderDonutChart":
-          return chart("donut chart", () =>
-            Donut(h, {
+          return chart("breakdown", () =>
+            Breakdown(h, {
               key: call.id,
               props: {
                 data: chartItems(call, false).map(({ label, value }) => ({ label, value })),

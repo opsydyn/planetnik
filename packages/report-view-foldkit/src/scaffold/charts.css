@@ -67,24 +67,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.chart-legend__more {
-  font-size: 10px;
-  font-style: italic;
-  color: var(--chart-text-muted);
-}
-
-.chart-donut {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.chart-donut .chart-legend {
-  min-width: 160px;
-  margin-top: 0;
-}
-
 /*
  * The data table behind every chart. It carries the same values as the graphic
  * for screen readers and for anyone who needs the numbers rather than the
@@ -341,9 +323,16 @@
   cursor: grabbing;
 }
 
+/* A 2px ring in the card colour keeps overlapping nodes apart at any zoom. */
 .chart-force__node {
   stroke: var(--chart-card);
-  stroke-width: 1;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  outline: none;
+}
+
+.chart-force__node:focus-visible {
+  stroke: var(--chart-text);
 }
 
 .chart-force__label {
@@ -838,4 +827,85 @@
   .chart-tile__value {
     display: none;
   }
+}
+
+/*
+ * The breakdown (charts/breakdown.ts): a sentence for one part, one thin
+ * segmented bar keyed below for up to six, ranked bars for more. Segments are
+ * 2px apart and never thinner than 3px, so a tiny part still shows.
+ */
+.chart-breakdown__single {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--chart-text);
+}
+
+.chart-segments {
+  display: flex;
+  gap: 2px;
+  height: 0.875rem;
+}
+
+.chart-segment {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 3px;
+  background: var(--segment-color);
+  outline: none;
+}
+
+.chart-segment:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.chart-segment:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.chart-segment:is(:hover, :focus) {
+  z-index: 3;
+  filter: brightness(1.12);
+}
+
+.chart-segment:focus-visible {
+  box-shadow: 0 0 0 2px var(--chart-card), 0 0 0 4px var(--chart-text);
+}
+
+.chart-segment:is(:hover, :focus) > .chart-tip {
+  display: block;
+}
+
+.chart-breakdown__legend {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) max-content max-content;
+  justify-content: start;
+  column-gap: 0.625rem;
+  row-gap: 0.25rem;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--chart-text);
+}
+
+.chart-breakdown__item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.chart-breakdown__label {
+  overflow-wrap: anywhere;
+}
+
+.chart-breakdown__value,
+.chart-breakdown__share {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-breakdown__share,
+.chart-bars__share {
+  color: var(--chart-text-muted);
 }

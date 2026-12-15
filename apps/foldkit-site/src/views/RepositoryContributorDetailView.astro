@@ -1,7 +1,7 @@
 ---
 import CommitHeatmap from "../apps/commitHeatmap/app";
 import { getContributorContactAddress } from "@planetnik/report-data/lib/contributors";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import LineChart from "../apps/lineChart/app";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
@@ -234,7 +234,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 		{extensionChartData.length > 0 && (
 			<div class="chart-panel">
 				<h3>Language Footprint</h3>
-				<Donut
+				<Breakdown
       title="Language Footprint"
       data={extensionChartData}
       valueLabel="commits"

@@ -1,7 +1,7 @@
 ---
 import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import Scatter from "../apps/scatter/app";
 import Treemap from "../apps/treemap/app";
@@ -159,7 +159,7 @@ if (unassigned.length > 0) {
       {componentCoverageData.length > 1 && (
         <section class="section">
           <h3>Knowledge Coverage</h3>
-          <Donut
+          <Breakdown
       title="Knowledge Coverage"
       data={componentCoverageData}
       valueLabel="components"

@@ -3,7 +3,7 @@ import BigBallOfMud from "../apps/bigBallOfMud/app";
 import type { BalancedCouplingModel } from "@planetnik/report-data/lib/coupling/balancedCouplingModel";
 import Distribution from "../apps/distribution/app";
 import type { Item as DistributionItem } from "@planetnik/report-view-foldkit/charts/distribution";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
 import DataGrid from "../apps/dataGrid/app";
@@ -115,7 +115,7 @@ const searchHint = `Decomposition: ${decompositionKey}${temporalWindowLabel ? ` 
 				{dimensionMixData.length > 0 && (
 					<section class="section">
 						<h3>Average Coupling Mix</h3>
-						<Donut title="Average Coupling Mix" data={dimensionMixData} valueLabel="avg score" colors={dimensionMixColors} />
+						<Breakdown title="Average Coupling Mix" data={dimensionMixData} valueLabel="avg score" colors={dimensionMixColors} />
 					</section>
 				)}
 
@@ -137,7 +137,7 @@ const searchHint = `Decomposition: ${decompositionKey}${temporalWindowLabel ? ` 
 			{riskTierData.length > 1 && (
 				<section class="section">
 					<h3>Risk Tier Mix</h3>
-					<Donut title="Risk Tier Mix" data={riskTierData} valueLabel="components" />
+					<Breakdown title="Risk Tier Mix" data={riskTierData} valueLabel="components" />
 				</section>
 			)}
 

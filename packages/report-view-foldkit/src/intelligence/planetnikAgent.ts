@@ -222,7 +222,7 @@ export const FRONTEND_TOOLS: ReadonlyArray<FrontendTool> = [
   {
     name: "renderDonutChart",
     description:
-      "Render a donut/pie chart to visualize proportional data. Use when showing how a whole breaks down into parts, such as severity distribution, language breakdown, or status counts.",
+      "Show how a whole breaks down into parts, such as severity distribution, language breakdown, or status counts. Drawn as a sentence for one part, a segmented bar for up to six, and ranked bars for more.",
     parameters: {
       type: "object",
       properties: {

@@ -1,7 +1,7 @@
 ---
 import type { Item as DistributionItem } from "@planetnik/report-view-foldkit/charts/distribution";
 import Distribution from "../apps/distribution/app";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import DataGrid from "../apps/dataGrid/app";
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
 
@@ -78,7 +78,7 @@ const goalsHelpText =
 		{statusChartData.length > 1 && (
 			<section class="chart-section">
 				<h3>Control Status</h3>
-				<Donut
+				<Breakdown
       title="Control Status"
       data={statusChartData}
       valueLabel="controls"
