@@ -1,5 +1,7 @@
 # Tutorial: Deploy a landscape site to GitHub Pages
 
+> **Retired:** this page describes the GitHub Pages workflow (`deploy.yml`), retired on 2026-12-15. The site now deploys to Cloudflare with `deploy-site.yml`; see [the deployment overview](../deployment.md).
+
 This tutorial takes you through the happy path for publishing a Planetnik landscape site with GitHub Actions.
 
 By the end, GitHub Actions will:

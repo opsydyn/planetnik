@@ -1,5 +1,7 @@
 # GitHub Actions deployment reference
 
+> **Retired:** this page describes the GitHub Pages workflow (`deploy.yml`), retired on 2026-12-15. The site now deploys to Cloudflare with `deploy-site.yml`; see [the deployment overview](../deployment.md).
+
 This page describes the deployment machinery exactly as implemented in `.github/workflows/deploy.yml`.
 
 ## Workflow file

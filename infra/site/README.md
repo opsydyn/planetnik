@@ -7,8 +7,7 @@ The Alchemy stack that deploys `apps/foldkit-site` to Cloudflare. The Worker ser
 
 The site is built first, then Alchemy uploads `apps/foldkit-site/dist`:
 
-- **The build:** the site is built from whatever analysis data the environment points at, with `PLANETNIK_BASE=/`
-  so it is served at the root.
+- **The build:** the site is built from whatever analysis data the environment points at, for the root.
 - **The upload:** the Worker has no script, so Cloudflare's asset layer answers every request:
   - `auto-trailing-slash` serves Astro's `<path>/index.html` pages;
   - unknown addresses get the site's `404.html`.
@@ -17,9 +16,10 @@ The site is built first, then Alchemy uploads `apps/foldkit-site/dist`:
 
 `check-dist.ts` runs before the upload. It refuses a `dist` that:
 - is missing;
-- was built for GitHub Pages' `/planetnik` base;
+- was built under `/planetnik`, the path the retired GitHub Pages site used;
 - holds a file over Cloudflare's 25 MiB static-asset limit;
-- holds more files than a Worker version may (20,000).
+- holds more files than a Worker version may (20,000);
+- holds a contributor email address (it reports counts only).
 
 ## One Effect with the apps
 

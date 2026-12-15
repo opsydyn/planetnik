@@ -1,6 +1,7 @@
 # Plan: deploy the Effect UI site to Cloudflare with Alchemy
 
-Status: agreed (2026-12-14). Nothing here is built yet.
+Status: done (2026-12-15). The site is served at <https://planetnik.opsydyn.xyz/>, and GitHub Pages is retired.
+The later phases at the end are still to plan.
 
 ## Goal
 
@@ -178,10 +179,10 @@ address is `site.url`. Alchemy names the stage you deploy by hand `live_$USER`.
    - Deploy `prod` with the custom domain, by hand from the Actions tab.
    - Add push to `main` and the Monday cron to `deploy-site.yml`.
    - Run alongside Pages for a week and compare the two sites page by page.
-6. **Retire Pages.**
-   - Remove the Pages job from `deploy.yml`, or delete the file.
-   - Unpublish the Pages site, so `opsydyn.github.io/planetnik/` stops answering.
-   - Update the README links.
+6. **Retire Pages.** Done 2026-12-15, a week early, once both sites served the redacted build.
+   - `deploy.yml` is deleted.
+   - The Pages site is unpublished, so `opsydyn.github.io/planetnik/` no longer answers.
+   - The site's base path defaults to `/`.
 
 ## Later phases (the rest of Azure → Cloudflare, to plan separately)
 

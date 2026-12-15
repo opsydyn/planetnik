@@ -1,13 +1,15 @@
 # Deployment
 
+> **GitHub Pages is retired (2026-12-15).** The site now deploys to Cloudflare with `deploy-site.yml`. The tutorial, how-to and reference pages below still describe the old `deploy.yml` Pages workflow. Their sections on `planetnik.config.json`, `landscape-config.json` and the landscape token still apply.
+
 This section now follows the [Diátaxis](https://diataxis.fr/) framework so deployment information is easier to navigate by need instead of being packed into one mega-page.
 
 Planetnik deployment has a few moving parts:
 
-- `.github/workflows/deploy.yml` publishes the site with GitHub Actions
+- `.github/workflows/deploy-site.yml` publishes the site to Cloudflare at <https://planetnik.opsydyn.xyz/> (see `infra/site/README.md`)
 - `planetnik.config.json` chooses the default deploy mode
 - `landscape-config.json` defines the landscape analysis inputs when landscape mode is used
-- `apps/site` builds a static Astro site from generated analysis data
+- `apps/foldkit-site` builds a static Astro site from generated analysis data
 
 ## Choose the page that matches your need
 
@@ -45,8 +47,8 @@ The high-level flow is:
 1. analyze repositories with the Bun CLI
 2. export report data
 3. point Astro at the generated data directory
-4. build `apps/site`
-5. publish the resulting static site to GitHub Pages
+4. redact contributor addresses, then build `apps/foldkit-site`
+5. check the build holds no addresses, then deploy it to Cloudflare
 
 That is why deployment docs in this project need to cover both **GitHub Actions** and **analysis configuration**.
 

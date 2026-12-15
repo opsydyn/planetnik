@@ -2,7 +2,7 @@
  * Checks apps/foldkit-site/dist is fit to deploy to Cloudflare, before Alchemy uploads it:
  *
  * - it exists and has an index page;
- * - it was built for the root (PLANETNIK_BASE=/), not for GitHub Pages' /planetnik base;
+ * - it was built for the root, not under the /planetnik path the retired GitHub Pages site used;
  * - no file is over Cloudflare's 25 MiB limit for a static asset, and there are no more
  *   files than a Worker version may hold;
  * - no contributor email address is left in it. The deploy redacts them from the data
@@ -38,7 +38,7 @@ if (!existsSync(index)) {
 } else {
   walk(dist)
   if (/(?:href|src|url)=["']?\/planetnik\//.test(readFileSync(index, "utf8"))) {
-    problems.push("dist was built for GitHub Pages' /planetnik base. Build it with PLANETNIK_BASE=/")
+    problems.push("dist was built under /planetnik. Build it for the root: unset PLANETNIK_BASE or set it to /")
   }
   for (const file of files) {
     if (file.size > MAX_FILE_BYTES) {
