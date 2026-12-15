@@ -30,6 +30,10 @@ const {
 	chartHelpText,
 	searchPlaceholder = "Search contributor or repository",
 } = props;
+
+// A public build's data holds pseudonyms in place of addresses (redaction.ts),
+// and the column only appears when there are real addresses to show.
+const showsAddresses = rows.some((row) => typeof row.email === "string" && row.email.includes("@"));
 ---
 
 <h2>{heading}</h2>
@@ -63,12 +67,12 @@ const {
 
 <DataGrid
       title="Contributor Inventory"
-      description="Search contributors by email, repository, or recent activity."
+      description="Search contributors by name, repository, or recent activity."
       searchPlaceholder={searchPlaceholder}
       rows={rows}
       columns={[
 		{ field: "displayName", headerName: "Contributor", type: "link", hrefField: "href", minWidth: 220 },
-		{ field: "email", headerName: "Email", type: "code", minWidth: 240 },
+		...(showsAddresses ? [{ field: "email", headerName: "Email", type: "code" as const, minWidth: 240 }] : []),
 		{ field: "commitsCount", headerName: "Commits", type: "number", minWidth: 110, sort: "desc" },
 		{ field: "commits30d", headerName: "Commits (30d)", type: "number", minWidth: 130 },
 		{ field: "commits90d", headerName: "Commits (90d)", type: "number", minWidth: 130 },

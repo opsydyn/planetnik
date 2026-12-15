@@ -40,7 +40,8 @@ const rows = people.map((contributor) => ({
 	commits90d: contributor.data.commits90d,
 	repositoryCount: contributor.data.repositoryCount,
 	latestCommitDate: contributor.data.latestCommitDate,
-	isBot: contributor.data.isBot ? "Bot" : "Human",
+	// The grid's Type column reads `type`.
+	type: contributor.data.isBot ? "Bot" : "Human",
 	repositories: contributor.data.repositories
 		.map((repository) => repository.name)
 		.join(" • "),

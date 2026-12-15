@@ -9,6 +9,7 @@ import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 import {
 	getContributorDisplayName,
 	getContributorHref,
+	getContributorContactAddress,
 } from "@planetnik/report-data/lib/contributors";
 import { route } from "@planetnik/report-data/lib/route";
 
@@ -117,7 +118,7 @@ const contributorRows = sorted.map((c) => {
 		id: c.data.email,
 		contributor: getContributorDisplayName(c.data),
 		href: getContributorHref(c.data.email),
-		email: c.data.userName ? c.data.email : "",
+		email: c.data.userName ? (getContributorContactAddress(c.data.email) ?? "") : "",
 		status: c.data.isRookie
 			? "Rookie"
 			: c.data.isActive
@@ -201,8 +202,8 @@ const contributorRows = sorted.map((c) => {
 
   <DataGrid
       title="Contributor Table"
-      description="Search by name, email, status, or commit window while keeping the activity charts above."
-      searchPlaceholder="Search contributor, email, or status"
+      description="Search by name, status, or commit window while keeping the activity charts above."
+      searchPlaceholder="Search contributor or status"
       rows={contributorRows}
       columns={[
       { field: "contributor", headerName: "Contributor", type: "link", hrefField: "href", secondaryField: "email", minWidth: 260 },

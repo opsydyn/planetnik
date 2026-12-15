@@ -18,6 +18,15 @@ export function getContributorDisplayName({ email, userName }: ContributorIdenti
   return atIndex > 0 ? email.slice(0, atIndex) : email
 }
 
+/**
+ * The address to print beside a contributor's name, or null. A public build's
+ * data holds pseudonyms in place of addresses (see redaction.ts), and a
+ * pseudonym is never printed as if it were one.
+ */
+export function getContributorContactAddress(email: string): string | null {
+  return email.includes("@") ? email : null
+}
+
 export function getContributorRouteParam(email: string): string {
   return encodeURIComponent(email).replace(/%/g, "$")
 }

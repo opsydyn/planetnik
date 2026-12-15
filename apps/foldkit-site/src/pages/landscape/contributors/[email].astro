@@ -6,6 +6,7 @@ import Dashboard from "../../../layouts/Dashboard.astro";
 import {
 	getContributorDisplayName,
 	getContributorRouteParam,
+	getContributorContactAddress,
 } from "@planetnik/report-data/lib/contributors";
 import {
 	getLandscapeRepositoryContributorHref,
@@ -82,8 +83,8 @@ const repositoryRows = sortedRepositories.map((repository) => ({
     <div>
       <h2>{contributorName}</h2>
       <p class="subtitle">
-        <span class="email">{contributor.data.email}</span>
-        &middot; {contributor.data.repositoryCount.toLocaleString()} repositories
+        {getContributorContactAddress(contributor.data.email) !== null && <><span class="email">{contributor.data.email}</span> &middot; </>}
+        {contributor.data.repositoryCount.toLocaleString()} repositories
       </p>
     </div>
     <div class="status-list">

@@ -1,5 +1,6 @@
 ---
 import CommitHeatmap from "../apps/commitHeatmap/app";
+import { getContributorContactAddress } from "@planetnik/report-data/lib/contributors";
 import Donut from "../apps/donut/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import LineChart from "../apps/lineChart/app";
@@ -115,7 +116,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 		<div>
 			<h2>{contributorName}</h2>
 			<p class="subtitle">
-				<span class="email">{email}</span> &middot; {repoName}
+				{getContributorContactAddress(email) !== null && <><span class="email">{email}</span> &middot; </>}{repoName}
 			</p>
 		</div>
 		<div class="status-list">
@@ -282,7 +283,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 								) : (
 									entry.displayName
 								)}
-								<div class="email-sub">{entry.email}</div>
+								{getContributorContactAddress(entry.email) !== null && <div class="email-sub">{entry.email}</div>}
 							</td>
 							<td class="numeric">{entry.sharedFiles.toLocaleString()}</td>
 						</tr>

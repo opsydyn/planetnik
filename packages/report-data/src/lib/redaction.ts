@@ -1,0 +1,114 @@
+/**
+ * Contributor addresses out of analysis data, before a public site is built from it.
+ *
+ * The analyzer keys contributors by email address, and the address reaches the
+ * site everywhere: tables, chart labels, search and page addresses. Rather than
+ * hide it at each of those, the data is rewritten first. Every address becomes a
+ * pseudonym made from the person's name and a short hash of the address, such as
+ * `ada-lovelace-3f2a1c`, in values, in text, in object keys and in file names.
+ * The pseudonym is stable from one analysis to the next, so page addresses stay
+ * put, and it holds no `@`, so nothing downstream mistakes it for an address.
+ */
+import { createHash } from "node:crypto"
+import { extname } from "node:path"
+
+/** An email address, as it appears in analysis data or in text. */
+const ADDRESS = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
+
+/** Fields that hold an address. */
+const ADDRESS_KEYS = new Set(["email", "authorEmail", "committerEmail", "contributorEmail"])
+
+/** Fields that hold a person's name, sometimes only an address when the name is unknown. */
+const NAME_KEYS = new Set(["userName", "name", "displayName", "authorName", "committerName", "contributorName"])
+
+const isAddress = (value: string): boolean => new RegExp(`^${ADDRESS.source}$`).test(value)
+
+const slug = (name: string): string =>
+  name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+
+/** The pseudonym for an address: the name as a slug, or "contributor", and six hex digits of its hash. */
+export const pseudonymFor = (address: string, name?: string): string => {
+  const hash = createHash("sha256").update(address.toLowerCase()).digest("hex").slice(0, 6)
+  const named = name === undefined || isAddress(name) ? "" : slug(name)
+  return `${named || "contributor"}-${hash}`
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+
+/**
+ * Every address in the data, with the first real name found beside it: the
+ * same object holds an address field and a name field that is not itself an
+ * address.
+ */
+export const collectIdentities = (documents: Iterable<unknown>): Map<string, string> => {
+  const identities = new Map<string, string>()
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item)
+      return
+    }
+    if (!isRecord(value)) return
+    const addresses = Object.entries(value)
+      .filter(([key, field]) => ADDRESS_KEYS.has(key) && typeof field === "string" && isAddress(field))
+      .map(([, field]) => (field as string).toLowerCase())
+    const name = Object.entries(value).find(
+      ([key, field]) => NAME_KEYS.has(key) && typeof field === "string" && field.trim() !== "" && !isAddress(field),
+    )?.[1] as string | undefined
+    for (const address of addresses) {
+      if (name !== undefined && !identities.has(address)) identities.set(address, name.trim())
+    }
+    for (const field of Object.values(value)) visit(field)
+  }
+  for (const document of documents) visit(document)
+  return identities
+}
+
+const pseudonymIn =
+  (identities: ReadonlyMap<string, string>) =>
+  (address: string): string =>
+    pseudonymFor(address, identities.get(address.toLowerCase()))
+
+const redactText = (text: string, identities: ReadonlyMap<string, string>): string =>
+  text.replace(ADDRESS, pseudonymIn(identities))
+
+/**
+ * The value with every address replaced by its pseudonym. A name field that
+ * held only an address gets the person's name instead, where one is known.
+ */
+export const redactValue = (value: unknown, identities: ReadonlyMap<string, string>): unknown => {
+  if (typeof value === "string") return redactText(value, identities)
+  if (Array.isArray(value)) return value.map((item) => redactValue(item, identities))
+  if (!isRecord(value)) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, field]) => {
+      const named =
+        NAME_KEYS.has(key) && typeof field === "string" && isAddress(field)
+          ? identities.get(field.toLowerCase())
+          : undefined
+      return [redactText(key, identities), named ?? redactValue(field, identities)]
+    }),
+  )
+}
+
+/** A file name with any address in it replaced, keeping its URI encoding. */
+export const redactFileName = (fileName: string, identities: ReadonlyMap<string, string>): string => {
+  // The extension comes off first, or `ada@example.com.json` reads as an address at `example.com.json`.
+  const extension = extname(fileName)
+  const stem = fileName.slice(0, fileName.length - extension.length)
+  const decoded = decodeURIComponent(stem)
+  const redacted = redactText(decoded, identities)
+  return redacted === decoded ? fileName : `${encodeURIComponent(redacted)}${extension}`
+}
+
+/**
+ * The addresses in a page, including those in links: `%40` and the site's
+ * own `$40` route encoding both stand for `@`.
+ */
+export const findAddresses = (text: string): Array<string> =>
+  [...text.replace(/%40|\$40/gi, "@").matchAll(ADDRESS)].map((match) => match[0])
