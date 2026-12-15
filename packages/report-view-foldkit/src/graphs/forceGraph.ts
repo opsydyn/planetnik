@@ -24,7 +24,7 @@ import { accessibleName } from "../scaffold/render.js"
 const FOOTER_HEIGHT = 54
 const PADDING = 32
 const DEFAULT_MAX_EDGES = 400
-// Every node is labelled in a small graph; in a larger one, only the biggest.
+// A small graph labels every node whose label fits; a larger one, only the biggest.
 const LABEL_ALL_UP_TO = 40
 const LABELLED_IN_LARGE = 15
 const MIN_SCALE = 0.25
@@ -208,9 +208,9 @@ const cachedLayout = (props: Props, width: number, height: number): GraphLayout 
   return layout
 }
 
-// A label's box, at the 12px label font's average character width.
+// A label's box: the 12px font's average character width, and its 15px line plus a gap.
 const LABEL_CHAR_PX = 7
-const LABEL_HEIGHT = 14
+const LABEL_HEIGHT = 18
 
 const labelBox = (node: PlacedNode) => ({
   left: node.x + node.radius + 4,
@@ -220,16 +220,17 @@ const labelBox = (node: PlacedNode) => ({
 })
 
 /**
- * Which nodes carry a label: all of a small graph; in a larger one, the
- * biggest whose labels do not overlap a bigger node's, as sigma thinned its
- * labels by density. The hovered node is always labelled.
+ * Which nodes carry a label: biggest first, each only if it does not overlap
+ * a bigger node's label, as sigma thinned its labels by density. A small graph
+ * may label every node that fits; a larger one, at most the biggest few. The
+ * node under the pointer or keyboard focus is always labelled.
  */
 export const labelledIds = (nodes: ReadonlyArray<PlacedNode>, hoveredId: string | undefined): ReadonlySet<string> => {
-  if (nodes.length <= LABEL_ALL_UP_TO) return new Set(nodes.map((node) => node.id))
+  const limit = nodes.length <= LABEL_ALL_UP_TO ? nodes.length : LABELLED_IN_LARGE
   const placed: Array<ReturnType<typeof labelBox>> = []
   const chosen = new Set<string>()
   for (const node of nodes.toSorted((a, b) => b.size - a.size || a.id.localeCompare(b.id))) {
-    if (chosen.size >= LABELLED_IN_LARGE) break
+    if (chosen.size >= limit) break
     const box = labelBox(node)
     const overlaps = placed.some(
       (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom,
@@ -303,9 +304,14 @@ export const ForceGraph = Html.component({
           r: String(isHovered ? node.radius + 2 : node.radius),
           fill: node.color,
           class: "chart-force__node",
+          "aria-label": node.meta === undefined ? node.label : `${node.label}: ${node.meta}`,
+          // A linked node is focused through its link.
+          ...(node.href === undefined ? { tabindex: "0" } : {}),
         })
         .on("pointerenter", Message.HoveredNode({ id: node.id }))
         .on("pointerleave", Message.LeftItem())
+        .on("focus", Message.HoveredNode({ id: node.id }))
+        .on("blur", Message.LeftItem())
         .children(h.el("title").children(node.meta === undefined ? node.label : `${node.label}: ${node.meta}`))
       return node.href === undefined ? circle : h.el("a").attr("href", node.href).children(circle)
     })

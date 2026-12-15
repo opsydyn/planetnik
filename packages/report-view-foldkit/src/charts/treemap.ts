@@ -1,25 +1,28 @@
 /**
- * Treemap island: each item a rectangle sized by its value, grouped and
- * coloured by its group when it has one.
+ * Treemap: each item a rectangle sized by its value, grouped and coloured by
+ * its group when it has one.
  *
- * Replaces the React/visx `Treemap`. The layout is foldkit-viz's squarified
- * treemap, the same algorithm as the d3-hierarchy one the React chart used,
- * with its padding: two pixels round the outside and one between tiles,
- * rounded to whole pixels as d3 rounds by default.
+ * The layout is foldkit-viz's squarified treemap, worked out in a fixed frame
+ * and placed as percentages of it, so the tiles are HTML that stretch with the
+ * card while their labels stay at their real size and need no JavaScript. A
+ * tile is a pale tint of its colour with a solid edge, so its label can be set
+ * in the text colour; CSS cuts a label to the tile's real width and hides it
+ * in a tile too small to hold one. Each tile has a tooltip on hover and focus.
  */
 
 import { hierarchy, leaves, sort, sum, treemap } from "@opsydyn/foldkit-viz/hierarchy"
-import { Option, Schema } from "effect"
-import { UiSchema } from "effect/ui"
+import { Schema } from "effect"
 import { Html } from "effect/ui/html"
 
-import { CARD_WIDTH, chartLayout } from "../scaffold/layout.js"
-import { chartColors, seriesColor } from "../scaffold/palette.js"
-import { svgRoot } from "../scaffold/render.js"
+import { seriesColor } from "../scaffold/palette.js"
+import { edgeOf, percent } from "../scaffold/plot.js"
+import { accessibleName } from "../scaffold/render.js"
 
-const HEIGHT = 400
-// The React chart fitted a label at seven pixels a character.
-const LABEL_CHAR_PX = 7
+/** The frame the layout is worked out in; the tiles are placed as percentages of it. */
+const FRAME_WIDTH = 900
+const FRAME_HEIGHT = 400
+/** More tiles than this stay out of the tab order. */
+const DENSE = 40
 
 export const TreemapItem = Schema.Struct({
   label: Schema.String,
@@ -33,26 +36,8 @@ export const Props = Schema.Struct({
   valueLabel: Schema.optionalKey(Schema.String),
   title: Schema.optionalKey(Schema.String),
   description: Schema.optionalKey(Schema.String),
-  /** The width to draw at: the card's width when it is narrower than a full one. */
-  width: Schema.optionalKey(Schema.Number),
 })
 export type Props = typeof Props.Type
-
-export const Message = UiSchema.TaggedEnum({
-  HoveredTile: { index: Schema.Number },
-  LeftChart: {},
-})
-export type Message = typeof Message.Type
-
-/** The tile under the pointer, if any. */
-export const Model = Schema.Option(Schema.Number)
-export type Model = typeof Model.Type
-
-export const update = (_active: Model, message: Message): Model =>
-  Message.match(message, {
-    HoveredTile: ({ index }) => Option.some(index),
-    LeftChart: () => Option.none(),
-  })
 
 export type Tile = Readonly<{
   label: string
@@ -112,12 +97,6 @@ export const layoutTiles = (data: ReadonlyArray<TreemapItem>, width: number, hei
   }))
 }
 
-/** A tile's label, cut to the characters that fit its width. */
-export const fitLabel = (label: string, width: number): string => {
-  const fits = Math.floor(width / LABEL_CHAR_PX)
-  return label.length > fits ? `${label.slice(0, fits - 1)}…` : label
-}
-
 const tileText = (tile: Tile, valueLabel: string | undefined): string =>
   `${tile.label}${tile.group === undefined ? "" : ` (${tile.group})`}: ${tile.value.toLocaleString()}${
     valueLabel === undefined ? "" : ` ${valueLabel}`
@@ -126,91 +105,54 @@ const tileText = (tile: Tile, valueLabel: string | undefined): string =>
 export const Treemap = Html.component({
   name: "Treemap",
   props: Props,
-  model: Model,
-  message: Message,
+  model: Schema.Struct({}),
+  message: Schema.Never,
 }).make({
-  init: () => Option.none(),
-  update: ($, message) => update($.model, message),
-  view: (h, active) => {
+  init: () => ({}),
+  update: ($) => $.model,
+  view: (h) => {
     const props = h.props
     const { data, valueLabel, description } = props
     const title = props.title ?? "Treemap"
 
-    // The React chart drew nothing at all without data.
+    // Nothing to draw without data.
     if (data.length === 0) return h.figure.attrs({ "data-chart": "treemap", hidden: "" })
 
-    const width = props.width ?? CARD_WIDTH
-    const layout = chartLayout({ width, height: HEIGHT }, { top: 0, right: 0, bottom: 0, left: 0 })
-    const tiles = layoutTiles(data, width, HEIGHT)
+    const tiles = layoutTiles(data, FRAME_WIDTH, FRAME_HEIGHT)
     const grouped = data.some((item) => item.group !== undefined)
+    const focusable = tiles.length <= DENSE
 
     const marks = tiles.map((tile, index) => {
-      const highlighted = Option.contains(active, index)
-      const showLabel = tile.width > 40 && tile.height > 20
-      return h
-        .el("g")
-        .attrs({ transform: `translate(${tile.x}, ${tile.y})`, "data-testid": `treemap-tile-${index}` })
-        .on("pointerenter", Message.HoveredTile({ index }))
-        .on("pointerleave", Message.LeftChart())
+      const text = tileText(tile, valueLabel)
+      return h.div
+        .class("chart-tile")
+        .attrs({
+          style: `left:${percent(tile.x / FRAME_WIDTH)};top:${percent(tile.y / FRAME_HEIGHT)};width:${percent(
+            tile.width / FRAME_WIDTH,
+          )};height:${percent(tile.height / FRAME_HEIGHT)};--tile-color:${tile.color}`,
+          tabindex: focusable ? "0" : "-1",
+          role: "img",
+          "aria-label": text,
+          "data-edge": edgeOf((tile.x + tile.width / 2) / FRAME_WIDTH),
+          "data-testid": `treemap-tile-${index}`,
+        })
         .children(
-          h
-            .el("rect")
-            .attrs({
-              width: String(tile.width),
-              height: String(tile.height),
-              fill: tile.color,
-              "fill-opacity": highlighted ? "1" : "0.85",
-              stroke: chartColors.card,
-              "stroke-width": "1",
-            })
-            // A native tooltip, so a tile still identifies itself when the
-            // chart ships without a runtime.
-            .children(h.el("title").children(tileText(tile, valueLabel))),
-          showLabel
-            ? h
-                .el("text")
-                .attrs({
-                  x: "4",
-                  y: "14",
-                  "font-size": "11",
-                  "font-weight": "500",
-                  fill: "#fff",
-                  "pointer-events": "none",
-                  "aria-hidden": "true",
-                })
-                .children(fitLabel(tile.label, tile.width))
-            : null,
-          showLabel && tile.height > 34
-            ? h
-                .el("text")
-                .attrs({
-                  x: "4",
-                  y: "28",
-                  "font-size": "10",
-                  fill: "rgba(255,255,255,0.8)",
-                  "pointer-events": "none",
-                  "aria-hidden": "true",
-                })
-                .children(tile.value.toLocaleString())
-            : null,
+          h.span
+            .class("chart-tile__label")
+            .attr("aria-hidden", "true")
+            .children(
+              h.span.class("chart-tile__name").children(tile.label),
+              h.span.class("chart-tile__value").children(tile.value.toLocaleString("en")),
+            ),
+          h.span.class("chart-tip").attr("aria-hidden", "true").children(text),
         )
     })
 
-    const readout = Option.match(
-      Option.flatMap(active, (index) => Option.fromUndefinedOr(tiles[index])),
-      {
-        onNone: () => null,
-        onSome: (tile) =>
-          h.p
-            .class("chart-readout")
-            .attrs({ "aria-live": "polite", "data-testid": "chart-readout" })
-            .children(tileText(tile, valueLabel)),
-      },
-    )
-
     return h.figure.attr("data-chart", "treemap").children(
-      svgRoot(h, { layout, title, responsive: true, ...(description === undefined ? {} : { description }) }, marks),
-      readout,
+      h.div
+        .class("chart-treemap")
+        .attrs({ role: "group", "aria-label": accessibleName(title, description) })
+        .children(...marks),
       h.table
         .class("chart-data-table")
         .attr("data-chart-table", "true")
@@ -221,7 +163,7 @@ export const Treemap = Html.component({
               h.tr.children(
                 h.th.attr("scope", "row").children(tile.label),
                 grouped ? h.td.children(tile.group ?? "") : null,
-                h.td.children(tile.value.toLocaleString()),
+                h.td.children(tile.value.toLocaleString("en")),
               ),
             ),
           ),

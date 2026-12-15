@@ -67,24 +67,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.chart-legend__more {
-  font-size: 10px;
-  font-style: italic;
-  color: var(--chart-text-muted);
-}
-
-.chart-donut {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.chart-donut .chart-legend {
-  min-width: 160px;
-  margin-top: 0;
-}
-
 /*
  * The data table behind every chart. It carries the same values as the graphic
  * for screen readers and for anyone who needs the numbers rather than the
@@ -109,6 +91,51 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 1rem;
+}
+
+/*
+ * The commit heatmap: a grid of days, a column per week. Cells keep between
+ * 10 and 14px; a narrower card scrolls sideways. The upper rows hang their
+ * tooltips below the cell and the lower rows above, so a tooltip stays inside
+ * the scrolling box.
+ */
+.chart-heatmap__scroll {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.chart-heatmap__grid {
+  display: grid;
+  grid-template-columns: auto repeat(var(--weeks), minmax(10px, 14px));
+  gap: 3px;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--chart-text-muted);
+}
+
+.chart-heatmap__weekday {
+  grid-column: 1;
+  align-self: center;
+  padding-right: 0.375rem;
+}
+
+.chart-heatmap__month {
+  padding-top: 0.25rem;
+  white-space: nowrap;
+}
+
+.chart-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--cell-color);
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.15);
+  outline: none;
+}
+
+.chart-cell:is(:hover, :focus) {
+  z-index: 3;
+  box-shadow: 0 0 0 2px var(--chart-text);
 }
 
 /* The commit heatmap's footer: the active-day count, and its Less–More key. */
@@ -296,9 +323,16 @@
   cursor: grabbing;
 }
 
+/* A 2px ring in the card colour keeps overlapping nodes apart at any zoom. */
 .chart-force__node {
   stroke: var(--chart-card);
-  stroke-width: 1;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  outline: none;
+}
+
+.chart-force__node:focus-visible {
+  stroke: var(--chart-text);
 }
 
 .chart-force__label {
@@ -497,4 +531,381 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * The plot frame for scatter plots and line charts (scaffold/plot.ts). Labels
+ * are HTML at their real size; the SVG layer stretches over the plot area and
+ * its strokes keep their width.
+ */
+.chart-plot__body {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: var(--plot-height, 280px) auto auto;
+  padding-top: 0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--chart-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-plot__y-caption {
+  grid-column: 1;
+  grid-row: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+  margin-left: 0.5rem;
+  color: var(--chart-text);
+}
+
+.chart-plot__y-ticks {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  margin-right: 0.5rem;
+  text-align: right;
+}
+
+.chart-plot__sizer {
+  display: block;
+  height: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.chart-plot__y-tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  white-space: nowrap;
+}
+
+.chart-plot__area {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  border-left: 1px solid var(--chart-border);
+  border-bottom: 1px solid var(--chart-border);
+}
+
+.chart-plot__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot__svg :is(line, path, polyline) {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.chart-plot__grid {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.15;
+}
+
+.chart-plot__guide {
+  stroke: var(--chart-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.chart-plot__line {
+  stroke: var(--line-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-plot__x-ticks {
+  grid-column: 3;
+  grid-row: 2;
+  position: relative;
+  height: 1.5em;
+  margin-top: 0.375rem;
+}
+
+.chart-plot__x-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.chart-plot__x-tick[data-edge="start"] {
+  transform: none;
+}
+
+.chart-plot__x-tick[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+.chart-plot__x-caption {
+  grid-column: 3;
+  grid-row: 3;
+  margin-top: 0.25rem;
+  text-align: center;
+  color: var(--chart-text);
+}
+
+/*
+ * A mark: a 24px hit target round an 8px dot with a 2px ring in the card's
+ * colour, so overlapping dots stay apart. Its tooltip shows on hover and on
+ * focus, whether the focus came from the keyboard or a tap.
+ */
+.chart-mark {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 -12px -12px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  outline: none;
+  cursor: default;
+}
+
+.chart-mark::before {
+  content: "";
+  width: var(--mark-size, var(--mark-base, 8px));
+  height: var(--mark-size, var(--mark-base, 8px));
+  border-radius: 50%;
+  background: var(--mark-color);
+  opacity: var(--mark-opacity, 1);
+  box-shadow: 0 0 0 2px var(--chart-card);
+}
+
+.chart-mark:hover,
+.chart-mark:focus {
+  z-index: 3;
+  --mark-opacity: 1;
+  --mark-size: calc(var(--mark-base, 8px) + 4px);
+}
+
+/* Dense points are a little transparent, so where they crowd reads darker. */
+.chart-mark--scatter {
+  --mark-opacity: 0.65;
+}
+
+.chart-legend__swatch--dot {
+  border-radius: 50%;
+}
+
+.chart-legend__note {
+  color: var(--chart-text-muted);
+}
+
+.chart-mark:focus-visible::before {
+  box-shadow:
+    0 0 0 2px var(--chart-card),
+    0 0 0 4px var(--chart-text);
+}
+
+.chart-tip {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  z-index: 4;
+  display: none;
+  max-width: 18rem;
+  width: max-content;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background: var(--chart-text);
+  color: var(--chart-card);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+:is(.chart-mark, .chart-tile, .chart-cell):is(:hover, :focus) > .chart-tip {
+  display: block;
+}
+
+[data-edge="start"] > .chart-tip {
+  left: 0;
+  transform: none;
+}
+
+[data-edge="end"] > .chart-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+[data-below="true"] > .chart-tip {
+  bottom: auto;
+  top: calc(100% + 2px);
+}
+
+.chart-plot {
+  container-type: inline-size;
+}
+
+@container (max-width: 36rem) {
+  .chart-plot__x-tick--minor {
+    display: none;
+  }
+}
+
+/*
+ * The treemap: tiles placed as percentages of a 900 × 400 frame, which keeps
+ * its shape down to a 16rem height. Each tile is a tint of its colour with a
+ * solid left edge, so its label is set in the text colour.
+ */
+.chart-treemap {
+  position: relative;
+  aspect-ratio: 900 / 400;
+  min-height: 16rem;
+}
+
+.chart-tile {
+  position: absolute;
+  box-sizing: border-box;
+  container-type: size;
+  border-left: 3px solid var(--tile-color);
+  background: color-mix(in oklab, var(--tile-color) 28%, var(--chart-card));
+  outline: none;
+}
+
+.chart-tile:is(:hover, :focus) {
+  z-index: 3;
+  background: color-mix(in oklab, var(--tile-color) 45%, var(--chart-card));
+}
+
+.chart-tile:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--chart-text);
+}
+
+.chart-tile__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--chart-text);
+}
+
+.chart-tile__name {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chart-tile__value {
+  color: var(--chart-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A tile's tooltip sits inside its top corner, not above it. */
+.chart-tile > .chart-tip {
+  top: 4px;
+  bottom: auto;
+}
+
+@container (max-width: 44px) or (max-height: 20px) {
+  .chart-tile__label {
+    display: none;
+  }
+}
+
+@container (max-height: 34px) {
+  .chart-tile__value {
+    display: none;
+  }
+}
+
+/*
+ * The breakdown (charts/breakdown.ts): a sentence for one part, one thin
+ * segmented bar keyed below for up to six, ranked bars for more. Segments are
+ * 2px apart and never thinner than 3px, so a tiny part still shows.
+ */
+.chart-breakdown__single {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--chart-text);
+}
+
+.chart-segments {
+  display: flex;
+  gap: 2px;
+  height: 0.875rem;
+}
+
+.chart-segment {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 3px;
+  background: var(--segment-color);
+  outline: none;
+}
+
+.chart-segment:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.chart-segment:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.chart-segment:is(:hover, :focus) {
+  z-index: 3;
+  filter: brightness(1.12);
+}
+
+.chart-segment:focus-visible {
+  box-shadow: 0 0 0 2px var(--chart-card), 0 0 0 4px var(--chart-text);
+}
+
+.chart-segment:is(:hover, :focus) > .chart-tip {
+  display: block;
+}
+
+.chart-breakdown__legend {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) max-content max-content;
+  justify-content: start;
+  column-gap: 0.625rem;
+  row-gap: 0.25rem;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--chart-text);
+}
+
+.chart-breakdown__item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.chart-breakdown__label {
+  overflow-wrap: anywhere;
+}
+
+.chart-breakdown__value,
+.chart-breakdown__share {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-breakdown__share,
+.chart-bars__share {
+  color: var(--chart-text-muted);
 }

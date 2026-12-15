@@ -1,6 +1,6 @@
 ---
 import Distribution from "../apps/distribution/app";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import Scatter from "../apps/scatter/app";
 import DataGrid from "../apps/dataGrid/app";
 
@@ -61,7 +61,6 @@ interface Props {
 	complexity?: {
 		unitCount: number;
 		complexityRisk: DonutItem[];
-		complexityDistribution: DistributionItem[];
 		complexityScatter: ScatterItem[];
 		rows: UnitComplexityRow[];
 	};
@@ -90,7 +89,7 @@ const { view, repoName, viewLinks, size, complexity } = Astro.props as Props;
 			<p class="subtitle">{size.unitCount.toLocaleString()} units, {size.totalLoc.toLocaleString()} total lines in units</p>
 			<section class="section">
 				<h3>Size Risk</h3>
-				<Donut
+				<Breakdown
       title="Size Risk"
       data={size.sizeRisk}
       valueLabel="units"
@@ -129,19 +128,11 @@ const { view, repoName, viewLinks, size, complexity } = Astro.props as Props;
 			<p class="subtitle">{complexity.unitCount.toLocaleString()} units analyzed</p>
 			<section class="section">
 				<h3>Complexity Risk</h3>
-				<Donut
+				<Breakdown
       title="Complexity Risk"
       data={complexity.complexityRisk}
       valueLabel="units"
       description="Shows how many units fall into each complexity risk band. If higher-risk slices grow, tighten review expectations and target simplification work there."
-    />
-			</section>
-			<section class="section">
-				<h3>McCabe Complexity Distribution</h3>
-				<Distribution
-      title="McCabe Complexity Distribution"
-      data={complexity.complexityDistribution}
-      description="Shows the overall complexity spread. A fat high-end tail usually means complexity is systemic rather than a few isolated outliers."
     />
 			</section>
 			<section class="section">

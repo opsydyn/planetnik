@@ -158,12 +158,6 @@ for (const unit of sortedUnitsByComplexity) {
 const complexityRisk = complexityBuckets
 	.filter((bucket) => bucket.count > 0)
 	.map((bucket) => ({ label: bucket.label, value: bucket.count, color: bucket.color }));
-const complexityDistribution = complexityBuckets.map((bucket) => ({
-	label: bucket.label,
-	value: bucket.count,
-	detail: bucket.count.toString(),
-	color: bucket.color,
-}));
 const complexityScatter = sortedUnitsByComplexity.slice(0, 200).map((unit) => ({
 	x: unit.linesOfCode,
 	y: unit.mcCabeIndex,
@@ -193,7 +187,6 @@ const complexityRows = sortedUnitsByComplexity.map((unit) => ({
 		complexity={{
 			unitCount: sortedUnitsByComplexity.length,
 			complexityRisk,
-			complexityDistribution,
 			complexityScatter,
 			rows: complexityRows,
 		}}

@@ -40,10 +40,6 @@ const data = overview?.data;
         label: languageName(language.extension),
         value: language.linesOfCode,
       }))}
-      largestLanguages={data.languages.map((language) => ({
-        label: languageName(language.extension),
-        value: language.linesOfCode,
-      }))}
       topRepositories={data.topRepositories.map((repository) => ({
         name: repository.name,
         mainLinesOfCode: repository.mainLinesOfCode.toLocaleString(),
@@ -58,7 +54,6 @@ const data = overview?.data;
         percentage: `${((language.linesOfCode / data.totals.totalLinesOfCode) * 100).toFixed(1)}%`,
       }))}
       languageMixHelpText={chartHelp.landscape.languageMix}
-      largestLanguagesHelpText={chartHelp.landscape.languageMix}
       mutedNote="This landscape mode is portfolio-oriented. Use repositories, contributors, teams, topology, and tags to move from repo-local analysis to organization-level structure."
     />
   ) : (

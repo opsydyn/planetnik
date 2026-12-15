@@ -1,6 +1,6 @@
 ---
 import { getCollection, getEntry } from "astro:content";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
@@ -45,7 +45,7 @@ const donutData = concerns.map(([name, s]) => ({
     <>
     <section class="section">
       <h3>Concern Distribution</h3>
-      <Donut
+      <Breakdown
       title="Concern Distribution"
       data={donutData}
       valueLabel="LOC"

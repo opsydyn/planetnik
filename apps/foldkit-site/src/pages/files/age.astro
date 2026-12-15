@@ -1,8 +1,7 @@
 ---
 import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
-import Distribution from "../../apps/distribution/app";
-import Donut from "../../apps/donut/app";
+import Breakdown from "../../apps/breakdown/app";
 import DataGrid from "../../apps/dataGrid/app";
 import Dashboard from "../../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
@@ -82,16 +81,12 @@ const ageDetailRows = ageCategories
     <>
     <section class="section">
       <h3>Age Risk Overview</h3>
-      <Donut
+      <Breakdown
       title="Age Risk Overview"
       data={distData.map((d) => ({ label: d.label, value: d.value, color: d.color }))}
       valueLabel="files"
       description={chartHelp.fileAge.overview}
     />
-    </section>
-    <section class="section">
-      <h3>File Age Distribution</h3>
-      <Distribution title="File Age Distribution" data={distData} description={chartHelp.fileAge.distribution} />
     </section>
     </>
   )}

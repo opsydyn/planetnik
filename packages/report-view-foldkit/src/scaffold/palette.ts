@@ -11,6 +11,8 @@
  *   whose order matters, such as risk, severity, complexity or age. One warm
  *   hue, light to dark (dark to light in the dark theme), so the order shows in
  *   the colour.
+ * - **Sequential** (`--chart-seq-1` to `5`): how much, such as commits in a
+ *   day. One blue, from little to much.
  * - **Status** (`--chart-green`, `yellow`, `orange`, `red`): a state such as
  *   passed or failed. Status colours always sit beside a label.
  *
@@ -84,3 +86,11 @@ export const colorOnScale = (scale: ReadonlyArray<string>, label: string): strin
   const index = scale.indexOf(label)
   return index < 0 ? chartColors.other : orderedScale(scale.length)[index]!
 }
+
+const SEQUENTIAL_STEPS = 5
+
+/** The sequential ramp's steps, least first. */
+export const sequentialScale: ReadonlyArray<string> = Array.from(
+  { length: SEQUENTIAL_STEPS },
+  (_, index) => `var(--chart-seq-${index + 1})`,
+)

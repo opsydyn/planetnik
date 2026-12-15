@@ -1,6 +1,6 @@
 ---
 import Distribution from "../apps/distribution/app";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import DataGrid from "../apps/dataGrid/app";
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
@@ -97,7 +97,7 @@ const topItemsHelpText =
 		{severityData.length > 1 && (
 			<section class="chart-section">
 				<h3>Severity Mix</h3>
-				<Donut
+				<Breakdown
       title="Severity Mix"
       data={severityData}
       valueLabel="hotspots"

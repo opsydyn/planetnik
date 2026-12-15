@@ -1,6 +1,6 @@
 ---
 import { getCollection, getEntry } from "astro:content";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
@@ -180,7 +180,7 @@ const testVsMainPercentage = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
               <h4>Lines of Code Mix</h4>
               <p>Main, test, generated, deployment, and supporting code split.</p>
             </div>
-            <Donut
+            <Breakdown
       title="Lines of Code Mix"
       data={locBreakdownData}
       valueLabel="LOC"
@@ -195,7 +195,7 @@ const testVsMainPercentage = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
               <h4>Main LOC by Extension</h4>
               <p>Primary codebase composition by file extension.</p>
             </div>
-            <Donut
+            <Breakdown
       title="Main LOC by Extension"
       data={mainLocByExtensionData}
       valueLabel="LOC"

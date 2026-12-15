@@ -1,5 +1,5 @@
 ---
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 
 interface ChartItem {
@@ -82,7 +82,7 @@ const mainLocByExtensionHelpText =
 						<h4>Lines of Code Mix</h4>
 						<p>Main, test, generated, deployment, and supporting code split.</p>
 					</div>
-					<Donut title="Lines of Code Mix" data={locBreakdown} valueLabel="LOC" description={locMixHelpText} />
+					<Breakdown title="Lines of Code Mix" data={locBreakdown} valueLabel="LOC" description={locMixHelpText} />
 				</div>
 			)}
 			{mainLocByExtension.length > 0 && (
@@ -91,7 +91,7 @@ const mainLocByExtensionHelpText =
 						<h4>Main LOC by Extension</h4>
 						<p>Primary codebase composition by file extension.</p>
 					</div>
-					<Donut
+					<Breakdown
       title="Main LOC by Extension"
       data={mainLocByExtension}
       valueLabel="LOC"

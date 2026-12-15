@@ -1,6 +1,6 @@
 ---
 import { getCollection, getEntry } from "astro:content";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import TechnologyIcon from "../components/icons/TechnologyIcon.astro";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
@@ -100,7 +100,7 @@ const langBarData = extensions.map(([ext, stats]) => ({
   {extensions.length > 0 && (
     <section class="section">
       <h3>Languages</h3>
-      <Donut
+      <Breakdown
       title="Language mix"
       data={extensions.map(([ext, stats]) => ({ label: `.${ext}`, value: stats.loc }))}
       valueLabel="LOC"

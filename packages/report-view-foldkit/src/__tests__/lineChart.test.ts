@@ -1,16 +1,8 @@
 import { describe, expect, test } from "bun:test"
-import { Option } from "effect"
 import { HtmlServer } from "effect/ui/html"
 
-import {
-  LineChart,
-  Message,
-  niceUpper,
-  pointPositions,
-  shownTickIndexes,
-  update,
-  type Series,
-} from "../charts/lineChart.js"
+import { LineChart, pointPositions, shownTickIndexes, type Series } from "../charts/lineChart.js"
+import { niceUpper } from "../scaffold/plot.js"
 import { serverRender } from "./serverRender.js"
 
 describe("line chart geometry", () => {
@@ -42,14 +34,6 @@ describe("line chart geometry", () => {
   })
 })
 
-describe("line chart hover", () => {
-  test("follows the pointer onto a point and clears when it leaves", () => {
-    const hovered = update(Option.none(), Message.HoveredPoint({ series: 1, index: 2 }))
-    expect(hovered).toEqual(Option.some({ series: 1, index: 2 }))
-    expect(update(hovered, Message.LeftChart())).toEqual(Option.none())
-  })
-})
-
 describe("line chart, server-rendered", () => {
   const series: ReadonlyArray<Series> = [
     {
@@ -78,10 +62,11 @@ describe("line chart, server-rendered", () => {
     expect(html).toContain('data-chart="line"')
     expect(html.match(/data-testid="line-series-\d"/g)).toHaveLength(2)
     expect(html.match(/data-testid="line-point-\d-\d"/g)).toHaveLength(4)
-    expect(html).toContain('stroke="#3b82f6"')
-    expect(html).toContain("<title>Contributors — 2025: 3</title>")
-    expect(html).toContain(">Year</text>")
-    expect(html).toContain(">Count</text>")
+    expect(html).toContain("--line-color:#3b82f6")
+    expect(html).toContain('class="chart-tip" aria-hidden="true">Contributors — 2025: 3<')
+    expect(html).toContain('class="chart-plot__x-caption" aria-hidden="true">Year<')
+    expect(html).toContain('class="chart-plot__y-caption" aria-hidden="true">Count<')
+    expect(html).not.toContain("<text")
   })
 
   test("keys a legend to the series when there is more than one", async () => {
@@ -90,7 +75,7 @@ describe("line chart, server-rendered", () => {
 
     const single = await serverRender(HtmlServer.renderToHtml(LineChart, { series: [series[0]!] }))
     expect(single).not.toContain("chart-legend")
-    expect(single).toContain("<title>2025: 300</title>")
+    expect(single).toContain(">2025: 300<")
   })
 
   test("carries every value in a table, a column per series", async () => {
@@ -105,5 +90,19 @@ describe("line chart, server-rendered", () => {
     const html = await serverRender(HtmlServer.renderToHtml(LineChart, { series: [{ name: "Commits", data: [] }] }))
     expect(html).toContain("hidden")
     expect(html).not.toContain("<svg")
+  })
+
+  test("puts its few points in the tab order, each with a tooltip", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(LineChart, { series }))
+
+    expect(html.match(/tabindex="0"/g)).toHaveLength(4)
+  })
+
+  test("hides every other year label in a narrow card, never the first", async () => {
+    const long = Array.from({ length: 12 }, (_, index) => ({ label: String(2014 + index), value: index }))
+    const html = await serverRender(HtmlServer.renderToHtml(LineChart, { series: [{ name: "Commits", data: long }] }))
+
+    expect(html).toMatch(/class="chart-plot__x-tick"[^>]*>2014</)
+    expect(html).toMatch(/class="chart-plot__x-tick chart-plot__x-tick--minor"[^>]*>2015</)
   })
 })

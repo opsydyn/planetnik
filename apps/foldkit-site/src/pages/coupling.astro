@@ -2,7 +2,7 @@
 import { colorOnScale, SEVERITY_SCALE } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
-import Donut from "../apps/donut/app";
+import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import BigBallOfMud from "../apps/bigBallOfMud/app";
 import DataGrid from "../apps/dataGrid/app";
@@ -213,7 +213,7 @@ const couplingRows = model.snapshots.map((snapshot) => ({
         {dimensionMixData.length > 0 && (
           <section class="section">
             <h3>Average Coupling Mix</h3>
-            <Donut
+            <Breakdown
       title="Average Coupling Mix"
       data={dimensionMixData}
       valueLabel="avg score"
@@ -247,7 +247,7 @@ const couplingRows = model.snapshots.map((snapshot) => ({
       {riskTierData.length > 1 && (
         <section class="section">
           <h3>Risk Tier Mix</h3>
-          <Donut
+          <Breakdown
       title="Risk Tier Mix"
       data={riskTierData}
       valueLabel="components"
