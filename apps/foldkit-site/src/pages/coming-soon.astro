@@ -17,6 +17,7 @@ const backHref = reportContext?.data.reportMode === "landscape" ? route("/landsc
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>Planetnik Platform — Coming Soon</title>
+    <Font cssVariable="--font-text" />
     <Font cssVariable="--font-body" />
     <Font cssVariable="--font-heading" />
     <ClientRouter />
@@ -40,7 +41,7 @@ const backHref = reportContext?.data.reportMode === "landscape" ? route("/landsc
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
       body {
-  		font-family: var(--font-body, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace);
+  		font-family: var(--font-text, ui-sans-serif, system-ui, sans-serif);
         min-height: 100vh;
         padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
         padding-right: calc(1.25rem + env(safe-area-inset-right, 0px));

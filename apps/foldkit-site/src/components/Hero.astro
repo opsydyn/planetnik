@@ -3,14 +3,17 @@ import { Image } from "astro:assets";
 import { route } from "@planetnik/report-data/lib/route";
 
 interface Props {
+	/** The page's title, as its one <h1>. */
+	heading: string;
 	tagline: string;
 }
 
-const { tagline } = Astro.props;
+const { heading, tagline } = Astro.props;
 ---
 
 <div class="hero">
   <Image src={route("/planetnik-logo-2.webp")} alt="Planetnik" width={320} height={320} class="hero-logo" />
+  <h1 class="hero-heading">{heading}</h1>
   <p class="hero-tagline">{tagline}</p>
 </div>
 
@@ -26,6 +29,10 @@ const { tagline } = Astro.props;
     width: 100%;
     height: auto;
     margin-bottom: 0.75rem;
+  }
+
+  .hero .hero-heading {
+    margin-bottom: 0.35rem;
   }
 
   .hero-tagline {

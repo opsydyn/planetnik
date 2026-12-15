@@ -86,7 +86,7 @@ const extensionBarData = [...commitsPerExtension]
 ---
 
 <Dashboard title="Commits" projectName={projectName}>
-  <h2>Commits</h2>
+  <h1>Commits</h1>
 
   <div class="cards">
     <div class="card">
@@ -221,6 +221,6 @@ const extensionBarData = [...commitsPerExtension]
   .section { margin-bottom: 2rem; }
   .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
   .card-label { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.35rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  .ext { font-family: "SF Mono", "Fira Code", monospace; font-weight: 500; }
-  .num { text-align: right; font-family: "SF Mono", "Fira Code", monospace; }
+  .ext { font-family: var(--font-mono); font-weight: 500; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>

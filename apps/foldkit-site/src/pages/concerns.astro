@@ -34,7 +34,7 @@ const donutData = concerns.map(([name, s]) => ({
 ---
 
 <Dashboard title="Features of Interest" projectName={projectName}>
-  <h2>Features of Interest</h2>
+  <h1>Features of Interest</h1>
 
   {concerns.length === 0 ? (
     <div class="empty">
@@ -86,5 +86,5 @@ const donutData = concerns.map(([name, s]) => ({
   .section { margin-bottom: 2rem; }
   .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
   .concern-name { font-weight: 500; }
-  code { font-family: "SF Mono", "Fira Code", monospace; font-size: 0.85em; background: var(--color-surface-muted); padding: 0.15em 0.4em; border-radius: var(--radius-pill); }
+  code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-surface-muted); padding: 0.15em 0.4em; border-radius: var(--radius-pill); }
 </style>

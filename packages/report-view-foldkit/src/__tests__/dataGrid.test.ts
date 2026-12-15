@@ -147,6 +147,13 @@ describe("data grid, server-rendered", () => {
     expect(html).toContain("1 to 3 of 3. Page 1 of 1")
   })
 
+  test("names each cell's column, so a narrow screen can show a row as a card", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(DataGrid, { rows: rows(1), columns }))
+
+    expect(html).toMatch(/<td[^>]*data-label="Unit"[^>]*>unit-0</)
+    expect(html).toMatch(/<td[^>]*data-label="McCabe"[^>]*>0</)
+  })
+
   test("tints a row by its rowTone, as the React grid did", async () => {
     const toned = [
       { unit: "hot", mcCabeIndex: 9, rowTone: "critical" },

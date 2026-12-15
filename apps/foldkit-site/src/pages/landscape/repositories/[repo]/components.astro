@@ -82,19 +82,19 @@ const cards = [
 		label: "Single Owner",
 		value: singleOwnerComponents.toLocaleString(),
 		detail: null,
-		...(singleOwnerComponents > 0 ? { accentColor: "#dc2626" } : {}),
+		...(singleOwnerComponents > 0 ? { accentColor: "var(--chart-red)" } : {}),
 	},
 	{
 		label: "Low Backup",
 		value: lowBackupComponents.toLocaleString(),
 		detail: null,
-		...(lowBackupComponents > 0 ? { accentColor: "#d97706" } : {}),
+		...(lowBackupComponents > 0 ? { accentColor: "var(--chart-orange)" } : {}),
 	},
 	{
 		label: "3+ Contributors",
 		value: distributedComponents.toLocaleString(),
 		detail: null,
-		...(distributedComponents > 0 ? { accentColor: "#16a34a" } : {}),
+		...(distributedComponents > 0 ? { accentColor: "var(--chart-green)" } : {}),
 	},
 	{ label: "Unassigned Files", value: unassigned.length.toLocaleString(), detail: null },
 ];

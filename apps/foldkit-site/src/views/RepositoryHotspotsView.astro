@@ -72,7 +72,7 @@ const topItemsHelpText =
 
 <header class="page-header">
 	<div>
-		<h2>{heading}</h2>
+		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
 	</div>
 </header>
@@ -86,8 +86,8 @@ const topItemsHelpText =
 	<>
 		<section class="stats-grid">
 			{cards.map((card) => (
-				<article class="stat-card">
-					<div class="stat-value" style={card.accentColor ? `color: ${card.accentColor}` : ""}>{card.value}</div>
+				<article class="stat-card" data-accent={card.accentColor ? "" : undefined} style={card.accentColor ? `--card-accent: ${card.accentColor}` : undefined}>
+					<div class="stat-value">{card.value}</div>
 					<div class="stat-label">{card.label}</div>
 					{card.detail ? <div class="stat-detail">{card.detail}</div> : null}
 				</article>
@@ -253,7 +253,7 @@ const topItemsHelpText =
 	}
 
 	code {
-		font-family: "SF Mono", "Fira Code", monospace;
+		font-family: var(--font-mono);
 		font-size: 0.85em;
 		background: var(--color-surface-muted, #f1f5f9);
 		padding: 0.15em 0.4em;

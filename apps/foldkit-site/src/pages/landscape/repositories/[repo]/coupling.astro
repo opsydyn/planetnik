@@ -171,13 +171,13 @@ const cards = [
 		label: "Overloaded",
 		value: model.aggregate.overloadedComponents.toString(),
 		detail: null,
-		...(model.aggregate.overloadedComponents > 0 ? { accentColor: "#dc2626" } : {}),
+		...(model.aggregate.overloadedComponents > 0 ? { accentColor: "var(--chart-red)" } : {}),
 	},
 	{
 		label: "Knowledge Exposed",
 		value: model.aggregate.knowledgeExposedComponents.toString(),
 		detail: null,
-		...(model.aggregate.knowledgeExposedComponents > 0 ? { accentColor: "#d97706" } : {}),
+		...(model.aggregate.knowledgeExposedComponents > 0 ? { accentColor: "var(--chart-orange)" } : {}),
 	},
 	{
 		label: "Average Risk",

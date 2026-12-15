@@ -20,6 +20,17 @@ export default defineConfig({
   // The fonts, CSP and incremental build settings are apps/site's, which the
   // ported Dashboard layout depends on.
   fonts: [
+    // The UI and prose: a proportional sans from the same family as the mono,
+    // which is kept for paths, hashes and code.
+    {
+      provider: fontProviders.google(),
+      name: "Atkinson Hyperlegible Next",
+      cssVariable: "--font-text",
+      weights: [400, 500, 600, 700],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["sans-serif"],
+    },
     {
       provider: fontProviders.google(),
       name: "Atkinson Hyperlegible Mono",

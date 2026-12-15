@@ -141,8 +141,8 @@ const hotspotRows = sorted.map((item, index) => ({
 
 const cards = [
 	{ label: "Hotspots", value: sorted.length.toLocaleString(), detail: null },
-	{ label: "Critical", value: severityCounts.critical.toLocaleString(), detail: null, accentColor: "#dc2626" },
-	{ label: "High", value: severityCounts.high.toLocaleString(), detail: null, accentColor: "#ea580c" },
+	{ label: "Critical", value: severityCounts.critical.toLocaleString(), detail: null, accentColor: "var(--chart-red)" },
+	{ label: "High", value: severityCounts.high.toLocaleString(), detail: null, accentColor: "var(--chart-orange)" },
 	{ label: "Knowledge-Led", value: dominantCounts.knowledgeRisk.toLocaleString(), detail: null },
 	{ label: "Coordination-Led", value: dominantCounts.coordinationCost.toLocaleString(), detail: null },
 ];

@@ -1,5 +1,6 @@
 .report-grid-panel {
 	margin-top: 1.25rem;
+	container-type: inline-size;
 }
 
 .report-grid-panel__toolbar {
@@ -346,12 +347,12 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 }
 
 .report-grid__num {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-variant-numeric: tabular-nums;
 	text-align: right;
 }
 
 .report-grid__date {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-variant-numeric: tabular-nums;
 	color: var(--color-text-muted);
 	font-size: 0.8rem;
 }
@@ -361,7 +362,7 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 }
 
 .report-grid__path {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-family: var(--font-mono);
 	font-size: 0.78rem;
 	line-height: 1.45;
 	word-break: break-all;
@@ -369,7 +370,7 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 }
 
 .report-grid__code {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-family: var(--font-mono);
 	font-size: 0.85em;
 	background: var(--color-surface-muted);
 	padding: 0.15em 0.4em;
@@ -394,7 +395,7 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 }
 
 .report-grid__secondary {
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-family: var(--font-mono);
 	font-size: 0.72rem;
 	color: var(--color-text-muted);
 	word-break: break-all;
@@ -406,7 +407,7 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 
 .report-grid__multiline-value {
 	white-space: pre-wrap;
-	font-family: "SF Mono", "Fira Code", monospace;
+	font-family: var(--font-mono);
 	font-size: 0.75rem;
 	line-height: 1.55;
 	color: var(--color-text-muted);
@@ -482,6 +483,77 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 
 	.report-grid-footer__controls {
 		width: 100%;
+	}
+}
+
+/*
+ * A narrow panel shows each row as a card rather than a table that scrolls
+ * sideways with no sign that it does: the first column is the card's title,
+ * and the rest read as label and value, each label taken from the cell's
+ * data-label. The header row is kept for screen readers; sorting and the
+ * column filters wait for a wider screen, and search still works.
+ */
+@container (max-width: 34rem) {
+	.report-grid-panel__table-wrap {
+		overflow-x: visible;
+	}
+
+	.report-grid-table,
+	.report-grid-table tbody,
+	.report-grid-table tr,
+	.report-grid-table td {
+		display: block;
+	}
+
+	.report-grid-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.report-grid-table tbody tr {
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.report-grid-table tbody tr:last-child {
+		border-bottom: 0;
+	}
+
+	.report-grid-table tbody td {
+		display: grid;
+		grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
+		gap: 0.75rem;
+		width: auto !important;
+		min-width: 0 !important;
+		padding: 0.2rem 0;
+		border-bottom: 0;
+		text-align: left;
+	}
+
+	.report-grid-table tbody td::before {
+		content: attr(data-label);
+		color: var(--color-text-muted);
+		font-size: 0.8125rem;
+	}
+
+	/* The first column names the row: the card's title, with no label. */
+	.report-grid-table tbody td:first-child {
+		display: block;
+		padding-bottom: 0.4rem;
+		font-weight: 600;
+	}
+
+	.report-grid-table tbody td:first-child::before,
+	.report-grid-table tbody td.report-grid-table__empty::before {
+		content: none;
+	}
+
+	.report-grid-table tbody td.report-grid-table__empty {
+		display: block;
 	}
 }
 

@@ -87,7 +87,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 	{cityModel ? (
 		<>
 			<section class="code-city-state code-city-state--summary" aria-labelledby="code-city-state-title">
-				<h2 id="code-city-state-title">{cityModel.snapshot.title} Code City</h2>
+				<h1 id="code-city-state-title">{cityModel.snapshot.title} Code City</h1>
 				<p>
 					Snapshot <code>{cityModel.snapshot.snapshotId ?? "current"}</code> contains{" "}
 					{cityModel.coverage.counts.files} files, {cityModel.coverage.counts.districts} contexts,
@@ -118,7 +118,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</>
 	) : pageState.tag === "unsupported-landscape" ? (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h2 id="code-city-state-title">Code City is not available for landscapes yet</h2>
+			<h1 id="code-city-state-title">Code City is not available for landscapes yet</h1>
 			<p>
 				Code City currently maps one repository at a time. Open a repository report to
 					inspect its bounded contexts and evidence.
@@ -127,7 +127,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</section>
 	) : pageState.tag === "empty" ? (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h2 id="code-city-state-title">{pageState.model.snapshot.title} has no buildings to map</h2>
+			<h1 id="code-city-state-title">{pageState.model.snapshot.title} has no buildings to map</h1>
 			<p>
 				The canonical v2 snapshot is valid but its <code>files_main</code> shard contains no files.
 			</p>
@@ -138,7 +138,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</section>
 	) : (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h2 id="code-city-state-title">Code City could not use this report</h2>
+			<h1 id="code-city-state-title">Code City could not use this report</h1>
 			<p>{invalidMessage}</p>
 			<p>
 				Generate a canonical v2 single-repository report, then reload this page.
@@ -156,7 +156,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		background: var(--color-card);
 	}
 
-	.code-city-state h2 {
+	.code-city-state h1 {
 		margin-top: 0;
 	}
 

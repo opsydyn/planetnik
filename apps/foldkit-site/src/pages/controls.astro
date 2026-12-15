@@ -107,7 +107,7 @@ const controlRows = [...controls]
 ---
 
 <Dashboard title="Goals & Controls" projectName={projectName}>
-  <h2>Goals &amp; Controls</h2>
+  <h1>Goals &amp; Controls</h1>
 
   {controls.length === 0 ? (
     <div class="empty">
@@ -185,7 +185,7 @@ const controlRows = [...controls]
   .hint { font-size: 0.85rem; }
   .section { margin-bottom: 2rem; }
   .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
-  code { font-family: "SF Mono", "Fira Code", monospace; font-size: 0.85em; background: var(--color-surface-muted, #f1f5f9); color: var(--color-text, inherit); padding: 0.15em 0.4em; border-radius: var(--radius-inline); }
+  code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-surface-muted, #f1f5f9); color: var(--color-text, inherit); padding: 0.15em 0.4em; border-radius: var(--radius-inline); }
 
   .cards {
     display: grid;

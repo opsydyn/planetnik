@@ -1,13 +1,16 @@
 ---
+import { labelCells } from "@planetnik/report-view-foldkit/tables/labelCells";
 import "./StaticReportTable.css";
 
 const { ariaLabel } = Astro.props;
+// Each body cell is labelled with its column's header, so a narrow screen can show rows as cards.
+const rows = labelCells(await Astro.slots.render("default"));
 ---
 
 <div class="report-static-table__surface">
   <div class="report-static-table__wrap">
     <table class="report-static-table" aria-label={ariaLabel}>
-      <slot />
+      <Fragment set:html={rows} />
     </table>
   </div>
 </div>
