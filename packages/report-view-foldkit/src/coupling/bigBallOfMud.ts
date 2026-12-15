@@ -20,6 +20,7 @@ import { Html, HtmlSubscription } from "effect/ui/html"
 import { CARD_WIDTH } from "../scaffold/layout.js"
 import { chartColors } from "../scaffold/palette.js"
 import { accessibleName } from "../scaffold/render.js"
+import { slicePad } from "../scaffold/arcs.js"
 
 const HEIGHT = 470
 const DETAIL_HEIGHT = 116
@@ -216,7 +217,7 @@ export const BigBallOfMud = Html.component({
           outerRadius: ringOuter,
           startAngle: slice.startAngle,
           endAngle: slice.endAngle,
-          padAngle: slice.padAngle,
+          padAngle: slicePad(slice, { innerRadius: ringInner, outerRadius: ringOuter }),
         }),
         fill: slice.data.color,
         "fill-opacity": "0.42",

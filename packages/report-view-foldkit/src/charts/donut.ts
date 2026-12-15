@@ -12,6 +12,7 @@ import { Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
+import { slicePad } from "../scaffold/arcs.js"
 import { chartColors, seriesColor } from "../scaffold/palette.js"
 import { accessibleName } from "../scaffold/render.js"
 
@@ -87,7 +88,7 @@ export const Donut = Html.component({
             outerRadius: isActive(index) ? radius : radius - 4,
             startAngle: datum.startAngle,
             endAngle: datum.endAngle,
-            padAngle: datum.padAngle,
+            padAngle: slicePad(datum, { innerRadius, outerRadius: radius }),
           }),
           fill: colorOf(index),
           "data-testid": `donut-slice-${index}`,

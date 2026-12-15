@@ -54,6 +54,25 @@ describe("donut chart, server-rendered", () => {
     expect(html).toMatch(/fill="#111111"[^>]*data-testid="donut-slice-2"/)
     expect(html).toContain('style="background:#222222"')
   })
+
+  test("draws a tiny slice as a sliver, never the long way round the ring", async () => {
+    // The landscape's language mix: two slices hold 78%, and the smallest are
+    // narrower than the gap between slices. Each slice's outer edge is the
+    // first arc in its path; only a slice over half the ring may set the
+    // large-arc flag.
+    const mix = [
+      { label: "js", value: 76_868 },
+      { label: "json", value: 72_275 },
+      { label: "tsx", value: 15_957 },
+      { label: "css", value: 8_057 },
+      ...[941, 858, 677, 537, 300, 120, 60, 12].map((value, index) => ({ label: `tiny-${index}`, value })),
+    ]
+    const html = await serverRender(HtmlServer.renderToHtml(Donut.Donut, { data: mix }))
+
+    const flags = [...html.matchAll(/<path d="M[^A]*A[\d.]+,[\d.]+,0,([01]),/g)].map((match) => match[1])
+    expect(flags).toHaveLength(mix.length)
+    expect(flags.every((flag) => flag === "0")).toBe(true)
+  })
 })
 
 describe("distribution chart, server-rendered", () => {
