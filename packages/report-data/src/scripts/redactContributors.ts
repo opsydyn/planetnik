@@ -7,14 +7,15 @@
  * Give it the analysis output: `_reports` for one repository, or the landscape
  * root, `_landscape`, which holds the landscape's data and each repository's.
  * Only files under a `data` folder change, so the cloned sources beside them are
- * left alone. It prints counts and never an address, since CI logs are public.
+ * left alone. Then it checks its own work, and fails if any address is left,
+ * so a deploy stops before the build. It prints counts and never an address,
+ * since CI logs are public.
  */
 import { readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, extname, join, sep } from "node:path"
 
+import { countAddresses, describeCount, filesUnder, TEXT_EXTENSIONS } from "../lib/addressCheck.js"
 import { collectIdentities, redactFileName, redactValue } from "../lib/redaction.js"
-
-const TEXT_EXTENSIONS = new Set([".txt", ".csv", ".md", ".html", ".xml", ".yaml", ".yml"])
 const SKIPPED = new Set([".git", "node_modules"])
 
 /** Every file and folder under the root, deepest first, so renaming one never moves another still to visit. */
@@ -43,7 +44,7 @@ if (roots.length === 0) {
 const entries = roots.flatMap(walk).filter(isUnderData)
 const files = entries.filter((path) => statSync(path).isFile())
 const jsonFiles = files.filter((path) => extname(path) === ".json")
-const textFiles = files.filter((path) => TEXT_EXTENSIONS.has(extname(path)))
+const textFiles = files.filter((path) => extname(path) !== ".json" && TEXT_EXTENSIONS.has(extname(path)))
 
 // Pass 1: who each address belongs to, from every file, so a name found in one
 // repository's data names the same person in the landscape's.
@@ -86,3 +87,12 @@ for (const path of entries) {
 console.log(
   `Redacted contributor addresses: ${identities.size} named, ${rewritten} files rewritten, ${renamed} files renamed.`,
 )
+
+// Check: nothing the site could publish still holds an address.
+const left = roots
+  .map((root) => countAddresses(root, filesUnder(root).filter(isUnderData)))
+  .reduce((total, count) => ({ files: total.files + count.files, inPaths: total.inPaths + count.inPaths }))
+if (left.files > 0) {
+  console.error(`✗ After redaction, ${describeCount(left)}. Fix the redaction before building a public site.`)
+  process.exit(1)
+}

@@ -12,8 +12,21 @@
 import { createHash } from "node:crypto"
 import { extname } from "node:path"
 
-/** An email address, as it appears in analysis data or in text. */
-const ADDRESS = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
+/**
+ * An email address, as the analyzer writes it: plain, or inside a link with its
+ * characters URI-encoded (`%40`) or in the site's route encoding (`$40`). The
+ * part before the @ may hold brackets, as GitHub's bot identities do:
+ * `49699333+dependabot[bot]@users.noreply.github.com`. Only the escapes for
+ * `+`, `[` and `]` count as part of it, so an encoded `/` before an address in a
+ * path (`owner$2Frepo`) is never read as part of one, nor are the hex digits of
+ * an escape just before it.
+ */
+const ADDRESS =
+  /(?<![%$][0-9A-Fa-f]?)(?:[A-Za-z0-9._+\-[\]]|[%$](?:2[Bb]|5[BbDd]))+(?:@|%40|\$40)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
+
+/** The address a match stands for, with any `%XX` or `$XX` escapes decoded. */
+const decodeAddress = (match: string): string =>
+  match.replace(/[%$]([0-9A-Fa-f]{2})/g, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))
 
 /** Fields that hold an address. */
 const ADDRESS_KEYS = new Set(["email", "authorEmail", "committerEmail", "contributorEmail"])
@@ -21,7 +34,7 @@ const ADDRESS_KEYS = new Set(["email", "authorEmail", "committerEmail", "contrib
 /** Fields that hold a person's name, sometimes only an address when the name is unknown. */
 const NAME_KEYS = new Set(["userName", "name", "displayName", "authorName", "committerName", "contributorName"])
 
-const isAddress = (value: string): boolean => new RegExp(`^${ADDRESS.source}$`).test(value)
+const isAddress = (value: string): boolean => new RegExp(`^(?:${ADDRESS.source})$`).test(value)
 
 const slug = (name: string): string =>
   name
@@ -56,7 +69,7 @@ export const collectIdentities = (documents: Iterable<unknown>): Map<string, str
     if (!isRecord(value)) return
     const addresses = Object.entries(value)
       .filter(([key, field]) => ADDRESS_KEYS.has(key) && typeof field === "string" && isAddress(field))
-      .map(([, field]) => (field as string).toLowerCase())
+      .map(([, field]) => decodeAddress(field as string).toLowerCase())
     const name = Object.entries(value).find(
       ([key, field]) => NAME_KEYS.has(key) && typeof field === "string" && field.trim() !== "" && !isAddress(field),
     )?.[1] as string | undefined
@@ -74,8 +87,10 @@ const pseudonymIn =
   (address: string): string =>
     pseudonymFor(address, identities.get(address.toLowerCase()))
 
+// The pseudonym holds only letters, digits and hyphens, so it reads the same in
+// a link as in text, and an encoded address needs no encoded replacement.
 const redactText = (text: string, identities: ReadonlyMap<string, string>): string =>
-  text.replace(ADDRESS, pseudonymIn(identities))
+  text.replace(ADDRESS, (match) => pseudonymIn(identities)(decodeAddress(match)))
 
 /**
  * The value with every address replaced by its pseudonym. A name field that
@@ -89,7 +104,7 @@ export const redactValue = (value: unknown, identities: ReadonlyMap<string, stri
     Object.entries(value).map(([key, field]) => {
       const named =
         NAME_KEYS.has(key) && typeof field === "string" && isAddress(field)
-          ? identities.get(field.toLowerCase())
+          ? identities.get(decodeAddress(field).toLowerCase())
           : undefined
       return [redactText(key, identities), named ?? redactValue(field, identities)]
     }),
@@ -106,9 +121,6 @@ export const redactFileName = (fileName: string, identities: ReadonlyMap<string,
   return redacted === decoded ? fileName : `${encodeURIComponent(redacted)}${extension}`
 }
 
-/**
- * The addresses in a page, including those in links: `%40` and the site's
- * own `$40` route encoding both stand for `@`.
- */
+/** The addresses in a page or a path, decoded, including those in links. */
 export const findAddresses = (text: string): Array<string> =>
-  [...text.replace(/%40|\$40/gi, "@").matchAll(ADDRESS)].map((match) => match[0])
+  [...text.matchAll(ADDRESS)].map((match) => decodeAddress(match[0]))
