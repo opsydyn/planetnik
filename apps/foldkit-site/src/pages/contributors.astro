@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
@@ -159,11 +161,11 @@ const contributorRows = sorted.map((c) => {
     </div>
     <div class="card">
       <div class="card-value">{singleComponentSpecialists}</div>
-      <div class="card-label">Single-Component Specialists</div>
+      <div class="card-label"><Term label="Single-Component Specialists" definition={definitions.singleComponentSpecialists} /></div>
     </div>
     <div class="card">
       <div class="card-value">{crossComponentContributors}</div>
-      <div class="card-label">Cross-Component Contributors</div>
+      <div class="card-label"><Term label="Cross-Component Contributors" definition={definitions.crossComponentContributors} /></div>
     </div>
   </div>
 
@@ -212,7 +214,7 @@ const contributorRows = sorted.map((c) => {
       { field: "filesTouched", headerName: "Files", type: "number", minWidth: 100 },
       { field: "componentsTouched", headerName: "Components", type: "number", minWidth: 120 },
       { field: "primaryComponent", headerName: "Primary Component", minWidth: 180 },
-      { field: "knowledgeRisk", headerName: "Knowledge Signal", minWidth: 210 },
+      { field: "knowledgeRisk", headerName: "Knowledge Signal", description: definitions.knowledgeSignal, minWidth: 210 },
       { field: "commits30Days", headerName: "30d", type: "number", minWidth: 100 },
       { field: "commits90Days", headerName: "90d", type: "number", minWidth: 100 },
       { field: "commits180Days", headerName: "180d", type: "number", minWidth: 100 },

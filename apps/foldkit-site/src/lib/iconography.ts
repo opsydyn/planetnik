@@ -1,12 +1,4 @@
-import { icons as deviconIcons } from "@iconify-json/devicon"
-
 const fallbackTechnologyIconName = "devicon:devicon"
-
-export interface TechnologyIconData {
-  body: string
-  width: number
-  height: number
-}
 
 const technologyIconNamesByExtension = {
   astro: "devicon:astro",
@@ -55,20 +47,4 @@ export function getTechnologyIconName(extension: string): string {
     technologyIconNamesByExtension[normalizedExtension as keyof typeof technologyIconNamesByExtension] ??
     fallbackTechnologyIconName
   )
-}
-
-export function getTechnologyIconData(extension: string): TechnologyIconData | null {
-  const iconName = getTechnologyIconName(extension)
-  const iconKey = iconName.startsWith("devicon:") ? iconName.slice("devicon:".length) : "devicon"
-  const icon = deviconIcons.icons[iconKey]
-
-  if (!icon) {
-    return null
-  }
-
-  return {
-    body: icon.body,
-    width: icon.width ?? deviconIcons.width ?? 16,
-    height: icon.height ?? deviconIcons.height ?? 16,
-  }
 }

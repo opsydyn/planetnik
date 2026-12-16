@@ -1,4 +1,5 @@
 ---
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
@@ -142,17 +143,17 @@ const topItemsHelpText =
 					{ field: "name", headerName: "Item", type: "link", hrefField: "href", secondaryField: "parent", minWidth: 320, sort: "asc" },
 					{ field: "kind", headerName: "Kind", minWidth: 110 },
 					{ field: "severity", headerName: "Severity", minWidth: 120 },
-					{ field: "score", headerName: "Score", type: "number", minWidth: 100, sort: "desc" },
-					{ field: "dominantDimension", headerName: "Primary Risk", minWidth: 170 },
+					{ field: "score", headerName: "Score", description: definitions.hotspotScore, type: "number", minWidth: 100, sort: "desc" },
+					{ field: "dominantDimension", headerName: "Primary Risk", description: definitions.hotspotPrimaryRisk, minWidth: 170 },
 					{ field: "size", headerName: "Size", type: "number", minWidth: 100 },
 					{ field: "commits", headerName: "Commits", type: "number", minWidth: 100 },
 					{ field: "contributors", headerName: "Contributors", type: "number", minWidth: 120 },
-					{ field: "temporalLinks", headerName: "Temporal Links", type: "number", minWidth: 140 },
-					{ field: "complexity", headerName: "Complexity", type: "number", minWidth: 110 },
-					{ field: "structuralRisk", headerName: "Structural", type: "number", minWidth: 120 },
-					{ field: "changePressure", headerName: "Change", type: "number", minWidth: 110 },
-					{ field: "coordinationCost", headerName: "Coordination", type: "number", minWidth: 130 },
-					{ field: "knowledgeRisk", headerName: "Knowledge", type: "number", minWidth: 120 },
+					{ field: "temporalLinks", headerName: "Temporal Links", description: definitions.temporalLinks, type: "number", minWidth: 140 },
+					{ field: "complexity", headerName: "Complexity", description: definitions.hotspotComplexity, type: "number", minWidth: 110 },
+					{ field: "structuralRisk", headerName: "Structural", description: definitions.hotspotStructural, type: "number", minWidth: 120 },
+					{ field: "changePressure", headerName: "Change", description: definitions.hotspotChange, type: "number", minWidth: 110 },
+					{ field: "coordinationCost", headerName: "Coordination", description: definitions.hotspotCoordination, type: "number", minWidth: 130 },
+					{ field: "knowledgeRisk", headerName: "Knowledge", description: definitions.hotspotKnowledge, type: "number", minWidth: 120 },
 					{ field: "suggestedAction", headerName: "Suggested Action", type: "multiline", minWidth: 280 },
 					{ field: "reasons", headerName: "Why It Is Hot", type: "multiline", minWidth: 340 },
 				]}

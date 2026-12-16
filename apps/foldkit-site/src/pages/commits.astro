@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { seriesColor } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
@@ -118,7 +120,7 @@ const extensionBarData = [...commitsPerExtension]
     {rookieCount > 0 && (
       <div class="card">
         <div class="card-value">{rookieCount}</div>
-        <div class="card-label">Rookies</div>
+        <div class="card-label"><Term label="Rookies" definition={definitions.rookies} /></div>
       </div>
     )}
     {activeDays !== null && (

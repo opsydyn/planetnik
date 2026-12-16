@@ -1,4 +1,5 @@
 ---
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../../apps/distribution/app";
@@ -89,7 +90,7 @@ const unitSizeRows = sorted.map((u) => ({
         { field: "unit", headerName: "Unit", minWidth: 260 },
         { field: "file", headerName: "File", type: "path", minWidth: 320 },
         { field: "linesOfCode", headerName: "LOC", type: "number", minWidth: 110, sort: "desc" },
-        { field: "mcCabeIndex", headerName: "McCabe", type: "number", minWidth: 120 },
+        { field: "mcCabeIndex", headerName: "McCabe", description: definitions.mcCabe, type: "number", minWidth: 120 },
         { field: "numberOfParameters", headerName: "Params", type: "number", minWidth: 120 },
       ]}
       client:visible

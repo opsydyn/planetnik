@@ -205,6 +205,26 @@ const cell = (h: Html.H<Message>, column: GridColumnConfig, row: GridRow) => {
   return td.children(text)
 }
 
+/**
+ * What the columns' terms mean, under the title and closed until asked for.
+ * A tip in a header would be clipped by the table's scroll box, and a phone's
+ * card layout hides the headers, so the definitions sit outside the table.
+ */
+const columnTerms = (h: Html.H<Message>, columns: ReadonlyArray<GridColumnConfig>) => {
+  const described = columns.filter((column) => column.description !== undefined)
+  if (described.length === 0) return null
+  return h.details
+    .class("report-grid-panel__terms")
+    .children(
+      h.summary.children("What the columns mean"),
+      h.dl.children(
+        ...described.map((column) =>
+          h.div.children(h.dt.children(column.headerName), h.dd.children(column.description!)),
+        ),
+      ),
+    )
+}
+
 const toolbar = (h: Html.H<Message>, props: Props, model: Model, filteredCount: number, busy: boolean) => {
   const title = props.title ?? ""
   const description = props.description ?? ""
@@ -440,6 +460,7 @@ export const DataGrid = Html.component({
       .attr("aria-busy", busy ? "true" : undefined)
       .children(
         toolbar(h, props, model, page.filteredCount, busy),
+        columnTerms(h, props.columns),
         hint,
         status,
         rows.length === 0

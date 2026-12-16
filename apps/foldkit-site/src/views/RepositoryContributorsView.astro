@@ -1,4 +1,5 @@
 ---
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import DataGrid from "../apps/dataGrid/app";
 
 type ContributorRow = {
@@ -83,10 +84,10 @@ const {
 			{ field: "commitsCount", headerName: "Commits", type: "number", minWidth: 110, sort: "desc" },
 			{ field: "commits30d", headerName: "Commits (30d)", type: "number", minWidth: 130 },
 			{ field: "commits90d", headerName: "Commits (90d)", type: "number", minWidth: 130 },
-			{ field: "glueScore", headerName: "Glue Score", minWidth: 120 },
-			{ field: "structuralImpact", headerName: "Structural Impact", minWidth: 150 },
-			{ field: "snackRisk", headerName: "Snack Risk", minWidth: 120 },
-			{ field: "signal", headerName: "Signal", minWidth: 180 },
+			{ field: "glueScore", headerName: "Glue Score", description: definitions.glueScore, minWidth: 120 },
+			{ field: "structuralImpact", headerName: "Structural Impact", description: definitions.structuralImpact, minWidth: 150 },
+			{ field: "snackRisk", headerName: "Snack Risk", description: definitions.snackRisk, minWidth: 120 },
+			{ field: "signal", headerName: "Signal", description: definitions.signal, minWidth: 180 },
 			{ field: "firstCommitDate", headerName: "First Commit", type: "date", minWidth: 130 },
 			{ field: "latestCommitDate", headerName: "Latest Commit", type: "date", minWidth: 130 },
 		]}

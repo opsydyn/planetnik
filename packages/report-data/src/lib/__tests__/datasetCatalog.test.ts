@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { buildDatasetCatalog, parseDatasetCatalogSeeds, readDatasetCatalogSeeds } from "../datasets/datasetCatalog.js"
+import { countReadyDatasets } from "../datasets/catalogSource.js"
 
 const temporaryRoots: string[] = []
 
@@ -256,5 +257,16 @@ describe("buildDatasetCatalog", () => {
     })
 
     expect(result.catalog.datasets.map((entry) => entry.id)).toEqual(["alpha", "beta"])
+  })
+})
+
+describe("countReadyDatasets", () => {
+  test("counts only datasets a reader can open, so unbuilt shelves stay out of the navigation", () => {
+    expect(countReadyDatasets({ datasetsRoot: createRoot() })).toBe(0)
+
+    const root = createRoot()
+    writeV2Dataset(root, "requests-python-pilot")
+    writeV2Dataset(root, "broken", { valid: false })
+    expect(countReadyDatasets({ datasetsRoot: root })).toBe(1)
   })
 })

@@ -1,0 +1,19 @@
+---
+/**
+ * A label with its definition: the label, then a small "i" that shows the
+ * definition on hover and on focus. Screen readers hear the label and its
+ * definition as the icon's name; the visible tip is hidden from them so it is
+ * not read twice. With no definition it is the label alone. Tables define
+ * their columns in a list under the title instead: see `tables/dataGrid.ts`.
+ */
+interface Props {
+	label: string | number;
+	definition?: string | undefined;
+}
+
+const { label, definition } = Astro.props as Props;
+---
+
+{label}{definition !== undefined && (
+	<>{" "}<span class="term-info" role="img" tabindex="0" aria-label={`${label}: ${definition}`}><span class="term-info__tip" aria-hidden="true">{definition}</span></span></>
+)}

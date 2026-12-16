@@ -1,4 +1,5 @@
 ---
+import { missingDataText } from "@planetnik/report-view-foldkit/codeCity/coverageText";
 import { CodeCityInputError } from "@planetnik/common";
 import CodeCityView from "../../../../apps/codeCityView/app";
 import { parseCodeCityUrlState } from "@planetnik/report-view-foldkit/codeCity/audienceUrl";
@@ -56,23 +57,15 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 			<section class="code-city-state code-city-state--summary" aria-labelledby="code-city-state-title">
 				<h1 id="code-city-state-title">{repoName} Code City</h1>
 				<p>
-					Snapshot <code>{cityModel.snapshot.snapshotId ?? "current"}</code> contains{" "}
-					{cityModel.coverage.counts.files} files, {cityModel.coverage.counts.districts} contexts,
-					and {cityModel.coverage.counts.diagnostics} diagnostics.
+					{cityModel.coverage.counts.files.toLocaleString("en")} files in{" "}
+					{cityModel.coverage.counts.districts.toLocaleString("en")} components. Select a district or a building to see
+					its evidence.
 				</p>
-				{pageState.tag === "partial" ? (
-					<>
-						<p>
-							Optional canonical shards are unavailable:{" "}
-							<code>{cityModel.coverage.missingOptionalShards.join(", ")}</code>.
-						</p>
-						<p>
-							Use the table view for the complete accessible record list, or inspect the available{" "}
-							<a href={getLandscapeRepositoryFilePageHref(props.repoKey, "size")}>file evidence</a>.
-						</p>
-					</>
-				) : (
-					<p>All optional Code City shards are available. Select a parcel or building to inspect its evidence.</p>
+				{pageState.tag === "partial" && (
+					<p>
+						This report has no {missingDataText(cityModel.coverage.missingOptionalShards)}, so the city leaves them
+						out. The table view lists every file, and <a href={getLandscapeRepositoryFilePageHref(props.repoKey, "size")}>File Size</a> has the rest.
+					</p>
 				)}
 			</section>
 			<CodeCityView

@@ -1,4 +1,5 @@
 ---
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import BigBallOfMud from "../apps/bigBallOfMud/app";
 import type { BalancedCouplingModel } from "@planetnik/report-data/lib/coupling/balancedCouplingModel";
 import Distribution from "../apps/distribution/app";
@@ -147,21 +148,21 @@ const searchHint = `Decomposition: ${decompositionKey}${temporalWindowLabel ? ` 
       columns={[
 					{ field: "component", headerName: "Component", minWidth: 220 },
 					{ field: "riskTier", headerName: "Tier", minWidth: 110 },
-					{ field: "systemicRisk", headerName: "Risk", type: "number", minWidth: 90, sort: "desc" },
-					{ field: "overallLoad", headerName: "Load", type: "number", minWidth: 90 },
-					{ field: "balanceScore", headerName: "Balance", type: "number", minWidth: 100 },
-					{ field: "dominantDimension", headerName: "Primary Dimension", minWidth: 170 },
+					{ field: "systemicRisk", headerName: "Risk", description: definitions.couplingRisk, type: "number", minWidth: 90, sort: "desc" },
+					{ field: "overallLoad", headerName: "Load", description: definitions.couplingLoad, type: "number", minWidth: 90 },
+					{ field: "balanceScore", headerName: "Balance", description: definitions.couplingBalance, type: "number", minWidth: 100 },
+					{ field: "dominantDimension", headerName: "Primary Dimension", description: definitions.couplingPrimaryDimension, minWidth: 170 },
 					{ field: "files", headerName: "Files", type: "number", minWidth: 90 },
 					{ field: "loc", headerName: "LOC", type: "number", minWidth: 100 },
 					{ field: "contributors", headerName: "Contributors", type: "number", minWidth: 120 },
 					{ field: "incomingDependencies", headerName: "Incoming", type: "number", minWidth: 110 },
 					{ field: "outgoingDependencies", headerName: "Outgoing", type: "number", minWidth: 110 },
-					{ field: "temporalPartners", headerName: "Temporal Partners", type: "number", minWidth: 150 },
-					{ field: "contributorOverlap", headerName: "Contributor Overlap", type: "number", minWidth: 160 },
-					{ field: "staticCoupling", headerName: "Static", type: "number", minWidth: 100 },
-					{ field: "temporalCoupling", headerName: "Temporal", type: "number", minWidth: 110 },
-					{ field: "coordinationCoupling", headerName: "Coordination", type: "number", minWidth: 130 },
-					{ field: "knowledgeRisk", headerName: "Knowledge", type: "number", minWidth: 110 },
+					{ field: "temporalPartners", headerName: "Temporal Partners", description: definitions.temporalPartners, type: "number", minWidth: 150 },
+					{ field: "contributorOverlap", headerName: "Contributor Overlap", description: definitions.contributorOverlap, type: "number", minWidth: 160 },
+					{ field: "staticCoupling", headerName: "Static", description: definitions.couplingStatic, type: "number", minWidth: 100 },
+					{ field: "temporalCoupling", headerName: "Temporal", description: definitions.couplingTemporal, type: "number", minWidth: 110 },
+					{ field: "coordinationCoupling", headerName: "Coordination", description: definitions.couplingCoordination, type: "number", minWidth: 130 },
+					{ field: "knowledgeRisk", headerName: "Knowledge", description: definitions.couplingKnowledge, type: "number", minWidth: 110 },
 					{ field: "explainability", headerName: "Why It Matters", type: "multiline", minWidth: 340 },
 				]}
       client:visible

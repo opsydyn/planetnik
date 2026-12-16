@@ -154,6 +154,27 @@ describe("data grid, server-rendered", () => {
     expect(html).toMatch(/<td[^>]*data-label="McCabe"[^>]*>0</)
   })
 
+  test("defines the columns' terms in a closed list under the title, not in the headers", async () => {
+    const defined: ReadonlyArray<GridColumnConfig> = [
+      { field: "unit", headerName: "Unit" },
+      { field: "mcCabeIndex", headerName: "McCabe", type: "number", description: "Paths through the unit." },
+    ]
+    const html = await serverRender(
+      HtmlServer.renderToHtml(DataGrid, { rows: rows(1), columns: defined, title: "Units" }),
+    )
+
+    expect(html).toContain(
+      '<details class="report-grid-panel__terms"><summary>What the columns mean</summary><dl><div><dt>McCabe</dt><dd>Paths through the unit.</dd></div></dl></details>',
+    )
+    expect(html).not.toContain("<dt>Unit</dt>")
+    expect(html).not.toMatch(/<thead[\s\S]*Paths through the unit[\s\S]*<\/thead>/)
+  })
+
+  test("adds no list when no column is defined", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(DataGrid, { rows: rows(1), columns, title: "Units" }))
+    expect(html).not.toContain("report-grid-panel__terms")
+  })
+
   test("tints a row by its rowTone, as the React grid did", async () => {
     const toned = [
       { unit: "hot", mcCabeIndex: 9, rowTone: "critical" },

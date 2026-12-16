@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
 import HorizontalBar from "../apps/horizontalBar/app";
@@ -76,7 +78,7 @@ const duplicationRows = sorted.map((d, index) => ({
   <div class="cards">
     <div class="card">
       <div class="card-value">{dupPct.toFixed(1)}%</div>
-      <div class="card-label">Duplication</div>
+      <div class="card-label"><Term label="Duplication" definition={definitions.duplication} /></div>
     </div>
     <div class="card">
       <div class="card-value">{dupLines.toLocaleString()}</div>

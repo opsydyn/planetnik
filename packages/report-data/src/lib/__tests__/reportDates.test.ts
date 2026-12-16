@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { formatReportDate, normalizeReportDate } from "../reportDates.js"
+import { formatAnalysedDate, formatReportDate, normalizeReportDate } from "../reportDates.js"
 
 describe("normalizeReportDate", () => {
   test("normalizes Date instances and date-like strings to YYYY-MM-DD", () => {
@@ -19,5 +19,18 @@ describe("formatReportDate", () => {
   test("returns a fallback for blank values", () => {
     expect(formatReportDate(undefined)).toBe("—")
     expect(formatReportDate("", "Unknown")).toBe("Unknown")
+  })
+})
+
+describe("formatAnalysedDate", () => {
+  test("writes the day the analysis ran as a reader would say it, in UTC", () => {
+    expect(formatAnalysedDate("2026-12-15T08:52:02.311Z")).toBe("15 Dec 2026")
+    expect(formatAnalysedDate("2026-01-03T23:59:59.000Z")).toBe("3 Jan 2026")
+  })
+
+  test("gives nothing for a missing or unreadable date, so the page says nothing rather than something wrong", () => {
+    expect(formatAnalysedDate(undefined)).toBeUndefined()
+    expect(formatAnalysedDate("")).toBeUndefined()
+    expect(formatAnalysedDate("not a date")).toBeUndefined()
   })
 })

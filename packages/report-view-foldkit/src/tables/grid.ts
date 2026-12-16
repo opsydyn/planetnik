@@ -50,6 +50,8 @@ export const GridColumnConfig = Schema.Struct({
   tooltipField: Schema.optional(Schema.String),
   minWidth: Schema.optional(Schema.Number),
   sort: Schema.optional(Schema.Literals(["asc", "desc"])),
+  /** What the column's term means, shown beside its header: see `shell/glossary.ts`. */
+  description: Schema.optional(Schema.String),
 })
 export type GridColumnConfig = typeof GridColumnConfig.Type
 

@@ -20,10 +20,38 @@
 
 .code-city__controls {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: 0.75rem 1rem;
 	padding: 0.9rem 1rem;
+}
+
+/* The audience and the lenses, on their own row and closed until asked for. */
+.code-city__options {
+	flex-basis: 100%;
+}
+
+.code-city__options > summary {
+	inline-size: max-content;
+	color: var(--color-text-secondary, var(--color-text, #e8edf7));
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.code-city__options > summary:focus-visible {
+	outline: 2px solid var(--color-accent, #58a6ff);
+	outline-offset: 2px;
+}
+
+.code-city__options-body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1rem;
+	padding-block-start: 0.75rem;
 }
 
 .code-city__eyebrow {
@@ -327,6 +355,7 @@
 }
 
 .code-city__legend {
+	flex-basis: 100%;
 	padding: 0.75rem;
 }
 
@@ -752,6 +781,15 @@
 	.code-city__controls {
 		align-items: flex-start;
 		flex-direction: column;
+	}
+
+	.code-city__options {
+		align-self: stretch;
+	}
+
+	.code-city__options-body {
+		flex-direction: column;
+		align-items: flex-start;
 	}
 
 	.code-city__lens-buttons {
