@@ -726,14 +726,19 @@ main :where(svg) {
 	outline-offset: 2px;
 }
 
+/*
+ * By default the definition is a panel along the bottom of the screen: a tip
+ * hung from the icon runs off the edge for any tile on the right, and a phone
+ * has no room beside the icon at all.
+ */
 .term-info__tip {
-	position: absolute;
-	top: calc(100% + 6px);
-	left: -0.5rem;
+	position: fixed;
+	inset: auto 1rem 1rem;
 	z-index: 20;
 	display: none;
-	inline-size: max-content;
-	max-inline-size: min(18rem, 80vw);
+	inline-size: auto;
+	max-inline-size: 32rem;
+	margin-inline: auto;
 	padding: 0.45rem 0.6rem;
 	border-radius: 6px;
 	background: var(--color-text);
@@ -747,4 +752,25 @@ main :where(svg) {
 
 .term-info:is(:hover, :focus) > .term-info__tip {
 	display: block;
+}
+
+/* Where the browser can anchor it, the tip hangs below the icon, and flips left
+   or above rather than run off the right or bottom edge. */
+@supports (anchor-scope: all) and (position-try-fallbacks: flip-inline) {
+	@media (min-width: 641px) {
+		.term-info {
+			anchor-name: --term-info;
+			anchor-scope: --term-info;
+		}
+
+		.term-info__tip {
+			position-anchor: --term-info;
+			position-area: block-end span-inline-end;
+			position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+			inset: auto;
+			margin: 6px 0 0 -0.5rem;
+			inline-size: max-content;
+			max-inline-size: min(18rem, calc(100vw - 2rem));
+		}
+	}
 }
