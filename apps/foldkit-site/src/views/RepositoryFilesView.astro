@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
@@ -234,7 +236,7 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 				{churn.estimatedWorkingDays !== null && (
 					<div class="card">
 						<div class="card-value">{churn.estimatedWorkingDays.toLocaleString()}</div>
-						<div class="card-label">Est. Working Days</div>
+						<div class="card-label"><Term label="Est. Working Days" definition={definitions.workingDays} /></div>
 					</div>
 				)}
 				{churn.filesWithHistoryCount > 0 && (

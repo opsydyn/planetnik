@@ -19,7 +19,8 @@
       "entry": ["**/*{.,_}{test,spec}.{ts,tsx,js,jsx}"]
     },
     "apps/foldkit-site": {
-      "bun": true
+      "bun": true,
+      "ignoreDependencies": ["@iconify-json/devicon"]
     },
     "apps/runtime": {
       "bun": true,

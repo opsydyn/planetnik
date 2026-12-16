@@ -10,6 +10,7 @@ import { chartHelp } from "@planetnik/report-data/lib/chartHelp"
 import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette"
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid"
 import { getCollection } from "astro:content"
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary"
 
 import type { Flags } from "../apps/complexityPage/main.js"
 
@@ -65,7 +66,14 @@ const BUCKETS = BUCKET_RANGES.map((bucket) => ({
 const GRID_COLUMNS = [
   { field: "unit", headerName: "Unit", minWidth: 260 },
   { field: "file", headerName: "File", type: "path", minWidth: 320 },
-  { field: "mcCabeIndex", headerName: "McCabe", type: "number", minWidth: 120, sort: "desc" },
+  {
+    field: "mcCabeIndex",
+    headerName: "McCabe",
+    description: definitions.mcCabe,
+    type: "number",
+    minWidth: 120,
+    sort: "desc",
+  },
   { field: "linesOfCode", headerName: "LOC", type: "number", minWidth: 120 },
 ] as const
 

@@ -213,6 +213,22 @@ describe("code city, server-rendered", () => {
     expect(html).toContain('data-renderer-status="pending"')
   })
 
+  test("puts the map first, with the audience and lenses behind one Options disclosure", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(CodeCityView, props))
+    const options = html.match(/<details class="code-city__options">([\s\S]*?)<\/details>/)
+
+    expect(options).not.toBeNull()
+    expect(options![1]).toContain("<summary>Options</summary>")
+    expect(options![1]).toContain('aria-label="Code City audience"')
+    expect(options![1]).toContain('aria-label="Code City lenses"')
+    expect(options![1]).toContain('aria-label="Lens legend"')
+    expect(html).not.toMatch(/<small>[^<]*\.json/)
+    expect(html.indexOf('aria-label="Interactive Code City map"')).toBeLessThan(html.indexOf(">Copy brief<"))
+    expect(html.indexOf('aria-label="Interactive Code City map"')).toBeLessThan(
+      html.indexOf('id="code-city-audience-title"'),
+    )
+  })
+
   test("lists every district and building in the table", async () => {
     const html = await serverRender(HtmlServer.renderToHtml(CodeCityView, props))
     expect(html).toContain('<th scope="row">App</th>')

@@ -32,6 +32,8 @@ import {
 	getLandscapeRepositoryUnitPageHref,
 } from "@planetnik/report-data/lib/landscape";
 import { shouldBypassClientRouter } from "@planetnik/report-data/lib/reloadRoutes";
+import { countReadyDatasets } from "@planetnik/report-data/lib/datasets/catalogSource";
+import { formatAnalysedDate } from "@planetnik/report-data/lib/reportDates";
 import { route } from "@planetnik/report-data/lib/route";
 
 interface Props {
@@ -60,19 +62,18 @@ interface NavSection {
 	items: NavItem[];
 }
 
-const intelligenceNavSection: NavSection = {
-	label: "Intelligence",
-	iconName: "chat-circle",
-	items: [
-		{ href: route("/coming-soon"), label: "Platform - Coming Soon" },
-	],
-};
-
-const catalogueNavSection: NavSection = {
-	label: "Catalogue",
-	iconName: "squares-four",
-	items: [{ href: route("/explore"), label: "Explore datasets" }],
-};
+// Unbuilt features stay out of the navigation: Explore is listed only once a
+// dataset in the catalogue can be opened.
+const catalogueNavSections: NavSection[] =
+	countReadyDatasets() > 0
+		? [
+				{
+					label: "Catalogue",
+					iconName: "squares-four",
+					items: [{ href: route("/explore"), label: "Explore datasets" }],
+				},
+			]
+		: [];
 
 const reportContext = await getEntry("reportContext", "context");
 const reportMode = reportContext?.data.reportMode ?? "single_repository";
@@ -84,7 +85,7 @@ const {
 } = Astro.props;
 
 const singleRepoNavSections: NavSection[] = [
-	catalogueNavSection,
+	...catalogueNavSections,
 	{
 		label: "Overview",
 		iconName: "house",
@@ -147,11 +148,10 @@ const singleRepoNavSections: NavSection[] = [
 			{ href: route("/trends"), label: "Trend" },
 		],
 	},
-	intelligenceNavSection,
 ];
 
 const landscapeNavSections: NavSection[] = [
-	catalogueNavSection,
+	...catalogueNavSections,
 	{
 		label: "Overview",
 		iconName: "house",
@@ -174,7 +174,6 @@ const landscapeNavSections: NavSection[] = [
 			{ href: route("/landscape/security"), label: "Security" },
 		],
 	},
-	intelligenceNavSection,
 ];
 
 function getLandscapeRepoNavSections(
@@ -289,10 +288,10 @@ function getLandscapeRepoNavSections(
 				},
 			],
 		},
-		intelligenceNavSection,
 	];
 }
 
+const analysedOn = formatAnalysedDate(reportContext?.data.generatedAt);
 const currentPath = canonicalPath ?? Astro.url.pathname;
 const isLandscapeRepoScope = reportMode === "landscape" && repoScope;
 const navSections = isLandscapeRepoScope
@@ -406,7 +405,14 @@ function isActiveLink(href: string): boolean {
     </button>
 
     <main id="main" tabindex="-1" transition:animate="fade">
-      <Breadcrumb title={title} reportMode={reportMode} repoScope={repoScope} />
+      <div class="page-context">
+        <Breadcrumb title={title} reportMode={reportMode} repoScope={repoScope} />
+        {analysedOn !== undefined && (
+          <p class="page-context__analysed">
+            Analysed <time datetime={reportContext?.data.generatedAt}>{analysedOn}</time>
+          </p>
+        )}
+      </div>
       <slot />
     </main>
 

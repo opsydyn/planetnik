@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getEntry } from "astro:content";
 import { basename } from "node:path";
 import Distribution from "../apps/distribution/app";
@@ -189,7 +191,7 @@ const playbookItems = [
         </div>
         <div class="card card-impact">
           <div class="card-value">{impact.data.structural_impact.summary.overall_score.toFixed(1)}</div>
-          <div class="card-label">Structural Impact</div>
+          <div class="card-label"><Term label="Structural Impact" definition={definitions.impactOverall} /></div>
         </div>
         <div class="card">
           <div class="card-value card-value--text">
@@ -203,7 +205,7 @@ const playbookItems = [
         </div>
         <div class="card card-snacking">
           <div class="card-value">{impact.data.snacking_candidates.length}</div>
-          <div class="card-label">Snacking Candidates</div>
+          <div class="card-label"><Term label="Snacking Candidates" definition={definitions.snackingCandidates} /></div>
         </div>
       </div>
 
@@ -314,15 +316,15 @@ const playbookItems = [
       columns={[
           { field: "name", headerName: "Item", type: "link", hrefField: "href", secondaryField: "parent", minWidth: 320, sort: "asc" },
           { field: "kind", headerName: "Kind", minWidth: 110 },
-          { field: "impactScore", headerName: "Impact", type: "number", minWidth: 100, sort: "desc" },
-          { field: "visibleActivity", headerName: "Activity", type: "number", minWidth: 100 },
-          { field: "structuralImpact", headerName: "Structural", type: "number", minWidth: 110 },
-          { field: "dominantDimension", headerName: "Primary Dimension", minWidth: 180 },
-          { field: "complexityReduction", headerName: "Complexity", type: "number", minWidth: 115 },
-          { field: "boundaryShaping", headerName: "Boundaries", type: "number", minWidth: 115 },
-          { field: "knowledgeSpread", headerName: "Knowledge", type: "number", minWidth: 115 },
-          { field: "coordinationRelief", headerName: "Coordination", type: "number", minWidth: 130 },
-          { field: "changeEnablement", headerName: "Change", type: "number", minWidth: 100 },
+          { field: "impactScore", headerName: "Impact", description: definitions.impactScore, type: "number", minWidth: 100, sort: "desc" },
+          { field: "visibleActivity", headerName: "Activity", description: definitions.impactActivity, type: "number", minWidth: 100 },
+          { field: "structuralImpact", headerName: "Structural", description: definitions.impactScore, type: "number", minWidth: 110 },
+          { field: "dominantDimension", headerName: "Primary Dimension", description: definitions.impactPrimaryDimension, minWidth: 180 },
+          { field: "complexityReduction", headerName: "Complexity", description: definitions.impactComplexity, type: "number", minWidth: 115 },
+          { field: "boundaryShaping", headerName: "Boundaries", description: definitions.impactBoundaries, type: "number", minWidth: 115 },
+          { field: "knowledgeSpread", headerName: "Knowledge", description: definitions.impactKnowledge, type: "number", minWidth: 115 },
+          { field: "coordinationRelief", headerName: "Coordination", description: definitions.impactCoordination, type: "number", minWidth: 130 },
+          { field: "changeEnablement", headerName: "Change", description: definitions.impactChange, type: "number", minWidth: 100 },
           { field: "suggestedAction", headerName: "Suggested Action", type: "multiline", minWidth: 300 },
           { field: "reasons", headerName: "Evidence", type: "multiline", minWidth: 340 },
         ]}
@@ -338,9 +340,9 @@ const playbookItems = [
       columns={[
             { field: "name", headerName: "Item", type: "link", hrefField: "href", minWidth: 320, sort: "asc" },
             { field: "kind", headerName: "Kind", minWidth: 110 },
-            { field: "visibleActivity", headerName: "Activity", type: "number", minWidth: 110, sort: "desc" },
-            { field: "structuralImpact", headerName: "Structural", type: "number", minWidth: 110 },
-            { field: "delta", headerName: "Gap", type: "number", minWidth: 90 },
+            { field: "visibleActivity", headerName: "Activity", description: definitions.impactActivity, type: "number", minWidth: 110, sort: "desc" },
+            { field: "structuralImpact", headerName: "Structural", description: definitions.impactScore, type: "number", minWidth: 110 },
+            { field: "delta", headerName: "Gap", description: definitions.impactGap, type: "number", minWidth: 90 },
             { field: "reason", headerName: "Why It Matters", type: "multiline", minWidth: 320 },
           ]}
       client:visible

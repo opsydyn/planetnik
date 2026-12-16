@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import HorizontalBar from "../../apps/horizontalBar/app";
 import Scatter from "../../apps/scatter/app";
@@ -73,7 +75,7 @@ const churnRows = filesWithHistory.map((f) => ({
     {estimatedWorkingDays !== null && (
       <div class="card">
         <div class="card-value">{estimatedWorkingDays.toLocaleString()}</div>
-        <div class="card-label">Est. Working Days</div>
+        <div class="card-label"><Term label="Est. Working Days" definition={definitions.workingDays} /></div>
       </div>
     )}
     {filesWithHistory.length > 0 && (

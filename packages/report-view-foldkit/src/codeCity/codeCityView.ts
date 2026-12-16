@@ -630,6 +630,21 @@ export const CodeCityView = Html.component({
     const evidenceList = (evidence: ReadonlyArray<{ readonly label: string; readonly href: string }>) =>
       evidence.map((item) => h.li.children(h.a.attr("href", item.href).children(item.label)))
 
+    // What each lens measures. The data files behind it are implementation
+    // detail, so they are not listed.
+    const legend = h.section
+      .class("code-city__legend")
+      .attr("aria-label", "Lens legend")
+      .children(
+        h.ul.children(
+          ...city.legend.channels.map((channel) =>
+            h.li
+              .attr("data-active", pressed(channel.id === model.activeLens))
+              .children(h.strong.children(channel.label), h.span.children(channel.unit)),
+          ),
+        ),
+      )
+
     const controls = h.header.class("code-city__controls").children(
       h.div.children(
         h.p.class("code-city__eyebrow").children("Active lens"),
@@ -667,28 +682,36 @@ export const CodeCityView = Html.component({
             .on("click", Message.RequestedReset())
             .children("Reset overview", h.kbd.attr("aria-hidden", "true").children("Home")),
         ),
-      h.fieldset
-        .class("code-city__audience-switch")
-        .attr("aria-label", "Code City audience")
-        .children(
-          ...AUDIENCES.map(({ id, label }) =>
-            h.button
-              .attrs({ type: "button", "aria-pressed": pressed(model.audience === id) })
-              .on("click", Message.SelectedAudience({ audience: id }))
-              .children(label),
-          ),
+      // Who the city is explained for, and what its colour shows: closed by
+      // default, so the map comes straight after the view buttons.
+      h.details.class("code-city__options").children(
+        h.summary.children("Options"),
+        h.div.class("code-city__options-body").children(
+          h.fieldset
+            .class("code-city__audience-switch")
+            .attr("aria-label", "Code City audience")
+            .children(
+              ...AUDIENCES.map(({ id, label }) =>
+                h.button
+                  .attrs({ type: "button", "aria-pressed": pressed(model.audience === id) })
+                  .on("click", Message.SelectedAudience({ audience: id }))
+                  .children(label),
+              ),
+            ),
+          h.div
+            .class("code-city__lens-buttons")
+            .attrs({ role: "toolbar", "aria-label": "Code City lenses" })
+            .children(
+              ...LENSES.map((lens) =>
+                h.button
+                  .attrs({ type: "button", "aria-pressed": pressed(model.activeLens === lens.id) })
+                  .on("click", Message.SelectedLens({ lens: lens.id }))
+                  .children(lens.label),
+              ),
+            ),
+          legend,
         ),
-      h.div
-        .class("code-city__lens-buttons")
-        .attrs({ role: "toolbar", "aria-label": "Code City lenses" })
-        .children(
-          ...LENSES.map((lens) =>
-            h.button
-              .attrs({ type: "button", "aria-pressed": pressed(model.activeLens === lens.id) })
-              .on("click", Message.SelectedLens({ lens: lens.id }))
-              .children(lens.label),
-          ),
-        ),
+      ),
     )
 
     const audienceSection = h.section
@@ -826,23 +849,6 @@ export const CodeCityView = Html.component({
                   ? "Brief copied to the clipboard."
                   : "Copy failed. Select the brief text to copy it manually.",
               ),
-      )
-
-    const legend = h.section
-      .class("code-city__legend")
-      .attr("aria-label", "Lens legend")
-      .children(
-        h.ul.children(
-          ...city.legend.channels.map((channel) =>
-            h.li
-              .attr("data-active", pressed(channel.id === model.activeLens))
-              .children(
-                h.strong.children(channel.label),
-                h.span.children(channel.unit),
-                h.small.children(channel.source),
-              ),
-          ),
-        ),
       )
 
     const structureLegend = h.section
@@ -1096,13 +1102,13 @@ export const CodeCityView = Html.component({
       .attr("aria-label", "Code City")
       .children(
         controls,
+        workspace,
+        fallbackPrimary && inspector !== null ? inspectorPanel(false) : null,
+        // What the city means, once the reader has seen it.
         audienceSection,
         storyRail,
         briefSection,
-        legend,
         structureLegend,
-        workspace,
-        fallbackPrimary && inspector !== null ? inspectorPanel(false) : null,
         fallback,
         h.p.class("code-city__sr-status").attr("aria-live", "polite").children(model.focusAnnouncement),
       )

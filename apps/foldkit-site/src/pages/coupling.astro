@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { colorOnScale, SEVERITY_SCALE } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
@@ -188,15 +190,15 @@ const couplingRows = model.snapshots.map((snapshot) => ({
         </div>
         <div class="card card-critical">
           <div class="card-value">{model.aggregate.overloadedComponents}</div>
-          <div class="card-label">Overloaded</div>
+          <div class="card-label"><Term label="Overloaded" definition={definitions.couplingOverloaded} /></div>
         </div>
         <div class="card card-warning">
           <div class="card-value">{model.aggregate.knowledgeExposedComponents}</div>
-          <div class="card-label">Knowledge Exposed</div>
+          <div class="card-label"><Term label="Knowledge Exposed" definition={definitions.couplingKnowledgeExposed} /></div>
         </div>
         <div class="card">
           <div class="card-value">{model.aggregate.averageRisk.toFixed(1)}</div>
-          <div class="card-label">Average Risk</div>
+          <div class="card-label"><Term label="Average Risk" definition={definitions.couplingAverageRisk} /></div>
         </div>
         <div class="card">
           <div class="card-value">{selectedTemporal?.periodLabel ?? "No temporal window"}</div>
@@ -265,21 +267,21 @@ const couplingRows = model.snapshots.map((snapshot) => ({
       columns={[
           { field: "component", headerName: "Component", minWidth: 220 },
           { field: "riskTier", headerName: "Tier", minWidth: 110 },
-          { field: "systemicRisk", headerName: "Risk", type: "number", minWidth: 90, sort: "desc" },
-          { field: "overallLoad", headerName: "Load", type: "number", minWidth: 90 },
-          { field: "balanceScore", headerName: "Balance", type: "number", minWidth: 100 },
-          { field: "dominantDimension", headerName: "Primary Dimension", minWidth: 170 },
+          { field: "systemicRisk", headerName: "Risk", description: definitions.couplingRisk, type: "number", minWidth: 90, sort: "desc" },
+          { field: "overallLoad", headerName: "Load", description: definitions.couplingLoad, type: "number", minWidth: 90 },
+          { field: "balanceScore", headerName: "Balance", description: definitions.couplingBalance, type: "number", minWidth: 100 },
+          { field: "dominantDimension", headerName: "Primary Dimension", description: definitions.couplingPrimaryDimension, minWidth: 170 },
           { field: "files", headerName: "Files", type: "number", minWidth: 90 },
           { field: "loc", headerName: "LOC", type: "number", minWidth: 100 },
           { field: "contributors", headerName: "Contributors", type: "number", minWidth: 120 },
           { field: "incomingDependencies", headerName: "Incoming", type: "number", minWidth: 110 },
           { field: "outgoingDependencies", headerName: "Outgoing", type: "number", minWidth: 110 },
-          { field: "temporalPartners", headerName: "Temporal Partners", type: "number", minWidth: 150 },
-          { field: "contributorOverlap", headerName: "Contributor Overlap", type: "number", minWidth: 160 },
-          { field: "staticCoupling", headerName: "Static", type: "number", minWidth: 100 },
-          { field: "temporalCoupling", headerName: "Temporal", type: "number", minWidth: 110 },
-          { field: "coordinationCoupling", headerName: "Coordination", type: "number", minWidth: 130 },
-          { field: "knowledgeRisk", headerName: "Knowledge", type: "number", minWidth: 110 },
+          { field: "temporalPartners", headerName: "Temporal Partners", description: definitions.temporalPartners, type: "number", minWidth: 150 },
+          { field: "contributorOverlap", headerName: "Contributor Overlap", description: definitions.contributorOverlap, type: "number", minWidth: 160 },
+          { field: "staticCoupling", headerName: "Static", description: definitions.couplingStatic, type: "number", minWidth: 100 },
+          { field: "temporalCoupling", headerName: "Temporal", description: definitions.couplingTemporal, type: "number", minWidth: 110 },
+          { field: "coordinationCoupling", headerName: "Coordination", description: definitions.couplingCoordination, type: "number", minWidth: 130 },
+          { field: "knowledgeRisk", headerName: "Knowledge", description: definitions.couplingKnowledge, type: "number", minWidth: 110 },
           { field: "explainability", headerName: "Why It Matters", type: "multiline", minWidth: 340 },
         ]}
       client:visible

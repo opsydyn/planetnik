@@ -40,3 +40,20 @@ export function formatReportDate(value: ReportDateValue, fallback = "—"): stri
   const normalized = normalizeReportDate(value)
   return normalized || fallback
 }
+
+const ANALYSED_DATE = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+})
+
+/**
+ * The day an analysis ran, as a reader would say it: "15 Dec 2026". Undefined
+ * when the report does not say, so a page shows no date rather than a wrong one.
+ */
+export function formatAnalysedDate(value: string | undefined): string | undefined {
+  if (value === undefined || value.trim() === "") return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : ANALYSED_DATE.format(date)
+}

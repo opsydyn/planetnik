@@ -1,12 +1,12 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import Breakdown from "../apps/breakdown/app";
-import HorizontalBar from "../apps/horizontalBar/app";
 import TechnologyIcon from "../components/icons/TechnologyIcon.astro";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
-import { getTechnologyIconData } from "../lib/iconography";
 
 const summary = await getEntry("analysis", "summary");
 const filesMain = await getCollection("filesMain");
@@ -49,11 +49,6 @@ function getMetric(id: string): number | null {
 
 const testVsMainPct = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
 
-const langBarData = extensions.map(([ext, stats]) => ({
-	label: `.${ext}`,
-	value: stats.loc,
-	icon: getTechnologyIconData(ext),
-}));
 ---
 
 <Dashboard title="Dashboard" projectName={projectName}>
@@ -86,7 +81,7 @@ const langBarData = extensions.map(([ext, stats]) => ({
     </div>
     <div class="card">
       <div class="card-value">{dupPercentage.toFixed(1)}%</div>
-      <div class="card-label">Duplication</div>
+      <div class="card-label"><Term label="Duplication" definition={definitions.duplication} /></div>
       <div class="card-detail">{dupLines.toLocaleString()} duplicated lines</div>
     </div>
     {testVsMainPct !== null && (
@@ -106,15 +101,6 @@ const langBarData = extensions.map(([ext, stats]) => ({
       valueLabel="LOC"
       description={chartHelp.home.languageMix}
     />
-      <div style="margin-top: 1rem;">
-        <HorizontalBar
-      title="Lines of code by language"
-      rows={langBarData}
-      valueLabel="LOC"
-      maxItems={10}
-      description={chartHelp.home.languageBars}
-    />
-      </div>
       <div class="language-table">
         <StaticReportTable ariaLabel="Dashboard language breakdown">
           <thead>

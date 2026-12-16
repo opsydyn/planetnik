@@ -1,4 +1,6 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Breakdown from "../apps/breakdown/app";
@@ -144,11 +146,11 @@ if (unassigned.length > 0) {
         </div>
         <div class="card card-failed">
           <div class="card-value">{singleOwnerComponents}</div>
-          <div class="card-label">Single-Owner Components</div>
+          <div class="card-label"><Term label="Single-Owner Components" definition={definitions.singleOwner} /></div>
         </div>
         <div class="card card-tolerant">
           <div class="card-value">{lowBackupComponents}</div>
-          <div class="card-label">Low-Backup Components</div>
+          <div class="card-label"><Term label="Low-Backup Components" definition={definitions.lowBackup} /></div>
         </div>
         <div class="card card-ok">
           <div class="card-value">{distributedComponents}</div>
