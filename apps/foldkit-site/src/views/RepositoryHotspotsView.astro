@@ -1,4 +1,5 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
@@ -8,6 +9,8 @@ import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
 
 interface MetricCard {
 	readonly label: string;
+	/** What the label means, shown beside it; from the glossary. */
+	readonly definition?: string | undefined;
 	readonly value: string;
 	readonly detail?: string | null;
 	readonly accentColor?: string;
@@ -89,7 +92,7 @@ const topItemsHelpText =
 			{cards.map((card) => (
 				<article class="stat-card" data-accent={card.accentColor ? "" : undefined} style={card.accentColor ? `--card-accent: ${card.accentColor}` : undefined}>
 					<div class="stat-value">{card.value}</div>
-					<div class="stat-label">{card.label}</div>
+					<div class="stat-label"><Term label={card.label} definition={card.definition} /></div>
 					{card.detail ? <div class="stat-detail">{card.detail}</div> : null}
 				</article>
 			))}

@@ -153,6 +153,30 @@ const sourceLabel = dataset.provenance.sourceUrl
 	</div>
 </div>
 
+
+<script>
+	// "Copy link" puts the snapshot's full address on the clipboard. Bundled
+	// scripts run once per page load, and the listener on the document survives
+	// the client router's page swaps.
+	document.addEventListener("click", async (event) => {
+		const target = event.target instanceof Element ? event.target.closest("[data-copy-link]") : null
+		if (!(target instanceof HTMLButtonElement)) return
+		const value = target.getAttribute("data-copy-link")
+		if (!value) return
+		const original = target.textContent
+		try {
+			if (!navigator.clipboard?.writeText) throw new Error("No clipboard")
+			await navigator.clipboard.writeText(new URL(value, window.location.href).href)
+			target.textContent = "Copied"
+		} catch {
+			target.textContent = "Copy failed"
+		}
+		window.setTimeout(() => {
+			target.textContent = original
+		}, 1600)
+	})
+</script>
+
 <style>
 	.dataset-preview-content {
 		display: grid;

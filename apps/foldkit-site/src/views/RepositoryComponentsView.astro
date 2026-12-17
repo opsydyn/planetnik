@@ -1,4 +1,5 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
 import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import Scatter from "../apps/scatter/app";
@@ -8,6 +9,8 @@ import DataGrid from "../apps/dataGrid/app";
 
 interface ComponentCard {
 	label: string;
+	/** What the label means, shown beside it; from the glossary. */
+	definition?: string | undefined;
 	value: string;
 	detail: string | null;
 	accentColor?: string;
@@ -94,7 +97,7 @@ const busFactorDataForChart: Array<{ x: number; y: number; label: string }> = Ar
 						<div class="card-value">
 							{card.value}
 						</div>
-						<div class="card-label">{card.label}</div>
+						<div class="card-label"><Term label={card.label} definition={card.definition} /></div>
 					</div>
 				))}
 			</div>

@@ -1,6 +1,6 @@
 ---
 import PortfolioTrendsPanel from "../../components/trends/PortfolioTrendsPanel.astro"
-import ExploreLayout from "../../layouts/ExploreLayout.astro"
+import Dashboard from "../../layouts/Dashboard.astro"
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource"
 import { readDatasetPortfolioTrends } from "@planetnik/report-data/lib/datasets/portfolioTrends"
 import { route } from "@planetnik/report-data/lib/route"
@@ -9,13 +9,8 @@ const { catalog, diagnostics } = loadDatasetCatalog()
 const trends = readDatasetPortfolioTrends({ catalog })
 ---
 
-<ExploreLayout title="Portfolio trends" description="Compare canonical v2 snapshot evidence across the Planetnik showcase.">
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }]} title="Portfolio trends" description="Compare canonical v2 snapshot evidence across the Planetnik showcase.">
   <div class="portfolio-trends-page">
-    <nav class="portfolio-breadcrumb" aria-label="Breadcrumb">
-      <a href={route("/explore")}>Explore datasets</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">Portfolio trends</span>
-    </nav>
 
     <section class="portfolio-hero" aria-labelledby="portfolio-title">
       <div>
@@ -43,7 +38,7 @@ const trends = readDatasetPortfolioTrends({ catalog })
       </details>
     ) : null}
   </div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
   .portfolio-trends-page {
@@ -51,25 +46,6 @@ const trends = readDatasetPortfolioTrends({ catalog })
     gap: 1.35rem;
     max-width: 78rem;
     margin: 0 auto;
-  }
-
-  .portfolio-breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    color: var(--color-text-muted);
-    font-size: 0.76rem;
-  }
-
-  .portfolio-breadcrumb a {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-  }
-
-  .portfolio-breadcrumb a:hover {
-    color: var(--color-accent-strong);
-    text-decoration: underline;
   }
 
   .portfolio-hero {

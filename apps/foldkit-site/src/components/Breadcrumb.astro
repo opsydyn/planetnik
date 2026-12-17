@@ -1,6 +1,7 @@
 ---
 import SharedBreadcrumb from "@planetnik/report-view-foldkit/shell/Breadcrumb";
 import type { BreadcrumbItem } from "@planetnik/report-view-foldkit/shell/Breadcrumb";
+import { breadcrumbTrail } from "@planetnik/report-view-foldkit/shell/breadcrumbTrail";
 import { getLandscapeRepositoryHref } from "@planetnik/report-data/lib/landscapeRoutes";
 import { route } from "@planetnik/report-data/lib/route";
 
@@ -11,14 +12,18 @@ interface Props {
 		repoKey: string;
 		repoName: string;
 	};
+	/** The crumbs that lead to this page, in place of the report's own. */
+	parents?: BreadcrumbItem[] | undefined;
 }
 
-const { title, reportMode, repoScope } = Astro.props;
+const { title, reportMode, repoScope, parents } = Astro.props;
 const isLandscape = reportMode === "landscape";
 
 const crumbs: BreadcrumbItem[] = [];
 
-if (isLandscape) {
+if (parents !== undefined) {
+	crumbs.push(...parents);
+} else if (isLandscape) {
 	crumbs.push({ label: "Landscape", href: route("/landscape") });
 
 	if (repoScope) {
@@ -35,7 +40,6 @@ if (isLandscape) {
 	crumbs.push({ label: "Dashboard", href: route("/") });
 }
 
-crumbs.push({ label: title });
 ---
 
-<SharedBreadcrumb items={crumbs} />
+<SharedBreadcrumb items={breadcrumbTrail(crumbs, title)} />

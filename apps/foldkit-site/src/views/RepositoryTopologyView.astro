@@ -35,7 +35,6 @@ type PeopleDep = { from: string; to: string; count: number; files: string[] };
 interface Props {
 	heading: string;
 	subtitle: string;
-	backHref?: string;
 	periods: Record<string, PeopleDep[]>;
 	impactPeriods: Record<string, ContributorImpactContributor[]>;
 	contributorHrefBase?: string | null;
@@ -45,7 +44,6 @@ interface Props {
 const {
 	heading,
 	subtitle,
-	backHref,
 	periods,
 	impactPeriods,
 	contributorHrefBase = null,
@@ -63,10 +61,7 @@ const contributorHrefs = contributorHrefBase
 ---
 
 <div>
-	{backHref ? (
-		<a class="back-link" href={backHref}>&larr; Back to {heading}</a>
-	) : null}
-	<h1>{heading} Topology</h1>
+	<h1>{heading}</h1>
 	<p class="subtitle">{subtitle}</p>
 	<TopologyGraph
 		client:load
@@ -78,18 +73,6 @@ const contributorHrefs = contributorHrefBase
 </div>
 
 <style>
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1rem;
-		color: var(--color-text-muted);
-		text-decoration: none;
-		font-size: 0.92rem;
-	}
-
-	.back-link:hover {
-		color: var(--color-accent);
-	}
-
 	.subtitle {
 		color: var(--color-text-muted);
 		margin-bottom: 1.5rem;

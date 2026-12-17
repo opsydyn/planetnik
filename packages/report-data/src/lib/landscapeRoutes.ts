@@ -5,8 +5,43 @@ function encodeRouteSegment(value: string): string {
   return encodeURIComponent(value).replace(/%/g, "$")
 }
 
+/**
+ * A repository's address reads the way its key does, `owner/repo`: each part of
+ * the key is encoded on its own and the slashes kept. The pages take it as a
+ * rest parameter, so a key with no owner stays one segment.
+ */
 export function getLandscapeRepoRouteParam(repoKey: string): string {
+  return repoKey.split("/").map(encodeRouteSegment).join("/")
+}
+
+/** Before the addresses were readable, the whole key was one encoded segment: `owner$2Frepo`. */
+function getLegacyLandscapeRepoRouteParam(repoKey: string): string {
   return encodeRouteSegment(repoKey)
+}
+
+/** Cloudflare reads at most this many rules with a wildcard from `_redirects`. */
+const MAX_WILDCARD_REDIRECTS = 100
+
+/**
+ * The `_redirects` rules that send each repository's old address, and every page
+ * under it, to the readable one with a permanent redirect. A key whose address
+ * has not changed needs none. Cloudflare wants the exact rules before the
+ * wildcard ones and reads at most 100 wildcards: past that, a repository keeps
+ * its exact rule, and is named in `dropped` so the build can say so.
+ */
+export function landscapeRepositoryRedirects(repoKeys: ReadonlyArray<string>): {
+  rules: string[]
+  dropped: string[]
+} {
+  const moved = [...repoKeys]
+    .sort((left, right) => left.localeCompare(right))
+    .filter((repoKey) => getLegacyLandscapeRepoRouteParam(repoKey) !== getLandscapeRepoRouteParam(repoKey))
+  const legacyHref = (repoKey: string) => route(`/landscape/repositories/${getLegacyLandscapeRepoRouteParam(repoKey)}`)
+  const exact = moved.map((repoKey) => `${legacyHref(repoKey)} ${getLandscapeRepositoryHref(repoKey)}/ 301`)
+  const wildcard = moved
+    .slice(0, MAX_WILDCARD_REDIRECTS)
+    .map((repoKey) => `${legacyHref(repoKey)}/* ${getLandscapeRepositoryHref(repoKey)}/:splat 301`)
+  return { rules: [...exact, ...wildcard], dropped: moved.slice(MAX_WILDCARD_REDIRECTS) }
 }
 
 export function getLandscapeRepositoryHref(repoKey: string): string {

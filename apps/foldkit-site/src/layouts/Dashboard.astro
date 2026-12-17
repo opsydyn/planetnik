@@ -14,6 +14,7 @@ import { Font, Image } from "astro:assets";
 import { getEntry } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import Breadcrumb from "../components/Breadcrumb.astro";
+import type { BreadcrumbItem } from "@planetnik/report-view-foldkit/shell/Breadcrumb";
 import IntelligencePanelLoader from "../components/intelligence/IntelligencePanelLoader.astro";
 import GlobalSearch from "../apps/globalSearch/app";
 import {
@@ -49,6 +50,14 @@ interface Props {
 		repoKey: string;
 		repoName: string;
 	};
+	/** The page's summary for search engines and link previews. */
+	description?: string;
+	/**
+	 * A catalogue page, Explore and the datasets under it: the crumbs that lead to
+	 * it, from Explore. The report's Analysed date is left off, because the page
+	 * shows frozen datasets, not this report.
+	 */
+	catalogueCrumbs?: BreadcrumbItem[];
 }
 
 interface NavItem {
@@ -70,7 +79,11 @@ const catalogueNavSections: NavSection[] =
 				{
 					label: "Catalogue",
 					iconName: "squares-four",
-					items: [{ href: route("/explore"), label: "Explore datasets" }],
+					items: [
+						{ href: route("/explore"), label: "Explore datasets" },
+						{ href: route("/datasets/trends"), label: "Portfolio trends" },
+						{ href: route("/datasets/actions"), label: "Portfolio actions" },
+					],
 				},
 			]
 		: [];
@@ -82,6 +95,8 @@ const {
 	projectName = reportContext?.data.title ?? "Planetnik",
 	repoScope,
 	canonicalPath,
+	description,
+	catalogueCrumbs,
 } = Astro.props;
 
 const singleRepoNavSections: NavSection[] = [
@@ -313,6 +328,7 @@ function isActiveLink(href: string): boolean {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <title>{title} — {projectName}</title>
+    {description !== undefined && <meta name="description" content={description} />}
     {canonicalPath !== undefined && <link rel="canonical" href={canonicalPath.endsWith("/") ? canonicalPath : `${canonicalPath}/`} />}
 		<Font cssVariable="--font-text" />
 		<Font cssVariable="--font-body" />
@@ -406,8 +422,8 @@ function isActiveLink(href: string): boolean {
 
     <main id="main" tabindex="-1" transition:animate="fade">
       <div class="page-context">
-        <Breadcrumb title={title} reportMode={reportMode} repoScope={repoScope} />
-        {analysedOn !== undefined && (
+        <Breadcrumb title={title} reportMode={reportMode} repoScope={repoScope} parents={catalogueCrumbs} />
+        {analysedOn !== undefined && catalogueCrumbs === undefined && (
           <p class="page-context__analysed">
             Analysed <time datetime={reportContext?.data.generatedAt}>{analysedOn}</time>
           </p>

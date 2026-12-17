@@ -1,6 +1,6 @@
 ---
 import type { DatasetDescriptor } from "@planetnik/common"
-import ExploreLayout from "../../../layouts/ExploreLayout.astro"
+import Dashboard from "../../../layouts/Dashboard.astro"
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource"
 import { getDatasetViewPath } from "@planetnik/report-data/lib/datasets/explore"
 import { normaliseEvidencePath, readDatasetReport } from "@planetnik/report-data/lib/datasets/reportReader"
@@ -51,15 +51,8 @@ const routeLabel = reportPath
   .join(" / ")
 ---
 
-<ExploreLayout title={`${dataset.title} Evidence`} description={`Evidence route ${routePath} for ${dataset.title}.`}>
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }, { label: dataset.title, href: route(`/datasets/${dataset.slug}`) }]} title={`${dataset.title} Evidence`} description={`Evidence route ${routePath} for ${dataset.title}.`}>
   <div class="dataset-evidence-page" data-dataset-report="evidence">
-    <nav class="evidence-breadcrumb" aria-label="Breadcrumb">
-      <a href={route("/explore")}>Explore datasets</a>
-      <span aria-hidden="true">/</span>
-      <a href={route(`/datasets/${dataset.slug}`)}>{dataset.title}</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{routePath}</span>
-    </nav>
 
     <header class="evidence-header">
       <div>
@@ -138,7 +131,7 @@ const routeLabel = reportPath
       </section>
     )}
   </div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
   .dataset-evidence-page {
@@ -148,21 +141,6 @@ const routeLabel = reportPath
     margin: 0 auto;
   }
 
-  .evidence-breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    color: var(--color-text-muted);
-    font-size: 0.74rem;
-  }
-
-  .evidence-breadcrumb a {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-  }
-
-  .evidence-breadcrumb a:hover,
   .evidence-empty a:hover {
     color: var(--color-accent-strong);
     text-decoration: underline;

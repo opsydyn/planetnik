@@ -28,6 +28,7 @@
     "./shell/SystemIcon": "./src/shell/SystemIcon.astro",
     "./shell/ThemeSwitcher": "./src/shell/ThemeSwitcher.astro",
     "./shell/Breadcrumb": "./src/shell/Breadcrumb.astro",
+    "./shell/breadcrumbTrail": "./src/shell/breadcrumbTrail.ts",
     "./shell/Term": "./src/shell/Term.astro",
     "./shell/glossary": "./src/shell/glossary.ts",
     "./shell/systemIconMarkup": "./src/shell/systemIconMarkup.ts",

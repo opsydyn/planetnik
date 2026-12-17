@@ -1,4 +1,5 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
 import type { Item as DistributionItem } from "@planetnik/report-view-foldkit/charts/distribution";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
@@ -7,6 +8,8 @@ import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
 
 interface MetricCard {
 	readonly label: string;
+	/** What the label means, shown beside it; from the glossary. */
+	readonly definition?: string | undefined;
 	readonly value: string;
 	readonly detail?: string | null;
 	readonly color?: string;
@@ -69,7 +72,7 @@ const goalsHelpText =
 			{cards.map((card) => (
 				<article class="stat-card">
 					<div class="stat-value" style={card.color ? `color: ${card.color}` : ""}>{card.value}</div>
-					<div class="stat-label">{card.label}</div>
+					<div class="stat-label"><Term label={card.label} definition={card.definition} /></div>
 					{card.detail ? <div class="stat-detail">{card.detail}</div> : null}
 				</article>
 			))}

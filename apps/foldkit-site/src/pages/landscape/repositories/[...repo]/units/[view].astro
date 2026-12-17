@@ -175,7 +175,7 @@ const complexityRows = sortedUnitsByComplexity.map((unit) => ({
 <Dashboard title={`${repoName} ${viewMeta.pageTitle}`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
 	<RepositoryUnitsView
 		view={props.view}
-		repoName={repoName}
+		heading={viewMeta.pageTitle}
 		viewLinks={viewLinks}
 		size={{
 			unitCount: sortedUnitsBySize.length,

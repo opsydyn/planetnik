@@ -65,7 +65,8 @@ type ChurnRow = {
 
 interface Props {
 	view: "size" | "age" | "churn" | "temporal";
-	repoName: string;
+	/** The page's own name: the repository's is in the breadcrumb. */
+	heading: string;
 	viewLinks: ViewLink[];
 	size?: {
 		fileCount: number;
@@ -99,7 +100,7 @@ interface Props {
 	};
 }
 
-const { view, repoName, viewLinks, size, age, churn, temporal } = Astro.props as Props;
+const { view, heading, viewLinks, size, age, churn, temporal } = Astro.props as Props;
 
 const donutAgeData = (age?.distribution ?? []).map((item) => ({
 	label: item.label,
@@ -109,7 +110,7 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 ---
 
 <div class="files-view">
-	<h1>{repoName}</h1>
+	<h1>{heading}</h1>
 
 	<nav class="view-tabs" aria-label="File views">
 		{viewLinks.map((link) => (
@@ -307,7 +308,7 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 
 	{view === "temporal" && temporal && (
 		<div class="view-content">
-			<p class="subtitle">Files that change together frequently inside {repoName}</p>
+			<p class="subtitle">Files that change together frequently</p>
 			{temporal.periods.length === 0 ? (
 				<div class="empty">
 					<p>No temporal dependency data available.</p>

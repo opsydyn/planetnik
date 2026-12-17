@@ -1,4 +1,5 @@
 ---
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import Dashboard from "../../../layouts/Dashboard.astro";
 import { getContributorContactAddress, getContributorDisplayName } from "@planetnik/report-data/lib/contributors";
@@ -163,7 +164,6 @@ const duplicationPercentage = repoSummary?.duplication?.percentage ?? null;
   <LandscapeRepositoryDashboardView
     heading={repository.data.name}
     subtitle={repository.data.description || repoSummary?.metadata?.description || "Repository drilldown within the current landscape analysis."}
-    backHref={route("/landscape/repositories")}
     cards={[
       { label: "Lines of Code", value: linesOfCode.toLocaleString() },
       { label: "Files", value: filesCount.toLocaleString() },
@@ -172,7 +172,7 @@ const duplicationPercentage = repoSummary?.duplication?.percentage ?? null;
       { label: "Commits (90d)", value: repository.data.commits90d.toLocaleString() },
       { label: "Latest Commit", value: repository.data.latestCommitDate || "Unknown" },
       ...(duplicationPercentage !== null
-        ? [{ label: "Duplication", value: `${duplicationPercentage.toFixed(1)}%` }]
+        ? [{ label: "Duplication", definition: definitions.duplication, value: `${duplicationPercentage.toFixed(1)}%` }]
         : []),
     ]}
     links={repoLinks.map((link) => ({

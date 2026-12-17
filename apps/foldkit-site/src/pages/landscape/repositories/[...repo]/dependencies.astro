@@ -95,8 +95,8 @@ const cards = [
 
 <Dashboard title={`${repoName} Dependencies`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
 	<RepositoryDependenciesView
-		heading={repoName}
-		subtitle={`Static component dependencies for ${repoName}.`}
+		heading="Dependencies"
+		subtitle={"Static dependencies between this repository's components."}
 		cards={cards}
 		sections={sections}
 	/>
