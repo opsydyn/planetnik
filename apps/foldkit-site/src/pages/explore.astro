@@ -2,7 +2,7 @@
 import type { DatasetDescriptor } from "@planetnik/common";
 import DatasetCard from "../components/datasets/DatasetCard.astro";
 import DatasetPreview from "../components/datasets/DatasetPreview.astro";
-import ExploreLayout from "../layouts/ExploreLayout.astro";
+import Dashboard from "../layouts/Dashboard.astro";
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource";
 import {
 	type ExploreAudience,
@@ -79,7 +79,7 @@ function datasetViewHref(dataset: DatasetDescriptor, view: "overview" | "code-ci
 }
 ---
 
-<ExploreLayout title="Explore codebases" description="Browse frozen, evidence-backed Planetnik snapshots.">
+<Dashboard catalogueCrumbs={[]} title="Explore codebases" description="Browse frozen, evidence-backed Planetnik snapshots.">
 	<div class="explore-page" data-explore-page>
 		<section class="explore-hero" aria-labelledby="explore-title">
 			<div class="explore-hero-copy">
@@ -472,7 +472,7 @@ function datasetViewHref(dataset: DatasetDescriptor, view: "overview" | "code-ci
 			if (initialPreview) openPreview(initialPreview, false)
 		})()
 	</script>
-</ExploreLayout>
+</Dashboard>
 
 <style>
 	.explore-page {
@@ -875,10 +875,6 @@ function datasetViewHref(dataset: DatasetDescriptor, view: "overview" | "code-ci
 	}
 
 	@media (max-width: 640px) {
-		.explore-main {
-			padding-top: 1.75rem;
-		}
-
 		.explore-page {
 			gap: 1.35rem;
 		}

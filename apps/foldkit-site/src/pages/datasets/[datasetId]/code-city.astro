@@ -8,7 +8,7 @@ import { parseCodeCityUrlState } from "@planetnik/report-view-foldkit/codeCity/a
 import { resolveCodeCityRouteState, type CodeCityRouteResolution, type CodeCityRouteState } from "@planetnik/report-view-foldkit/codeCity/routeState";
 import type { DatasetDescriptor } from "@planetnik/common"
 import DatasetReportHeader from "../../../components/datasets/DatasetReportHeader.astro"
-import ExploreLayout from "../../../layouts/ExploreLayout.astro"
+import Dashboard from "../../../layouts/Dashboard.astro"
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource"
 import { getDatasetViewPath } from "@planetnik/report-data/lib/datasets/explore"
 import {
@@ -67,7 +67,7 @@ const invalidMessage = pageState.tag === "invalid" ? pageState.message : ""
 const initialPresentationState = parseCodeCityUrlState(Astro.url)
 ---
 
-<ExploreLayout title={`${dataset.title} Code City`} description={`Code City for ${dataset.title}.`}>
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }, { label: dataset.title, href: route(`/datasets/${dataset.slug}`) }]} title={`${dataset.title} Code City`} description={`Code City for ${dataset.title}.`}>
   <div class="dataset-report-page" data-dataset-report="code-city">
     <DatasetReportHeader
       dataset={dataset}
@@ -134,7 +134,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url)
       </section>
     )}
   </div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
   .dataset-report-page {

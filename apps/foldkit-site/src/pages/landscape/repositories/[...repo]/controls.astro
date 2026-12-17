@@ -1,4 +1,5 @@
 ---
+import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryControlsView from "../../../../views/RepositoryControlsView.astro";
 import Dashboard from "../../../../layouts/Dashboard.astro";
@@ -121,7 +122,7 @@ const controlRows = [...controls]
 const cards = [
 	{ label: "Controls", value: controls.length.toLocaleString(), detail: null },
 	{ label: "Failed", value: statusCounts.failed.toLocaleString(), detail: null, color: "#dc2626" },
-	{ label: "Tolerant", value: statusCounts.tolerant.toLocaleString(), detail: null, color: "#d97706" },
+	{ label: "Tolerant", definition: definitions.tolerant, value: statusCounts.tolerant.toLocaleString(), detail: null, color: "#d97706" },
 	{ label: "OK", value: statusCounts.ok.toLocaleString(), detail: null, color: "#16a34a" },
 	...(statusCounts.ignored > 0 ? [{ label: "Ignored", value: statusCounts.ignored.toLocaleString(), detail: null }] : []),
 ];
@@ -129,8 +130,8 @@ const cards = [
 
 <Dashboard title={`${repoName} Goals & Controls`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
 	<RepositoryControlsView
-		heading={repoName}
-		subtitle={`Goals and controls analysis for ${repoName}.`}
+		heading="Goals & Controls"
+		subtitle={"How the code measures up to its goals and controls."}
 		cards={cards}
 		statusChartData={statusChartData}
 		statusChartColors={statusChartColors}

@@ -198,8 +198,8 @@ const viewGroups = sortedGroups.map(([group, items]) => ({
 
 <Dashboard title={`${repoName} Metrics`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
 	<RepositoryMetricsView
-		heading={repoName}
-		subtitle={`${metrics.length} metrics for ${repoName}`}
+		heading="Metrics"
+		subtitle={`${metrics.length} metrics.`}
 		cards={cards}
 		locBreakdown={locBreakdown}
 		mainLocByExtension={mainLocByExtension}

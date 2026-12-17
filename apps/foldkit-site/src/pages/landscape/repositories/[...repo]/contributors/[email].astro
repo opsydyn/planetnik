@@ -7,13 +7,7 @@ import {
 	getContributorMonthlyActivity,
 	getContributorRouteParam,
 } from "@planetnik/report-data/lib/contributors";
-import {
-	getLandscapeRepoRouteParam,
-	getLandscapeRepositoryContributorHref,
-	getLandscapeRepositoryHref,
-	readLandscapeRepoContributorDetailJson,
-	readLandscapeRepoJson,
-} from "@planetnik/report-data/lib/landscape";
+import { getLandscapeRepoRouteParam, getLandscapeRepositoryContributorHref, readLandscapeRepoContributorDetailJson, readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import { route } from "@planetnik/report-data/lib/route";
 interface RepoContributorDetail {
 	email: string;
@@ -147,7 +141,6 @@ const touchedFiles = [...contributor.files].sort(
 >
 	<RepositoryContributorDetailView
 		repoName={repoName}
-		backHref={getLandscapeRepositoryHref(repoKey)}
 		contributorName={contributorName}
 		email={contributor.email}
 		isActive={contributor.isActive}

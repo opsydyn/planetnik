@@ -2,12 +2,7 @@
 import { getCollection, getEntry } from "astro:content";
 import RepositoryTopologyView from "../../../../views/RepositoryTopologyView.astro";
 import Dashboard from "../../../../layouts/Dashboard.astro";
-import {
-	getLandscapeRepoRouteParam,
-	getLandscapeRepositoryContributorsHref,
-	getLandscapeRepositoryHref,
-	readLandscapeRepoJson,
-} from "@planetnik/report-data/lib/landscape";
+import { getLandscapeRepoRouteParam, getLandscapeRepositoryContributorsHref, readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import { route } from "@planetnik/report-data/lib/route";
 
 type PeopleDep = { from: string; to: string; count: number; files: string[] };
@@ -149,20 +144,20 @@ const repoName =
 ---
 
 <Dashboard
-  title={`${repoName} Topology`}
+  title={`${repoName} Team Topology`}
   projectName={projectName}
   repoScope={{ repoKey, repoName }}
 >
   {!hasData ? (
     <div class="empty">
+      <h1>Team Topology</h1>
       <p>No people dependency data available for this repository.</p>
       <p class="hint">Generate repository reports inside the landscape analysis root to enable repo-scoped topology.</p>
     </div>
   ) : (
     <RepositoryTopologyView
-      heading={repoName}
-      subtitle={`Contributors connected by shared file modifications inside ${repoName}.`}
-      backHref={getLandscapeRepositoryHref(repoKey)}
+      heading="Team Topology"
+      subtitle={"Contributors connected by the files they both change."}
       periods={periods}
       impactPeriods={availableImpactPeriods}
       contributorHrefBase={getLandscapeRepositoryContributorsHref(repoKey)}

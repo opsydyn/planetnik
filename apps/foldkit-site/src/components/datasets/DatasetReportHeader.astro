@@ -16,13 +16,6 @@ const snapshotDate = dataset.snapshot?.generatedAt.slice(0, 10)
 ---
 
 <div class="dataset-report-chrome">
-  <nav class="dataset-report-breadcrumb" aria-label="Breadcrumb">
-    <a href={route("/explore")}>Explore datasets</a>
-    <span aria-hidden="true">/</span>
-    <a href={route(`/datasets/${dataset.slug}`)}>{dataset.title}</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page">{activeView === "overview" ? "Overview" : activeView === "code-city" ? "Code City" : "Trends"}</span>
-  </nav>
 
   <header class="dataset-report-header">
     <div class="dataset-report-heading">
@@ -76,25 +69,6 @@ const snapshotDate = dataset.snapshot?.generatedAt.slice(0, 10)
   .dataset-report-chrome {
     display: grid;
     gap: 1rem;
-  }
-
-  .dataset-report-breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    color: var(--color-text-muted);
-    font-size: 0.74rem;
-  }
-
-  .dataset-report-breadcrumb a {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-  }
-
-  .dataset-report-breadcrumb a:hover {
-    color: var(--color-accent-strong);
-    text-decoration: underline;
   }
 
   .dataset-report-header {
@@ -202,7 +176,6 @@ const snapshotDate = dataset.snapshot?.generatedAt.slice(0, 10)
     opacity: 0.7;
   }
 
-  .dataset-report-breadcrumb a:focus-visible,
   .dataset-report-tabs a:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;

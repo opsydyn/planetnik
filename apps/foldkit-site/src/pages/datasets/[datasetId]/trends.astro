@@ -2,7 +2,7 @@
 import type { DatasetDescriptor } from "@planetnik/common"
 import DatasetReportHeader from "../../../components/datasets/DatasetReportHeader.astro"
 import SnapshotTrendsPanel from "../../../components/trends/SnapshotTrendsPanel.astro"
-import ExploreLayout from "../../../layouts/ExploreLayout.astro"
+import Dashboard from "../../../layouts/Dashboard.astro"
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource"
 import { getDatasetViewPath } from "@planetnik/report-data/lib/datasets/explore"
 import { readDatasetSnapshotHistory } from "@planetnik/report-data/lib/datasets/snapshotHistory"
@@ -32,7 +32,7 @@ const trendsHref = trendsPath ? route(trendsPath) : null
 const history = readDatasetSnapshotHistory(dataset.id)
 ---
 
-<ExploreLayout title={`${dataset.title} Trends`} description={`Longitudinal canonical evidence for ${dataset.title}.`}>
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }, { label: dataset.title, href: route(`/datasets/${dataset.slug}`) }]} title={`${dataset.title} Trends`} description={`Longitudinal canonical evidence for ${dataset.title}.`}>
   <div class="dataset-trends-page" data-dataset-report="trends" data-dataset-history={dataset.slug}>
     <DatasetReportHeader
       dataset={dataset}
@@ -65,7 +65,7 @@ const history = readDatasetSnapshotHistory(dataset.id)
 
     <SnapshotTrendsPanel result={history} />
   </div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
   .dataset-trends-page {

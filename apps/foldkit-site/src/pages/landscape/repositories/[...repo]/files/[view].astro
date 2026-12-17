@@ -216,7 +216,7 @@ const temporalPeriods =
 <Dashboard title={`${repoName} ${viewMeta.pageTitle}`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
 	<RepositoryFilesView
 		view={props.view}
-		repoName={repoName}
+		heading={viewMeta.pageTitle}
 		viewLinks={viewLinks}
 		size={{
 			fileCount: sortedFilesBySize.length,

@@ -1,7 +1,7 @@
 ---
 import type { DatasetDescriptor } from "@planetnik/common";
 import DatasetPreview from "../../../components/datasets/DatasetPreview.astro";
-import ExploreLayout from "../../../layouts/ExploreLayout.astro";
+import Dashboard from "../../../layouts/Dashboard.astro";
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource";
 import { getDatasetViewPath } from "@planetnik/report-data/lib/datasets/explore";
 import { route } from "@planetnik/report-data/lib/route";
@@ -28,13 +28,8 @@ const codeCityHref = codeCityPath ? route(codeCityPath) : null;
 const trendsHref = trendsPath ? route(trendsPath) : null;
 ---
 
-<ExploreLayout title={`${dataset.title} snapshot`} description={dataset.description}>
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }]} title={`${dataset.title} snapshot`} description={dataset.description}>
 	<div class="dataset-detail-page">
-		<nav class="detail-breadcrumb" aria-label="Breadcrumb">
-			<a href={route("/explore")}>Explore datasets</a>
-			<span aria-hidden="true">/</span>
-			<span aria-current="page">{dataset.title}</span>
-		</nav>
 
 		<section class="detail-hero" aria-labelledby="dataset-detail-title">
 			<div>
@@ -76,7 +71,7 @@ const trendsHref = trendsPath ? route(trendsPath) : null;
 			</aside>
 		</div>
 	</div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
 	.dataset-detail-page {
@@ -84,25 +79,6 @@ const trendsHref = trendsPath ? route(trendsPath) : null;
 		gap: 1.5rem;
 		max-width: 70rem;
 		margin: 0 auto;
-	}
-
-	.detail-breadcrumb {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		color: var(--color-text-muted);
-		font-size: 0.76rem;
-	}
-
-	.detail-breadcrumb a {
-		color: var(--color-text-secondary);
-		text-decoration: none;
-	}
-
-	.detail-breadcrumb a:hover {
-		color: var(--color-accent-strong);
-		text-decoration: underline;
 	}
 
 	.detail-hero {
@@ -252,7 +228,6 @@ const trendsHref = trendsPath ? route(trendsPath) : null;
 		text-decoration: underline;
 	}
 
-	.detail-breadcrumb a:focus-visible,
 	.detail-back-link:focus-visible,
 	.detail-view-action:focus-visible {
 		outline: 2px solid var(--color-accent);

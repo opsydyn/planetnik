@@ -32,7 +32,7 @@ type TouchedFile = {
 
 interface Props {
 	repoName: string;
-	backHref: string;
+	backHref?: string;
 	contributorName: string;
 	email: string;
 	isActive: boolean;
@@ -110,7 +110,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 ---
 
 <div class="contributor-detail">
-	<a class="back-link" href={backHref}>&larr; Back to {repoName}</a>
+	{backHref !== undefined && <a class="back-link" href={backHref}>&larr; Back to {repoName}</a>}
 
 	<header class="page-header">
 		<div>

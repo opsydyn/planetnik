@@ -1,4 +1,5 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import BigBallOfMud from "../apps/bigBallOfMud/app";
 import type { BalancedCouplingModel } from "@planetnik/report-data/lib/coupling/balancedCouplingModel";
@@ -11,6 +12,8 @@ import DataGrid from "../apps/dataGrid/app";
 
 interface CouplingCard {
 	label: string;
+	/** What the label means, shown beside it; from the glossary. */
+	definition?: string | undefined;
 	value: string;
 	detail: string | null;
 	accentColor?: string;
@@ -98,7 +101,7 @@ const searchHint = `Decomposition: ${decompositionKey}${temporalWindowLabel ? ` 
 						<div class="card-value">
 							{card.value}
 						</div>
-						<div class="card-label">{card.label}</div>
+						<div class="card-label"><Term label={card.label} definition={card.definition} /></div>
 						{card.detail && <div class="card-detail">{card.detail}</div>}
 					</div>
 				))}

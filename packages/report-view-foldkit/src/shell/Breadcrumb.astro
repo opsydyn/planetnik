@@ -1,8 +1,6 @@
 ---
-export interface BreadcrumbItem {
-	label: string;
-	href?: string;
-}
+import type { BreadcrumbItem } from "./breadcrumbTrail";
+export type { BreadcrumbItem };
 
 interface Props {
 	items: ReadonlyArray<BreadcrumbItem>;

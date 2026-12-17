@@ -50,7 +50,8 @@ type UnitComplexityRow = {
 
 interface Props {
 	view: "size" | "complexity";
-	repoName: string;
+	/** The page's own name: the repository's is in the breadcrumb. */
+	heading: string;
 	viewLinks: ViewLink[];
 	size?: {
 		unitCount: number;
@@ -67,11 +68,11 @@ interface Props {
 	};
 }
 
-const { view, repoName, viewLinks, size, complexity } = Astro.props as Props;
+const { view, heading, viewLinks, size, complexity } = Astro.props as Props;
 ---
 
 <div class="units-view">
-	<h1>{repoName}</h1>
+	<h1>{heading}</h1>
 
 	<nav class="view-tabs" aria-label="Unit views">
 		{viewLinks.map((link) => (

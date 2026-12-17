@@ -127,17 +127,17 @@ Landscape parity is implemented as a repo sub-shell, not a flat copy of the sing
 
 Example namespace:
 
-- `/landscape/repositories/[repo]`
-- `/landscape/repositories/[repo]/contributors`
-- `/landscape/repositories/[repo]/contributors/[email]`
-- `/landscape/repositories/[repo]/topology`
-- `/landscape/repositories/[repo]/files/[view]`
-- `/landscape/repositories/[repo]/units/[view]`
-- `/landscape/repositories/[repo]/metrics`
-- `/landscape/repositories/[repo]/duplication`
-- `/landscape/repositories/[repo]/hotspots`
-- `/landscape/repositories/[repo]/impact`
-- `/landscape/repositories/[repo]/controls`
+- `/landscape/repositories/[...repo]`
+- `/landscape/repositories/[...repo]/contributors`
+- `/landscape/repositories/[...repo]/contributors/[email]`
+- `/landscape/repositories/[...repo]/topology`
+- `/landscape/repositories/[...repo]/files/[view]`
+- `/landscape/repositories/[...repo]/units/[view]`
+- `/landscape/repositories/[...repo]/metrics`
+- `/landscape/repositories/[...repo]/duplication`
+- `/landscape/repositories/[...repo]/hotspots`
+- `/landscape/repositories/[...repo]/impact`
+- `/landscape/repositories/[...repo]/controls`
 
 ### Key Architectural Decision
 

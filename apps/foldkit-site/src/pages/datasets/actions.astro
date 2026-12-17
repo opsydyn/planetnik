@@ -1,6 +1,7 @@
 ---
 import PortfolioActionQueuePage from "../../components/datasets/PortfolioActionQueuePage.astro"
-import ExploreLayout from "../../layouts/ExploreLayout.astro"
+import Dashboard from "../../layouts/Dashboard.astro"
+import { route } from "@planetnik/report-data/lib/route"
 import {
   defaultActionQueueArtifactDirectory,
   loadActionQueueArtifactManifest,
@@ -22,8 +23,8 @@ const page =
 {page ? (
   <PortfolioActionQueuePage page={page} filters={filters} />
 ) : (
-  <ExploreLayout title="Portfolio actions" description="Portfolio action artifacts are unavailable for this build.">
-    <main class="action-artifacts-unavailable">
+  <Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }]} title="Portfolio actions" description="Portfolio action artifacts are unavailable for this build.">
+    <section class="action-artifacts-unavailable">
       <p class="eyebrow">Canonical JSON · static evidence</p>
       <h1>Portfolio actions.</h1>
       <p>
@@ -31,8 +32,8 @@ const page =
           ? "No materialized action queue page is available for the selected snapshot."
           : manifestResult.message}
       </p>
-    </main>
-  </ExploreLayout>
+    </section>
+  </Dashboard>
 )}
 
 <style>

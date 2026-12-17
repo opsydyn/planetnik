@@ -1,10 +1,13 @@
 ---
+import Term from "@planetnik/report-view-foldkit/shell/Term";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import DataGrid from "../apps/dataGrid/app";
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
 
 interface MetricCard {
 	readonly label: string;
+	/** What the label means, shown beside it; from the glossary. */
+	readonly definition?: string | undefined;
 	readonly value: string;
 	readonly detail?: string | null;
 }
@@ -63,7 +66,7 @@ const {
 	{cards.map((card) => (
 		<article class="stat-card">
 			<div class="stat-value">{card.value}</div>
-			<div class="stat-label">{card.label}</div>
+			<div class="stat-label"><Term label={card.label} definition={card.definition} /></div>
 			{card.detail ? <div class="stat-detail">{card.detail}</div> : null}
 		</article>
 	))}

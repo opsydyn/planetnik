@@ -55,7 +55,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 	{cityModel ? (
 		<>
 			<section class="code-city-state code-city-state--summary" aria-labelledby="code-city-state-title">
-				<h1 id="code-city-state-title">{repoName} Code City</h1>
+				<h1 id="code-city-state-title">Code City</h1>
 				<p>
 					{cityModel.coverage.counts.files.toLocaleString("en")} files in{" "}
 					{cityModel.coverage.counts.districts.toLocaleString("en")} components. Select a district or a building to see
@@ -87,7 +87,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		</section>
 	) : pageState.tag === "empty" ? (
 		<section class="code-city-state" aria-labelledby="code-city-state-title">
-			<h1 id="code-city-state-title">{repoName} has no buildings to map</h1>
+			<h1 id="code-city-state-title">This repository has no buildings to map</h1>
 			<p>
 				The repository's canonical v2 snapshot is valid but its <code>files_main</code> shard contains no files.
 			</p>

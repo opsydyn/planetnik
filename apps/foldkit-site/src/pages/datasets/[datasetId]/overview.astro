@@ -6,7 +6,7 @@ import Treemap from "../../../apps/treemap/app";
 import DatasetReportHeader from "../../../components/datasets/DatasetReportHeader.astro"
 import TechnologyIcon from "../../../components/icons/TechnologyIcon.astro"
 import StaticReportTable from "../../../components/tables/StaticReportTable.astro"
-import ExploreLayout from "../../../layouts/ExploreLayout.astro"
+import Dashboard from "../../../layouts/Dashboard.astro"
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp"
 import { loadDatasetCatalog } from "@planetnik/report-data/lib/datasets/catalogSource"
 import { getDatasetViewPath } from "@planetnik/report-data/lib/datasets/explore"
@@ -127,7 +127,7 @@ const testChartData = testRows.map((row) => ({ label: `.${row.extension}`, value
 const reportError = report.tag === "ready" ? null : report.message
 ---
 
-<ExploreLayout title={`${dataset.title} Overview`} description={`Canonical Overview for ${dataset.title}.`}>
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }, { label: dataset.title, href: route(`/datasets/${dataset.slug}`) }]} title={`${dataset.title} Overview`} description={`Canonical Overview for ${dataset.title}.`}>
   <div class="dataset-report-page" data-dataset-report="overview">
     <DatasetReportHeader
       dataset={dataset}
@@ -276,7 +276,7 @@ const reportError = report.tag === "ready" ? null : report.message
       </section>
     )}
   </div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
   .dataset-report-page {

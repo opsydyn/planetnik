@@ -1,5 +1,5 @@
 ---
-import ExploreLayout from "../../layouts/ExploreLayout.astro"
+import Dashboard from "../../layouts/Dashboard.astro"
 import PortfolioActionQueuePanel from "./PortfolioActionQueuePanel.astro"
 import { actionQueuePagePath } from "@planetnik/report-data/lib/datasets/actionQueuePage"
 import type { ActionQueueArtifactPage } from "@planetnik/report-data/lib/datasets/actionQueueArtifactRoutes"
@@ -16,15 +16,8 @@ const pagePath = actionQueuePagePath(page.params)
 const jsonPath = `${pagePath}.json`
 ---
 
-<ExploreLayout title="Portfolio actions" description="Portfolio actions grounded in canonical JSON evidence, with exact snapshot provenance across repositories.">
+<Dashboard catalogueCrumbs={[{ label: "Explore", href: route("/explore") }]} title="Portfolio actions" description="Portfolio actions grounded in canonical JSON evidence, with exact snapshot provenance across repositories.">
   <div class="portfolio-actions-page" data-portfolio-actions-page>
-    <nav class="portfolio-breadcrumb" aria-label="Breadcrumb">
-      <a href={route("/explore")}>Explore datasets</a>
-      <span aria-hidden="true">/</span>
-      <a href={route("/datasets/actions")}>Portfolio actions</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{page.params.window} · page {page.params.page}</span>
-    </nav>
     <header class="portfolio-hero">
       <div>
         <p class="portfolio-eyebrow">Canonical JSON · static evidence</p>
@@ -38,7 +31,7 @@ const jsonPath = `${pagePath}.json`
     </header>
     <PortfolioActionQueuePanel page={page} filters={filters} />
   </div>
-</ExploreLayout>
+</Dashboard>
 
 <style>
 .portfolio-actions-page {
@@ -46,18 +39,6 @@ const jsonPath = `${pagePath}.json`
   gap: 1.35rem;
   max-width: 78rem;
   margin: 0 auto;
-}
-.portfolio-breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  color: var(--color-text-muted);
-  font-size: 0.76rem;
-}
-.portfolio-breadcrumb a {
-  color: var(--color-text-secondary);
-  text-decoration: none;
 }
 .portfolio-hero {
   display: flex;
