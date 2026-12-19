@@ -747,6 +747,55 @@ A new Tree-sitter language must have:
 Tree-sitter provides syntax and error recovery. It does not provide project
 semantics, macro expansion, type resolution, or whole-program symbols.
 
+## Candidate — Verification view (TLA-ts)
+
+**Status: Candidate, not a commitment.** Raised 2026-12-19. Promote it into a
+phase only after the discovery questions below are answered.
+
+### Idea
+
+Add a view that shows which parts of a repository are formally verified, and
+what the checker found. [TLA-ts](https://github.com/aidenybai/tla-ts) transpiles
+TypeScript or JavaScript into TLA+ and model checks it with a TypeScript
+reimplementation of TLC (and TLAPM for proofs). It reports invariant and
+temporal-property violations with the steps that cause them. It also checks
+plain `.tla` specs.
+
+### Why it fits
+
+Planetnik already says where risk sits (hotspots, coupling, churn, ownership).
+A verification view would add the other side: which of those risky areas carry
+checked models, and which models fail. That fits the decision-support goal
+better than another standalone chart.
+
+### What it could show
+
+- per repository: each model found (`*.tla.ts`, `*.tla` with its `.cfg`), its
+  result (pass, violation, error), distinct states explored and check time
+- for a violation: the counterexample trace as readable steps
+- overlap with hotspots: risky files with no model, and modelled files that
+  changed since their last check
+- in landscape mode: verification coverage across repositories
+
+### Constraints and open questions
+
+- Coverage is narrow. TLA-ts reads TypeScript and JavaScript only, and only
+  code shaped as state plus exported actions and checks. Most application code
+  will not check as written, so the view mainly reports models a team chose to
+  write. It must not imply that unmodelled code is unverified-and-unsafe.
+- Checking runs at analysis time in the CLI, never in the static site, which
+  keeps the static product free of the runtime (see Goal). Results land in a
+  canonical JSON output beside the other report data.
+- Model checking can take long or explode in state count: the analysis needs a
+  time and state budget per model, and must record a stopped check as
+  incomplete, not as a pass.
+- Runtime fit is unverified: TLA-ts targets Node (its toolchain names Node 26);
+  check whether it runs under Bun or needs a Node subprocess.
+- Licence: the README says MIT but GitHub does not detect a licence file;
+  confirm before adding the dependency.
+- Discovery: how often do real Planetnik datasets contain TLA+ specs or
+  checkable models? If rarely, start as an opt-in analysis step.
+
 ## Now, next, and later
 
 | Horizon | Work |
@@ -776,6 +825,7 @@ semantics, macro expansion, type resolution, or whole-program symbols.
 | Later | Phase 4 hosted acknowledgement/status overlay |
 | Later | Phase 5: hosted snapshot ingestion and grounded semantic retrieval |
 | Later | Phase 6: demand-led parser expansion |
+| Candidate | Verification view: show TLA-ts model-checking results beside the risk views (discovery first) |
 
 Phase 1.5 is delivered as a repo-scoped static foundation; its remaining
 interaction matrix, landscape aggregation, and hosted integration stay as
