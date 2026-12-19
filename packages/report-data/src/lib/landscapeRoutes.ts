@@ -44,6 +44,51 @@ export function landscapeRepositoryRedirects(repoKeys: ReadonlyArray<string>): {
   return { rules: [...exact, ...wildcard], dropped: moved.slice(MAX_WILDCARD_REDIRECTS) }
 }
 
+/**
+ * A landscape build still writes the single-repository report's pages, with nothing in them. Each
+ * sends the reader to the landscape's page of the same kind: its own version where it has one, the
+ * list of repositories for a page every repository has, and the landscape dashboard for the rest.
+ * A new page of the single-repository report belongs here too.
+ */
+const LANDSCAPE_PAGE_FOR_SINGLE_REPOSITORY_PAGE: Readonly<Record<string, string>> = {
+  "/overview": "/landscape",
+  "/metrics": "/landscape/repositories",
+  "/components": "/landscape/repositories",
+  "/code-city": "/landscape/repositories",
+  "/coupling": "/landscape/repositories",
+  "/dependencies": "/landscape/repositories",
+  "/duplication": "/landscape/repositories",
+  "/files/size": "/landscape/repositories",
+  "/files/age": "/landscape/repositories",
+  "/files/churn": "/landscape/repositories",
+  "/files/temporal": "/landscape/repositories",
+  "/units/size": "/landscape/repositories",
+  "/units/complexity": "/landscape/repositories",
+  "/units/complexity-ssr": "/landscape/repositories",
+  "/contributors": "/landscape/contributors",
+  "/commits": "/landscape/repositories",
+  "/topology": "/landscape/topology",
+  "/hotspots": "/landscape/repositories",
+  "/impact": "/landscape/repositories",
+  "/concerns": "/landscape",
+  "/findings": "/landscape",
+  "/controls": "/landscape/repositories",
+  "/trends": "/landscape",
+}
+
+/**
+ * The `_redirects` rules for a landscape build's single-repository pages. They are temporary,
+ * because the same address is a real page in a single-repository build, and static, so they go
+ * before any wildcard rule. Each address is listed with and without its trailing slash, so
+ * neither depends on how Cloudflare matches the slash.
+ */
+export function singleRepositoryPageRedirects(): string[] {
+  return Object.entries(LANDSCAPE_PAGE_FOR_SINGLE_REPOSITORY_PAGE).flatMap(([page, landscapePage]) => {
+    const to = `${route(landscapePage)}/`
+    return [`${route(page)} ${to} 302`, `${route(page)}/ ${to} 302`]
+  })
+}
+
 export function getLandscapeRepositoryHref(repoKey: string): string {
   return route(`/landscape/repositories/${getLandscapeRepoRouteParam(repoKey)}`)
 }
