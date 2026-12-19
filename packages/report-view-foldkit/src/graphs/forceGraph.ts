@@ -219,19 +219,33 @@ const LABEL_CHAR_PX = 7
 const LABEL_HEIGHT = 18
 const LABEL_GAP_PX = 4
 
+export type LabelPlacement = Readonly<{
+  side: "left" | "right"
+  /** Where the text is anchored: its start when it sits right of the node, its end when left. */
+  x: number
+  box: Readonly<{ left: number; right: number; top: number; bottom: number }>
+}>
+
 /**
- * A label's box in layout units. Labels keep their size on screen, so a graph
- * drawn at `labelScale` screen pixels per unit gives each label 1/labelScale
- * units per pixel: smaller drawings fit fewer labels, zooming in fits more.
+ * Where a node's label goes, in layout units. Labels keep their size on screen,
+ * so a graph drawn at `labelScale` screen pixels per unit gives each label
+ * 1/labelScale units per pixel: smaller drawings fit fewer labels, zooming in
+ * fits more. A label sits right of its node, or left of it when the right
+ * would run further off the graph's `width`, as it does near the right edge
+ * of a graph drawn small.
  */
-const labelBox = (node: PlacedNode, labelScale: number) => {
-  const left = node.x + node.radius + LABEL_GAP_PX / labelScale
-  return {
-    left,
-    right: left + (node.label.length * LABEL_CHAR_PX) / labelScale,
-    top: node.y - LABEL_HEIGHT / 2 / labelScale,
-    bottom: node.y + LABEL_HEIGHT / 2 / labelScale,
-  }
+export const labelPlacement = (node: PlacedNode, labelScale: number, width: number): LabelPlacement => {
+  const gap = LABEL_GAP_PX / labelScale
+  const textWidth = (node.label.length * LABEL_CHAR_PX) / labelScale
+  const top = node.y - LABEL_HEIGHT / 2 / labelScale
+  const bottom = node.y + LABEL_HEIGHT / 2 / labelScale
+  const rightStart = node.x + node.radius + gap
+  const leftEnd = node.x - node.radius - gap
+  const rightOverflow = rightStart + textWidth - width
+  const leftOverflow = textWidth - leftEnd
+  return rightOverflow > 0 && leftOverflow < rightOverflow
+    ? { side: "left", x: leftEnd, box: { left: leftEnd - textWidth, right: leftEnd, top, bottom } }
+    : { side: "right", x: rightStart, box: { left: rightStart, right: rightStart + textWidth, top, bottom } }
 }
 
 /**
@@ -239,23 +253,27 @@ const labelBox = (node: PlacedNode, labelScale: number) => {
  * a bigger node's label, as sigma thinned its labels by density. A small graph
  * may label every node that fits; a larger one, at most the biggest few. The
  * node under the pointer or keyboard focus is always labelled. `labelScale` is
- * how many screen pixels a layout unit takes, zoom included.
+ * how many screen pixels a layout unit takes, zoom included; a label's overlap
+ * is checked on whichever side of its node `labelPlacement` puts it, and a
+ * label too long for either side is left out rather than cut off at the edge.
  */
 export const labelledIds = (
   nodes: ReadonlyArray<PlacedNode>,
   hoveredId: string | undefined,
   labelScale = 1,
+  width = CARD_WIDTH,
 ): ReadonlySet<string> => {
   const limit = nodes.length <= LABEL_ALL_UP_TO ? nodes.length : LABELLED_IN_LARGE
-  const placed: Array<ReturnType<typeof labelBox>> = []
+  const placed: Array<LabelPlacement["box"]> = []
   const chosen = new Set<string>()
   for (const node of nodes.toSorted((a, b) => b.size - a.size || a.id.localeCompare(b.id))) {
     if (chosen.size >= limit) break
-    const box = labelBox(node, labelScale)
+    const { box } = labelPlacement(node, labelScale, width)
+    const fits = box.left >= 0 && box.right <= width
     const overlaps = placed.some(
       (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom,
     )
-    if (overlaps) continue
+    if (!fits || overlaps) continue
     placed.push(box)
     chosen.add(node.id)
   }
@@ -329,7 +347,7 @@ export const ForceGraph = Html.component({
     const hovered = Option.getOrUndefined(model.hovered)
     // Labels sit inside the zoomed group, so their size on screen is the drawing's scale times the zoom.
     const labelScale = model.drawnScale * model.scale
-    const labelled = labelledIds(layout.nodes, hovered?.kind === "node" ? hovered.id : undefined, labelScale)
+    const labelled = labelledIds(layout.nodes, hovered?.kind === "node" ? hovered.id : undefined, labelScale, width)
 
     const edgeMarks = layout.edges.map((edge) => {
       const source = byId.get(edge.source)!
@@ -376,21 +394,23 @@ export const ForceGraph = Html.component({
 
     const labels = layout.nodes
       .filter((node) => labelled.has(node.id))
-      .map((node) =>
-        h
+      .map((node) => {
+        const placement = labelPlacement(node, labelScale, width)
+        return h
           .el("text")
           .attrs({
-            x: String(node.x + node.radius + LABEL_GAP_PX / labelScale),
+            x: String(placement.x),
             y: String(node.y),
             "dominant-baseline": "central",
+            "text-anchor": placement.side === "left" ? "end" : undefined,
             class:
               hovered?.kind === "node" && hovered.id === node.id
                 ? "chart-force__label is-hovered"
                 : "chart-force__label",
             "aria-hidden": "true",
           })
-          .children(node.label),
-      )
+          .children(node.label)
+      })
 
     const hoveredText = (): { title: string; detail: string } | undefined => {
       if (hovered === undefined) return undefined

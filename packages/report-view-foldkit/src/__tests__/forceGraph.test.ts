@@ -8,6 +8,7 @@ import {
   ForceGraph,
   initialModel,
   labelledIds,
+  labelPlacement,
   layoutGraph,
   Message,
   update,
@@ -105,6 +106,44 @@ describe("force graph layout", () => {
     const rows = [at("upper", 16, 100, 100), at("lower", 12, 100, 130)]
     expect([...labelledIds(rows, undefined)].toSorted()).toEqual(["lower", "upper"])
     expect([...labelledIds(rows, undefined, 0.5)]).toEqual(["upper"])
+  })
+
+  test("puts a label on its node's left when the right would run off the graph", () => {
+    const at = (id: string, x: number) => ({
+      ...node(id, 10),
+      label: "../coupling/bigBallOfMud.ts",
+      x,
+      y: 100,
+      radius: 3,
+    })
+    // Drawn a third of its layout size, as on a phone, a 27-character label takes 27 × 7 / 0.34 = 556 units.
+    const nearEdge = labelPlacement(at("edge", 600), 0.34, 902)
+    expect(nearEdge.side).toBe("left")
+    expect(nearEdge.box.right).toBeLessThan(600 - 3)
+    expect(nearEdge.box.left).toBeGreaterThanOrEqual(0)
+    expect(labelPlacement(at("roomy", 100), 0.34, 902).side).toBe("right")
+    // At full size the same label fits on the right.
+    expect(labelPlacement(at("edge", 600), 1, 902).side).toBe("right")
+  })
+
+  test("leaves out a label that fits on neither side of its node, unless the pointer is on it", () => {
+    const middle = { ...node("middle", 10), label: "../code-city/CodeCityInspector.ts", x: 450, y: 100, radius: 3 }
+    // 33 characters at a third of full size take 33 × 7 / 0.34 = 679 units: more than either side's 450.
+    expect(labelledIds([middle], undefined, 0.34, 902).size).toBe(0)
+    expect(labelledIds([middle], "middle", 0.34, 902).has("middle")).toBe(true)
+    expect(labelledIds([middle], undefined, 1, 902).has("middle")).toBe(true)
+  })
+
+  test("checks a turned label's overlap where it is drawn, on the left", () => {
+    const at = (id: string, size: number, x: number) => ({
+      ...node(id, size),
+      label: "x".repeat(20),
+      x,
+      y: 100,
+      radius: 3,
+    })
+    // "right" sits near the edge, so its label turns left, over where "left"'s label is drawn.
+    expect([...labelledIds([at("left", 16, 700), at("right", 12, 880)], undefined, 1, 902)]).toEqual(["left"])
   })
 
   test("drops an overlapping label in a small graph too", () => {
