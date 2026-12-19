@@ -130,8 +130,21 @@ const lead = leadPeriod ? topologyLead(topologyCounts(leadPeriod.connections)) :
     transition: border-color 0.15s, box-shadow 0.15s;
   }
 
-  :global(.topo-period-btn:hover) {
+  :global(.topo-period-btn:hover:not(:disabled)) {
     border-color: var(--color-accent);
+  }
+
+  /* A period with no links is off: it would open an empty graph. */
+  :global(.topo-period-btn:disabled) {
+    border-style: dashed;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  :global(.topo-period-btn:disabled .topo-period-count) {
+    background: transparent;
+    color: inherit;
   }
 
   :global(.topo-period-count) {
@@ -150,6 +163,11 @@ const lead = leadPeriod ? topologyLead(topologyCounts(leadPeriod.connections)) :
     box-shadow: inset 0 0 0 1px var(--color-accent);
   }
 
+  /* The cards' columns follow the explorer's own width, which the sidebar narrows, rather than the window's. */
+  :global(.topo-explorer) {
+    container-type: inline-size;
+  }
+
   :global(.topo-cards) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,29 +179,31 @@ const lead = leadPeriod ? topologyLead(topologyCounts(leadPeriod.connections)) :
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    padding: 1.1rem 1.2rem;
+    padding: 1rem 1.1rem;
     min-width: 0;
-    overflow: hidden;
   }
 
+  /* A card's value and label wrap rather than lose their ends: the most connected person's name is often long. */
   :global(.topo-card-value) {
     font-size: clamp(1.1rem, 3.5vw, 1.9rem);
     font-weight: 700;
     color: var(--color-accent);
     line-height: 1.15;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* A name is set smaller than a number, so a long one wraps onto fewer lines. */
+  :global(.topo-card-value--name) {
+    font-size: 1.1rem;
+    line-height: 1.3;
   }
 
   :global(.topo-card-label) {
     margin-top: 0.45rem;
     color: var(--color-text-muted);
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   :global(.topo-section) {
@@ -246,7 +266,8 @@ const lead = leadPeriod ? topologyLead(topologyCounts(leadPeriod.connections)) :
     font-variant-numeric: tabular-nums;
   }
 
-  @media (min-width: 720px) {
+  /* Four across once each card fits its longest label word, CONTRIBUTORS, on one line. */
+  @container (min-width: 38rem) {
     :global(.topo-cards) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

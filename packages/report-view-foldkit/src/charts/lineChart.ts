@@ -180,25 +180,28 @@ export const LineChart = Html.component({
           marks: dots,
         }),
         legend,
-        h.table
+        h.div
           .class("chart-data-table")
-          .attr("data-chart-table", "true")
           .children(
-            h.caption.children(title),
-            h.thead.children(
-              h.tr.children(
-                h.th.attr("scope", "col").children(xLabel ?? "Label"),
-                ...series.map((line) => h.th.attr("scope", "col").children(line.name)),
-              ),
-            ),
-            h.tbody.children(
-              ...labels.map((label) =>
-                h.tr.children(
-                  h.th.attr("scope", "row").children(label),
-                  ...series.map((line) => h.td.children(valueAt(line, label))),
+            h.table
+              .attr("data-chart-table", "true")
+              .children(
+                h.caption.children(title),
+                h.thead.children(
+                  h.tr.children(
+                    h.th.attr("scope", "col").children(xLabel ?? "Label"),
+                    ...series.map((line) => h.th.attr("scope", "col").children(line.name)),
+                  ),
+                ),
+                h.tbody.children(
+                  ...labels.map((label) =>
+                    h.tr.children(
+                      h.th.attr("scope", "row").children(label),
+                      ...series.map((line) => h.td.children(valueAt(line, label))),
+                    ),
+                  ),
                 ),
               ),
-            ),
           ),
       )
   },

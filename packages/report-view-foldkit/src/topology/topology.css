@@ -39,11 +39,10 @@
   color: var(--color-text);
 }
 
+/* A name wraps rather than lose its end. */
 .topology-card__value--name {
-  overflow: hidden;
   font-size: 1.05rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .topology-card__label {
@@ -250,11 +249,9 @@
 }
 
 .topology-panel__name {
-  overflow: hidden;
   font-size: 1.15rem;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .topology-panel__email {

@@ -71,7 +71,9 @@
  * The data table behind every chart. It carries the same values as the graphic
  * for screen readers and for anyone who needs the numbers rather than the
  * shape, so it is positioned off-screen rather than hidden: `display: none`
- * would take it out of the accessibility tree too.
+ * would take it out of the accessibility tree too. The class goes on a div
+ * around the table, not on the table: a table grows to fit its rows whatever
+ * size it is given, so a long one stretched the page with blank space.
  */
 .chart-data-table {
   position: absolute;
@@ -335,20 +337,21 @@
   stroke: var(--chart-text);
 }
 
+/* --label-scale is how many screen pixels a layout unit takes, so labels stay 12px on screen at any width or zoom. */
 .chart-force__label {
   fill: var(--chart-text);
   font-family: Inter, system-ui, sans-serif;
-  font-size: 12px;
+  font-size: calc(12px / var(--label-scale, 1));
   font-weight: 600;
   paint-order: stroke;
   stroke: var(--chart-card);
-  stroke-width: 3px;
+  stroke-width: calc(3px / var(--label-scale, 1));
   stroke-linejoin: round;
   pointer-events: none;
 }
 
 .chart-force__label.is-hovered {
-  font-size: 13px;
+  font-size: calc(13px / var(--label-scale, 1));
 }
 
 .chart-force__controls {

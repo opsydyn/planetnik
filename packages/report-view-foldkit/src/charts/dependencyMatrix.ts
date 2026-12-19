@@ -192,27 +192,30 @@ export const DependencyMatrix = Html.component({
           ),
       ),
       readout,
-      h.table
+      h.div
         .class("chart-data-table")
-        .attr("data-chart-table", "true")
         .children(
-          h.caption.children(title),
-          h.thead.children(
-            h.tr.children(
-              h.th.attr("scope", "col").children("From"),
-              h.th.attr("scope", "col").children("To"),
-              h.th.attr("scope", "col").children("Dependencies"),
-            ),
-          ),
-          h.tbody.children(
-            ...links.map((link) =>
-              h.tr.children(
-                h.th.attr("scope", "row").children(link.from),
-                h.td.children(link.to),
-                h.td.children(link.count.toLocaleString()),
+          h.table
+            .attr("data-chart-table", "true")
+            .children(
+              h.caption.children(title),
+              h.thead.children(
+                h.tr.children(
+                  h.th.attr("scope", "col").children("From"),
+                  h.th.attr("scope", "col").children("To"),
+                  h.th.attr("scope", "col").children("Dependencies"),
+                ),
+              ),
+              h.tbody.children(
+                ...links.map((link) =>
+                  h.tr.children(
+                    h.th.attr("scope", "row").children(link.from),
+                    h.td.children(link.to),
+                    h.td.children(link.count.toLocaleString()),
+                  ),
+                ),
               ),
             ),
-          ),
         ),
     )
   },

@@ -100,6 +100,13 @@ describe("force graph layout", () => {
     expect([...labelled]).toEqual(["upper"])
   })
 
+  test("fits fewer labels when the graph is drawn smaller, since a label keeps its size on screen", () => {
+    const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: 3 })
+    const rows = [at("upper", 16, 100, 100), at("lower", 12, 100, 130)]
+    expect([...labelledIds(rows, undefined)].toSorted()).toEqual(["lower", "upper"])
+    expect([...labelledIds(rows, undefined, 0.5)]).toEqual(["upper"])
+  })
+
   test("drops an overlapping label in a small graph too", () => {
     const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: size * 0.6 })
     const labelled = labelledIds([at("big", 16, 100, 100), at("near", 12, 104, 104), at("far", 8, 600, 300)], undefined)
@@ -137,6 +144,20 @@ describe("force graph interaction", () => {
   })
 })
 
+describe("force graph, drawn smaller than its layout", () => {
+  test("pans by the distance dragged on screen, however small the graph is drawn", () => {
+    const halfSize = update(initialModel, Message.MeasuredScale({ scale: 0.5 }))
+    const held = update(halfSize, Message.PressedCanvas({ x: 10, y: 10 }))
+    const moved = update(held, Message.MovedPointer({ x: 30, y: 15 }))
+    expect([moved.panX, moved.panY]).toEqual([40, 10])
+  })
+
+  test("keeps its zoom and pan when it is measured again", () => {
+    const zoomed = update(update(initialModel, Message.ClickedZoomIn()), Message.MeasuredScale({ scale: 0.75 }))
+    expect([zoomed.scale, zoomed.drawnScale]).toEqual([1.5, 0.75])
+  })
+})
+
 describe("force graph, server-rendered", () => {
   test("draws each node and link and counts them under the graph", async () => {
     const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
@@ -151,6 +172,16 @@ describe("force graph, server-rendered", () => {
     const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges, maxEdges: 2 }))
     expect(html).toContain("5 nodes · 5 links · strongest 2 links drawn of 5<")
     expect(html.match(/<line /g)).toHaveLength(2)
+  })
+
+  test("draws labels at full size until the graph is measured in the browser", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
+    expect(html).toContain('style="--label-scale:1"')
+  })
+
+  test("hides its data table in a box that cannot grow, since a table stretches to fit its rows", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
+    expect(html).toContain('<div class="chart-data-table"><table data-chart-table="true"><caption>')
   })
 
   test("opens a node's linked record", async () => {

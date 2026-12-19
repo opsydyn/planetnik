@@ -413,18 +413,24 @@ main:focus {
 	justify-content: space-between;
 }
 
+/* The logo is a small mark beside the project name, so the navigation starts near the top. */
 .nav-header-content {
 	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-width: 0;
 }
 
 .nav-logo-link {
 	display: block;
+	flex: none;
 	text-decoration: none;
 }
 
 .nav-logo {
-	max-width: 140px;
-	height: auto;
+	width: 48px;
+	height: 48px;
 	display: block;
 }
 
@@ -456,10 +462,11 @@ main:focus {
 }
 
 .nav-header .project-name {
+	min-width: 0;
 	font-size: 0.75rem;
 	color: var(--color-sidebar-text);
-	margin-top: 0.35rem;
 	line-height: 1.4;
+	overflow-wrap: anywhere;
 }
 
 .nav-header .project-separator {
@@ -602,10 +609,6 @@ main h1 + .lead-insight {
 
 	.nav-close {
 		display: none;
-	}
-
-	.nav-logo {
-		max-width: 180px;
 	}
 
 	.sidebar-toggle {

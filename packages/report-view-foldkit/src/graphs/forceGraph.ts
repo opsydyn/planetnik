@@ -14,8 +14,8 @@
  */
 
 import { runForceLayout } from "@opsydyn/foldkit-viz/simulation"
-import { Option, Schema } from "effect"
-import { UiSchema } from "effect/ui"
+import { Effect, Option, Queue, Schema, Stream } from "effect"
+import { Mount, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 
 import { CARD_WIDTH } from "../scaffold/layout.js"
@@ -76,6 +76,7 @@ export const Message = UiSchema.TaggedEnum({
   PressedCanvas: { x: Schema.Number, y: Schema.Number },
   MovedPointer: { x: Schema.Number, y: Schema.Number },
   ReleasedCanvas: {},
+  MeasuredScale: { scale: Schema.Number },
 })
 export type Message = typeof Message.Type
 
@@ -88,6 +89,8 @@ export const Model = Schema.Struct({
   panY: Schema.Number,
   /** Where the last drag step was, while the canvas is held. */
   dragFrom: Schema.Option(Schema.Struct({ x: Schema.Number, y: Schema.Number })),
+  /** Screen pixels per layout unit, as the browser draws the graph: 1 until it is measured. */
+  drawnScale: Schema.Number,
 })
 export type Model = typeof Model.Type
 
@@ -97,6 +100,7 @@ export const initialModel: Model = {
   panX: 0,
   panY: 0,
   dragFrom: Option.none(),
+  drawnScale: 1,
 }
 
 const clampScale = (scale: number): number => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
@@ -113,14 +117,16 @@ export const update = (model: Model, message: Message): Model =>
     MovedPointer: ({ x, y }) =>
       Option.match(model.dragFrom, {
         onNone: () => model,
+        // The pointer moves in screen pixels; the pan is in layout units.
         onSome: (from) => ({
           ...model,
-          panX: model.panX + (x - from.x),
-          panY: model.panY + (y - from.y),
+          panX: model.panX + (x - from.x) / model.drawnScale,
+          panY: model.panY + (y - from.y) / model.drawnScale,
           dragFrom: Option.some({ x, y }),
         }),
       }),
     ReleasedCanvas: () => ({ ...model, dragFrom: Option.none() }),
+    MeasuredScale: ({ scale }) => ({ ...model, drawnScale: scale }),
   })
 
 export type PlacedNode = ForceGraphNode & { readonly x: number; readonly y: number; readonly radius: number }
@@ -208,30 +214,44 @@ const cachedLayout = (props: Props, width: number, height: number): GraphLayout 
   return layout
 }
 
-// A label's box: the 12px font's average character width, and its 15px line plus a gap.
+// A label's box on screen: the 12px font's average character width, and its 15px line plus a gap.
 const LABEL_CHAR_PX = 7
 const LABEL_HEIGHT = 18
+const LABEL_GAP_PX = 4
 
-const labelBox = (node: PlacedNode) => ({
-  left: node.x + node.radius + 4,
-  right: node.x + node.radius + 4 + node.label.length * LABEL_CHAR_PX,
-  top: node.y - LABEL_HEIGHT / 2,
-  bottom: node.y + LABEL_HEIGHT / 2,
-})
+/**
+ * A label's box in layout units. Labels keep their size on screen, so a graph
+ * drawn at `labelScale` screen pixels per unit gives each label 1/labelScale
+ * units per pixel: smaller drawings fit fewer labels, zooming in fits more.
+ */
+const labelBox = (node: PlacedNode, labelScale: number) => {
+  const left = node.x + node.radius + LABEL_GAP_PX / labelScale
+  return {
+    left,
+    right: left + (node.label.length * LABEL_CHAR_PX) / labelScale,
+    top: node.y - LABEL_HEIGHT / 2 / labelScale,
+    bottom: node.y + LABEL_HEIGHT / 2 / labelScale,
+  }
+}
 
 /**
  * Which nodes carry a label: biggest first, each only if it does not overlap
  * a bigger node's label, as sigma thinned its labels by density. A small graph
  * may label every node that fits; a larger one, at most the biggest few. The
- * node under the pointer or keyboard focus is always labelled.
+ * node under the pointer or keyboard focus is always labelled. `labelScale` is
+ * how many screen pixels a layout unit takes, zoom included.
  */
-export const labelledIds = (nodes: ReadonlyArray<PlacedNode>, hoveredId: string | undefined): ReadonlySet<string> => {
+export const labelledIds = (
+  nodes: ReadonlyArray<PlacedNode>,
+  hoveredId: string | undefined,
+  labelScale = 1,
+): ReadonlySet<string> => {
   const limit = nodes.length <= LABEL_ALL_UP_TO ? nodes.length : LABELLED_IN_LARGE
   const placed: Array<ReturnType<typeof labelBox>> = []
   const chosen = new Set<string>()
   for (const node of nodes.toSorted((a, b) => b.size - a.size || a.id.localeCompare(b.id))) {
     if (chosen.size >= limit) break
-    const box = labelBox(node)
+    const box = labelBox(node, labelScale)
     const overlaps = placed.some(
       (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom,
     )
@@ -244,6 +264,42 @@ export const labelledIds = (nodes: ReadonlyArray<PlacedNode>, hoveredId: string 
 }
 
 const plural = (count: number, word: string): string => `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`
+
+/**
+ * Measures how big the browser draws the graph. The SVG fits its layout into
+ * the canvas keeping its shape, so the scale is the smaller of the canvas's
+ * width and height over the layout's. It reports again whenever the canvas
+ * changes size, so labels and dragging keep their size on screen at any width.
+ */
+const DrawnScale = Mount.makeStream(
+  "ForceGraphDrawnScale",
+  { args: { width: Schema.Number, height: Schema.Number } },
+  (canvas: HTMLElement, args, changes) =>
+    Stream.callback<Message>((queue) =>
+      Effect.gen(function* () {
+        let layout = args
+        const measure = () => {
+          const { clientWidth, clientHeight } = canvas
+          if (clientWidth > 0 && clientHeight > 0) {
+            const scale = Math.min(clientWidth / layout.width, clientHeight / layout.height)
+            Queue.offerUnsafe(queue, Message.MeasuredScale({ scale }))
+          }
+        }
+        measure()
+        if (typeof ResizeObserver !== "undefined") {
+          const observer = new ResizeObserver(measure)
+          observer.observe(canvas)
+          yield* Effect.addFinalizer(() => Effect.sync(() => observer.disconnect()))
+        }
+        yield* Stream.runForEach(changes, (next) =>
+          Effect.sync(() => {
+            layout = next
+            measure()
+          }),
+        ).pipe(Effect.forkScoped)
+      }),
+    ),
+)
 
 export const ForceGraph = Html.component({
   name: "ForceGraph",
@@ -271,7 +327,9 @@ export const ForceGraph = Html.component({
     const layout = cachedLayout(props, width, graphHeight)
     const byId = new Map(layout.nodes.map((node) => [node.id, node]))
     const hovered = Option.getOrUndefined(model.hovered)
-    const labelled = labelledIds(layout.nodes, hovered?.kind === "node" ? hovered.id : undefined)
+    // Labels sit inside the zoomed group, so their size on screen is the drawing's scale times the zoom.
+    const labelScale = model.drawnScale * model.scale
+    const labelled = labelledIds(layout.nodes, hovered?.kind === "node" ? hovered.id : undefined, labelScale)
 
     const edgeMarks = layout.edges.map((edge) => {
       const source = byId.get(edge.source)!
@@ -322,7 +380,7 @@ export const ForceGraph = Html.component({
         h
           .el("text")
           .attrs({
-            x: String(node.x + node.radius + 4),
+            x: String(node.x + node.radius + LABEL_GAP_PX / labelScale),
             y: String(node.y),
             "dominant-baseline": "central",
             class:
@@ -366,6 +424,7 @@ export const ForceGraph = Html.component({
         h.div
           .class("chart-force__canvas")
           .attr("style", `height:${graphHeight}px`)
+          .onMount(DrawnScale({ width, height: graphHeight }))
           .children(
             h.svg
               .attrs({
@@ -388,7 +447,11 @@ export const ForceGraph = Html.component({
                   : h.el("desc").children(props.description),
                 h
                   .el("g")
-                  .attr("transform", transform)
+                  .attrs({
+                    transform,
+                    // The labels' CSS divides their 12px by this, so they keep that size on screen.
+                    style: `--label-scale:${Math.round(labelScale * 10000) / 10000}`,
+                  })
                   .children(...edgeMarks, ...nodeMarks, ...labels),
               ),
             h.div
@@ -422,27 +485,30 @@ export const ForceGraph = Html.component({
               ),
             h.div.class("chart-force__hint").children("Force-directed"),
           ),
-        h.table
+        h.div
           .class("chart-data-table")
-          .attr("data-chart-table", "true")
           .children(
-            h.caption.children(title),
-            h.thead.children(
-              h.tr.children(
-                h.th.attr("scope", "col").children("From"),
-                h.th.attr("scope", "col").children("To"),
-                h.th.attr("scope", "col").children("Link"),
-              ),
-            ),
-            h.tbody.children(
-              ...layout.edges.map((edge) =>
-                h.tr.children(
-                  h.th.attr("scope", "row").children(byId.get(edge.source)!.label),
-                  h.td.children(byId.get(edge.target)!.label),
-                  h.td.children(edge.label),
+            h.table
+              .attr("data-chart-table", "true")
+              .children(
+                h.caption.children(title),
+                h.thead.children(
+                  h.tr.children(
+                    h.th.attr("scope", "col").children("From"),
+                    h.th.attr("scope", "col").children("To"),
+                    h.th.attr("scope", "col").children("Link"),
+                  ),
+                ),
+                h.tbody.children(
+                  ...layout.edges.map((edge) =>
+                    h.tr.children(
+                      h.th.attr("scope", "row").children(byId.get(edge.source)!.label),
+                      h.td.children(byId.get(edge.target)!.label),
+                      h.td.children(edge.label),
+                    ),
+                  ),
                 ),
               ),
-            ),
           ),
       )
   },

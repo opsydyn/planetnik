@@ -67,27 +67,31 @@ export const update = (_selected: Model, message: Message): Model =>
 
 const count = (value: number): string => value.toLocaleString("en-US")
 
+/** The period to open with: the first with any links, so the page does not open on an empty graph. */
+const firstWithLinks = (sections: ReadonlyArray<Section>): Section | undefined =>
+  sections.find((section) => section.connectionCount > 0) ?? sections[0]
+
 export const LandscapeTopologyExplorer = Html.component({
   name: "LandscapeTopologyExplorer",
   props: Props,
   model: Model,
   message: Message,
 }).make({
-  init: ($) => $.props.sections[0]?.periodKey ?? "all_time",
+  init: ($) => firstWithLinks($.props.sections)?.periodKey ?? "all_time",
   update: ($, message) => update($.model, message),
   view: (h, selectedKey) => {
     const { sections, helpText } = h.props
-    const selected = sections.find((section) => section.periodKey === selectedKey) ?? sections[0]
+    const selected = sections.find((section) => section.periodKey === selectedKey) ?? firstWithLinks(sections)
 
     if (selected === undefined) {
       return h.div.class("topo-empty").children(h.p.children("No landscape topology data was exported."))
     }
 
     const { period } = selected
-    const card = (value: string, label: string) =>
+    const card = (value: string, label: string, valueClass = "topo-card-value") =>
       h.div
         .class("topo-card")
-        .children(h.div.class("topo-card-value").children(value), h.div.class("topo-card-label").children(label))
+        .children(h.div.class(valueClass).children(value), h.div.class("topo-card-label").children(label))
 
     const footerNote = selected.isTrimmed
       ? `Showing the strongest ${count(selected.visibleCount)} of ${count(period.connectionCount)} cross-repository contributor links in ${period.periodLabel}.`
@@ -98,8 +102,12 @@ export const LandscapeTopologyExplorer = Html.component({
         ...sections.map((section) =>
           h.button
             .class(section.periodKey === selected.periodKey ? "topo-period-btn active" : "topo-period-btn")
-            .attr("type", "button")
-            .attr("aria-pressed", section.periodKey === selected.periodKey ? "true" : "false")
+            .attrs({
+              type: "button",
+              "aria-pressed": section.periodKey === selected.periodKey ? "true" : "false",
+              // A period with no links would open an empty graph; its count still says why it is off.
+              disabled: section.connectionCount === 0 && section.periodKey !== selected.periodKey ? "" : undefined,
+            })
             .on("click", Message.SelectedPeriod({ periodKey: section.periodKey }))
             .children(section.periodLabel, h.span.class("topo-period-count").children(count(section.connectionCount))),
         ),
@@ -110,7 +118,11 @@ export const LandscapeTopologyExplorer = Html.component({
           card(count(period.contributorCount), "Contributors"),
           card(count(period.connectionCount), "Connections"),
           card(period.cMean.toFixed(1), "Mean Coordination"),
-          card(period.mostConnectedContributor?.displayName ?? "—", "Most Connected"),
+          card(
+            period.mostConnectedContributor?.displayName ?? "—",
+            "Most Connected",
+            "topo-card-value topo-card-value--name",
+          ),
         ),
       h.section.class("topo-section").children(
         h.h3.children("Collaboration Graph"),

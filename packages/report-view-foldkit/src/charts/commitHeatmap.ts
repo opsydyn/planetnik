@@ -141,22 +141,25 @@ export const CommitHeatmap = Html.component({
             h.span.children("More"),
           ),
       ),
-      h.table
+      h.div
         .class("chart-data-table")
-        .attr("data-chart-table", "true")
         .children(
-          h.caption.children(title),
-          h.thead.children(
-            h.tr.children(h.th.attr("scope", "col").children("Day"), h.th.attr("scope", "col").children("Commits")),
-          ),
-          h.tbody.children(
-            ...activeDays.map((bin) =>
-              h.tr.children(
-                h.th.attr("scope", "row").children(bin.date),
-                h.td.children(bin.commits.toLocaleString("en")),
+          h.table
+            .attr("data-chart-table", "true")
+            .children(
+              h.caption.children(title),
+              h.thead.children(
+                h.tr.children(h.th.attr("scope", "col").children("Day"), h.th.attr("scope", "col").children("Commits")),
+              ),
+              h.tbody.children(
+                ...activeDays.map((bin) =>
+                  h.tr.children(
+                    h.th.attr("scope", "row").children(bin.date),
+                    h.td.children(bin.commits.toLocaleString("en")),
+                  ),
+                ),
               ),
             ),
-          ),
         ),
     )
   },

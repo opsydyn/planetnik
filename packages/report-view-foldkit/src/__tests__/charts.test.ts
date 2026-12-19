@@ -157,7 +157,7 @@ describe("scatter plot, server-rendered", () => {
 
     expect(html).toContain('tabindex="-1"')
     expect(html).not.toContain('tabindex="0"')
-    expect(html).toContain('data-chart-table="true"')
+    expect(html).toContain('<div class="chart-data-table"><table data-chart-table="true">')
     expect(html).toContain(">u79<")
   })
 
