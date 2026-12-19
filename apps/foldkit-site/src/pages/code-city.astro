@@ -157,9 +157,24 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url);
 		color: var(--color-text-muted);
 	}
 
+	/* Above the city, plain text: the city is the page. */
 	.code-city-state--summary {
 		display: grid;
-		gap: 0.25rem;
+		gap: 0.2rem;
+		max-width: none;
+		margin-bottom: 0.75rem;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	.code-city-state--summary h1 {
+		margin: 0;
+	}
+
+	.code-city-state--summary p {
+		margin: 0;
+		font-size: 0.875rem;
 	}
 
 	.code-city-state--summary a {
