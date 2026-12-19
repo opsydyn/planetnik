@@ -28,6 +28,26 @@ describe("formatAnalysedDate", () => {
     expect(formatAnalysedDate("2026-01-03T23:59:59.000Z")).toBe("3 Jan 2026")
   })
 
+  test("names each month the same way on every runtime, as en-GB writes it", () => {
+    const months = Array.from({ length: 12 }, (_, index) =>
+      formatAnalysedDate(`2024-${String(index + 1).padStart(2, "0")}-26T12:00:00Z`),
+    )
+    expect(months).toEqual([
+      "26 Jan 2024",
+      "26 Feb 2024",
+      "26 Mar 2024",
+      "26 Apr 2024",
+      "26 May 2024",
+      "26 Jun 2024",
+      "26 Jul 2024",
+      "26 Aug 2024",
+      "26 Sept 2024",
+      "26 Oct 2024",
+      "26 Nov 2024",
+      "26 Dec 2024",
+    ])
+  })
+
   test("gives nothing for a missing or unreadable date, so the page says nothing rather than something wrong", () => {
     expect(formatAnalysedDate(undefined)).toBeUndefined()
     expect(formatAnalysedDate("")).toBeUndefined()

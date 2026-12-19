@@ -41,19 +41,20 @@ export function formatReportDate(value: ReportDateValue, fallback = "—"): stri
   return normalized || fallback
 }
 
-const ANALYSED_DATE = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-})
+/**
+ * en-GB's short month names, written out because Intl takes them from the
+ * runtime's locale data: Node and Bun on Linux say "Sept", Bun on macOS "Sep".
+ */
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"] as const
 
 /**
- * The day an analysis ran, as a reader would say it: "15 Dec 2026". Undefined
- * when the report does not say, so a page shows no date rather than a wrong one.
+ * The day an analysis ran, as a reader would say it: "15 Dec 2026", in UTC.
+ * Undefined when the report does not say, so a page shows no date rather than
+ * a wrong one.
  */
 export function formatAnalysedDate(value: string | undefined): string | undefined {
   if (value === undefined || value.trim() === "") return undefined
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? undefined : ANALYSED_DATE.format(date)
+  if (Number.isNaN(date.getTime())) return undefined
+  return `${date.getUTCDate()} ${SHORT_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
 }

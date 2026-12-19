@@ -242,7 +242,7 @@ describe("commitsLead", () => {
   test("says when the last commit was in a quiet repository", () => {
     expect(
       commitsLead({ totalCommits: 4, contributors: 1, commits30d: 0, commits90d: 0, latestCommitDate: "2024-09-26" }),
-    ).toBe("No commits since 26 Sep 2024. 4 commits by 1 contributor in all.")
+    ).toBe("No commits since 26 Sept 2024. 4 commits by 1 contributor in all.")
   })
 
   test("says when there is no history", () => {
