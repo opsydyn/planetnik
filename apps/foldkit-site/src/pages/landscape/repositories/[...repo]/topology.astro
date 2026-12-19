@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import RepositoryTopologyView from "../../../../views/RepositoryTopologyView.astro";
+import { topologyCounts, topologyLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { getLandscapeRepoRouteParam, getLandscapeRepositoryContributorsHref, readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import { route } from "@planetnik/report-data/lib/route";
@@ -141,12 +142,14 @@ const repoName =
 	repoSummary?.metadata?.name ||
 	repoKey.split("/").at(-1) ||
 	repoKey;
+const lead = topologyLead(topologyCounts(periods["All Time"] ?? Object.values(periods)[0] ?? []));
 ---
 
 <Dashboard
   title={`${repoName} Team Topology`}
   projectName={projectName}
   repoScope={{ repoKey, repoName }}
+  description={lead}
 >
   {!hasData ? (
     <div class="empty">
@@ -157,6 +160,7 @@ const repoName =
   ) : (
     <RepositoryTopologyView
       heading="Team Topology"
+      lead={lead}
       subtitle={"Contributors connected by the files they both change."}
       periods={periods}
       impactPeriods={availableImpactPeriods}

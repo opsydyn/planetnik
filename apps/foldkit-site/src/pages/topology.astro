@@ -1,5 +1,7 @@
 ---
 import { getEntry } from "astro:content";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { topologyCounts, topologyLead } from "@planetnik/report-data/lib/insights/repository";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import TopologyGraph from "../apps/topologyGraph/app";
@@ -135,11 +137,14 @@ const contributorHrefs = Object.fromEntries(
 		getContributorHref(email, { source: "topology" }),
 	]),
 );
+
+const lead = topologyLead(topologyCounts(availablePeriods["All Time"] ?? Object.values(availablePeriods)[0] ?? []));
 ---
 
-<Dashboard title="Team Topology" projectName={projectName}>
+<Dashboard title="Team Topology" projectName={projectName} description={lead}>
   <h1>Team Topology</h1>
   <p class="subtitle">Contributors connected by shared file modifications</p>
+  <LeadInsight text={lead} />
 
   {!hasData ? (
     <div class="empty">

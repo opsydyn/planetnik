@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from "astro:content";
 import RepositoryContributorDetailView from "../../../../../views/RepositoryContributorDetailView.astro";
 import Dashboard from "../../../../../layouts/Dashboard.astro";
+import { contributorDetailLead } from "@planetnik/report-data/lib/insights/repository";
 import {
 	getContributorDisplayName,
 	getContributorMonthlyActivity,
@@ -132,16 +133,27 @@ const collaborators = contributor.collaborators.map((entry) => ({
 const touchedFiles = [...contributor.files].sort(
 	(a, b) => b.commits - a.commits || a.relativePath.localeCompare(b.relativePath),
 );
+
+const lead = contributorDetailLead({
+	commits: contributor.commitsCount,
+	activeDays: contributor.dailyActivity.length,
+	firstCommitDate: contributor.firstCommitDate,
+	latestCommitDate: contributor.latestCommitDate,
+	commits30d: contributor.commitsCount30Days,
+	commits90d: contributor.commitsCount90Days,
+});
 ---
 
 <Dashboard
 	title={contributorName}
 	projectName={projectName}
 	repoScope={{ repoKey, repoName }}
+	description={lead}
 >
 	<RepositoryContributorDetailView
 		repoName={repoName}
 		contributorName={contributorName}
+		lead={lead}
 		email={contributor.email}
 		isActive={contributor.isActive}
 		isRookie={contributor.isRookie}

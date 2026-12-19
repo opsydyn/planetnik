@@ -1,5 +1,6 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
@@ -67,6 +68,8 @@ interface Props {
 	view: "size" | "age" | "churn" | "temporal";
 	/** The page's own name: the repository's is in the breadcrumb. */
 	heading: string;
+	/** The view's lead insight, said under its tabs. */
+	lead?: string | undefined;
 	viewLinks: ViewLink[];
 	size?: {
 		fileCount: number;
@@ -100,7 +103,7 @@ interface Props {
 	};
 }
 
-const { view, heading, viewLinks, size, age, churn, temporal } = Astro.props as Props;
+const { view, heading, lead, viewLinks, size, age, churn, temporal } = Astro.props as Props;
 
 const donutAgeData = (age?.distribution ?? []).map((item) => ({
 	label: item.label,
@@ -127,6 +130,7 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 	{view === "size" && size && (
 		<div class="view-content">
 			<p class="subtitle">{size.fileCount.toLocaleString()} files, {size.totalLoc.toLocaleString()} total lines of code</p>
+			<LeadInsight text={lead} />
 			<section class="section">
 				<h3>Size Distribution</h3>
 				<Distribution
@@ -163,20 +167,21 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 
 	{view === "age" && age && (
 		<div class="view-content">
+			<LeadInsight text={lead} />
 			<div class="cards">
-				{age.ageInDays !== null && (
+				{age.ageInDays !== null && age.ageInDays > 0 && (
 					<div class="card">
 						<div class="card-value">{age.ageInDays.toLocaleString()}</div>
 						<div class="card-label">Age (Days)</div>
 					</div>
 				)}
-				{age.activeDays !== null && (
+				{age.activeDays !== null && age.activeDays > 0 && (
 					<div class="card">
 						<div class="card-value">{age.activeDays.toLocaleString()}</div>
 						<div class="card-label">Active Days</div>
 					</div>
 				)}
-				{age.weeks !== null && (
+				{age.weeks !== null && age.weeks > 0 && (
 					<div class="card">
 						<div class="card-value">{age.weeks.toLocaleString()}</div>
 						<div class="card-label">Weeks</div>
@@ -221,20 +226,21 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 
 	{view === "churn" && churn && (
 		<div class="view-content">
+			<LeadInsight text={lead} />
 			<div class="cards">
-				{churn.activeDays !== null && (
+				{churn.activeDays !== null && churn.activeDays > 0 && (
 					<div class="card">
 						<div class="card-value">{churn.activeDays.toLocaleString()}</div>
 						<div class="card-label">Active Days</div>
 					</div>
 				)}
-				{churn.weeks !== null && (
+				{churn.weeks !== null && churn.weeks > 0 && (
 					<div class="card">
 						<div class="card-value">{churn.weeks.toLocaleString()}</div>
 						<div class="card-label">Weeks Span</div>
 					</div>
 				)}
-				{churn.estimatedWorkingDays !== null && (
+				{churn.estimatedWorkingDays !== null && churn.estimatedWorkingDays > 0 && (
 					<div class="card">
 						<div class="card-value">{churn.estimatedWorkingDays.toLocaleString()}</div>
 						<div class="card-label"><Term label="Est. Working Days" definition={definitions.workingDays} /></div>
@@ -309,6 +315,7 @@ const donutAgeData = (age?.distribution ?? []).map((item) => ({
 	{view === "temporal" && temporal && (
 		<div class="view-content">
 			<p class="subtitle">Files that change together frequently</p>
+			<LeadInsight text={lead} />
 			{temporal.periods.length === 0 ? (
 				<div class="empty">
 					<p>No temporal dependency data available.</p>

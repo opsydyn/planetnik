@@ -3,6 +3,8 @@ import { getCollection, getEntry } from "astro:content";
 import HorizontalBar from "../../../apps/horizontalBar/app";
 import DataGrid from "../../../apps/dataGrid/app";
 import Dashboard from "../../../layouts/Dashboard.astro";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { portfolioContributorLead } from "@planetnik/report-data/lib/insights/landscape";
 import {
 	getContributorDisplayName,
 	getContributorRouteParam,
@@ -74,9 +76,20 @@ const repositoryRows = sortedRepositories.map((repository) => ({
 	commits90d: repository.commits90Days,
 	latestCommitDate: repository.latestCommitDate,
 }));
+
+const lead = portfolioContributorLead({
+	commits: contributor.data.commitsCount,
+	commits30d: contributor.data.commits30d,
+	commits90d: contributor.data.commits90d,
+	latestCommitDate: contributor.data.latestCommitDate,
+	repositories: contributor.data.repositories.map((repository) => ({
+		name: repository.name,
+		commits: repository.commitsCount,
+	})),
+});
 ---
 
-<Dashboard title={contributorName} projectName={projectName}>
+<Dashboard title={contributorName} projectName={projectName} description={lead}>
   <a class="back-link" href={route("/landscape/contributors")}>&larr; Back to landscape contributors</a>
 
   <header class="page-header">
@@ -91,28 +104,35 @@ const repositoryRows = sortedRepositories.map((repository) => ({
       <span class="badge">{contributor.data.isBot ? "bot" : "human"}</span>
     </div>
   </header>
+  <LeadInsight text={lead} />
 
   <section class="stats-grid">
     <article class="stat-card">
       <div class="stat-value">{contributor.data.commitsCount.toLocaleString()}</div>
       <div class="stat-label">All-Time Commits</div>
     </article>
-    <article class="stat-card">
-      <div class="stat-value">{contributor.data.commits30d.toLocaleString()}</div>
-      <div class="stat-label">Commits (30d)</div>
-    </article>
-    <article class="stat-card">
-      <div class="stat-value">{contributor.data.commits90d.toLocaleString()}</div>
-      <div class="stat-label">Commits (90d)</div>
-    </article>
+    {contributor.data.commits30d > 0 && (
+      <article class="stat-card">
+        <div class="stat-value">{contributor.data.commits30d.toLocaleString()}</div>
+        <div class="stat-label">Commits (30d)</div>
+      </article>
+    )}
+    {contributor.data.commits90d > 0 && (
+      <article class="stat-card">
+        <div class="stat-value">{contributor.data.commits90d.toLocaleString()}</div>
+        <div class="stat-label">Commits (90d)</div>
+      </article>
+    )}
     <article class="stat-card">
       <div class="stat-value">{contributor.data.repositoryCount.toLocaleString()}</div>
       <div class="stat-label">Repositories</div>
     </article>
-    <article class="stat-card">
-      <div class="stat-value">{contributor.data.latestCommitDate || "Unknown"}</div>
-      <div class="stat-label">Latest Commit</div>
-    </article>
+    {contributor.data.latestCommitDate && (
+      <article class="stat-card">
+        <div class="stat-value">{contributor.data.latestCommitDate}</div>
+        <div class="stat-label">Latest Commit</div>
+      </article>
+    )}
   </section>
 
   {repositoryBarData.length > 0 && (

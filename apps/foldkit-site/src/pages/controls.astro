@@ -1,5 +1,8 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { controlsLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
@@ -106,10 +109,28 @@ const controlRows = [...controls]
 		description:
 			control.data.controlDescription || control.data.metricDescription,
 	}));
+
+const lead = controls.length > 0
+	? controlsLead({
+			total: controls.length,
+			...statusCounts,
+			failing: controls
+				.filter((control) => control.data.status === "FAILED")
+				.map((control) => control.data.controlDescription || control.data.metricDescription || control.data.metricId),
+		})
+	: undefined;
+const tiles = shownTiles([
+	{ label: "Controls", value: controls.length.toLocaleString(), className: "card" },
+	{ label: "Failed", value: statusCounts.failed.toLocaleString(), className: "card card-failed" },
+	{ label: "Tolerant", definition: definitions.tolerant, value: statusCounts.tolerant.toLocaleString(), className: "card card-tolerant" },
+	{ label: "OK", value: statusCounts.ok.toLocaleString(), className: "card card-ok" },
+	{ label: "Ignored", value: statusCounts.ignored.toLocaleString(), className: "card" },
+]);
 ---
 
-<Dashboard title="Goals & Controls" projectName={projectName}>
+<Dashboard title="Goals & Controls" projectName={projectName} description={lead}>
   <h1>Goals &amp; Controls</h1>
+  <LeadInsight text={lead} />
 
   {controls.length === 0 ? (
     <div class="empty">
@@ -119,28 +140,12 @@ const controlRows = [...controls]
   ) : (
     <>
       <div class="cards">
-        <div class="card">
-          <div class="card-value">{controls.length}</div>
-          <div class="card-label">Controls</div>
-        </div>
-        <div class="card card-failed">
-          <div class="card-value">{statusCounts.failed}</div>
-          <div class="card-label">Failed</div>
-        </div>
-        <div class="card card-tolerant">
-          <div class="card-value">{statusCounts.tolerant}</div>
-          <div class="card-label"><Term label="Tolerant" definition={definitions.tolerant} /></div>
-        </div>
-        <div class="card card-ok">
-          <div class="card-value">{statusCounts.ok}</div>
-          <div class="card-label">OK</div>
-        </div>
-        {statusCounts.ignored > 0 && (
-          <div class="card">
-            <div class="card-value">{statusCounts.ignored}</div>
-            <div class="card-label">Ignored</div>
+        {tiles.map((tile) => (
+          <div class={tile.className}>
+            <div class="card-value">{tile.value}</div>
+            <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
           </div>
-        )}
+        ))}
       </div>
 
       {statusChartData.length > 1 && (

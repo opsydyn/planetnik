@@ -1,5 +1,7 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import Distribution from "../apps/distribution/app";
 import HorizontalBar from "../apps/horizontalBar/app";
@@ -45,6 +47,8 @@ interface PlaybookItem {
 interface Props {
 	heading: string;
 	subtitle: string;
+	/** What the page found, said first: see `impactLead`. */
+	lead?: string | undefined;
 	backHref?: string;
 	backLabel?: string;
 	cards: ReadonlyArray<MetricCard>;
@@ -60,6 +64,7 @@ interface Props {
 const {
 	heading,
 	subtitle,
+	lead,
 	backHref,
 	backLabel = "Back to repository",
 	cards,
@@ -88,11 +93,12 @@ const snackingHelpText =
 	<div>
 		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<LeadInsight text={lead} />
 	</div>
 </header>
 
 <section class="stats-grid">
-	{cards.map((card) => (
+	{shownTiles(cards).map((card) => (
 		<article class="stat-card" data-accent={card.accentColor ? "" : undefined} style={card.accentColor ? `--card-accent: ${card.accentColor}` : undefined}>
 			<div class="stat-value">{card.value}</div>
 			<div class="stat-label"><Term label={card.label} definition={card.definition} /></div>

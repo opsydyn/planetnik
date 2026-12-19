@@ -12,6 +12,8 @@ import SecurityActionCenter from "../../apps/securityActionCenter/app";
 import SystemIcon from "@planetnik/report-view-foldkit/shell/SystemIcon";
 import type { SystemIconName } from "@planetnik/report-view-foldkit/shell/systemIconMarkup";
 import Dashboard from "../../layouts/Dashboard.astro";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { securityLead } from "@planetnik/report-data/lib/insights/landscape";
 import { getLandscapeRepositoryHref } from "@planetnik/report-data/lib/landscapeRoutes";
 import { route } from "@planetnik/report-data/lib/route";
 
@@ -716,13 +718,24 @@ const securityBallRepos = repoHealth.map((r) => ({
 	mttrDays: r.meanTimeToResolveDays ?? null,
 	oldestOpenDays: r.oldestOpenAlertDays ?? null,
 }));
+
+const lead = hasData
+	? securityLead({
+			totalAlerts: health.data.totalAlerts,
+			openAlerts: health.data.totalOpenAlerts,
+			reposWithAlerts: health.data.reposWithAlerts,
+			totalRepos: health.data.totalRepos,
+			critical: severityCounts.critical,
+		})
+	: undefined;
 ---
 
-<Dashboard title="Dependency Security" projectName={projectName}>
+<Dashboard title="Dependency Security" projectName={projectName} description={lead}>
   <h1>Dependency Security</h1>
   <p class="subtitle">
     Dependabot vulnerability alerts across the landscape — severity breakdown, patch status, supply chain exposure, and the most actionable open vulnerabilities.
   </p>
+  <LeadInsight text={lead} />
 
   {!hasData ? (
     <div class="empty-state">

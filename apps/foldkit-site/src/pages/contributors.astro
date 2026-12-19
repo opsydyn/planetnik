@@ -1,5 +1,8 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { contributorsLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../apps/distribution/app";
@@ -140,34 +143,42 @@ const contributorRows = sorted.map((c) => {
 		percentage: c.data.percentage,
 	};
 });
+
+const lead = contributorsLead({
+	contributors: sorted.length,
+	totalCommits,
+	top: sorted[0] ? { name: getContributorDisplayName(sorted[0].data), commits: sorted[0].data.commitsAllTime } : undefined,
+});
+const tiles = shownTiles([
+	{ label: "Top Contributor Share", value: `${topContributorShare.toFixed(1)}%` },
+	{ label: "Top 3 Share", value: `${topThreeShare.toFixed(1)}%` },
+	{
+		label: "Single-Component Specialists",
+		definition: definitions.singleComponentSpecialists,
+		value: singleComponentSpecialists.toLocaleString(),
+	},
+	{
+		label: "Cross-Component Contributors",
+		definition: definitions.crossComponentContributors,
+		value: crossComponentContributors.toLocaleString(),
+	},
+]);
 ---
 
-<Dashboard title="Contributors" projectName={projectName}>
+<Dashboard title="Contributors" projectName={projectName} description={lead}>
   <h1>Contributors</h1>
-  <p class="subtitle">
-    {sorted.length} contributors, {totalCommits.toLocaleString()} total commits
-    {activeCount > 0 && <> &middot; {activeCount} active</>}
-    {rookieCount > 0 && <> &middot; {rookieCount} rookies</>}
-  </p>
+  <LeadInsight text={lead} />
 
-  <div class="cards">
-    <div class="card">
-      <div class="card-value">{topContributorShare.toFixed(1)}%</div>
-      <div class="card-label">Top Contributor Share</div>
+  {tiles.length > 0 && (
+    <div class="cards">
+      {tiles.map((tile) => (
+        <div class="card">
+          <div class="card-value">{tile.value}</div>
+          <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
+        </div>
+      ))}
     </div>
-    <div class="card">
-      <div class="card-value">{topThreeShare.toFixed(1)}%</div>
-      <div class="card-label">Top 3 Share</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{singleComponentSpecialists}</div>
-      <div class="card-label"><Term label="Single-Component Specialists" definition={definitions.singleComponentSpecialists} /></div>
-    </div>
-    <div class="card">
-      <div class="card-value">{crossComponentContributors}</div>
-      <div class="card-label"><Term label="Cross-Component Contributors" definition={definitions.crossComponentContributors} /></div>
-    </div>
-  </div>
+  )}
 
   {segmentData.length > 1 && (
     <section class="section">
@@ -228,12 +239,6 @@ const contributorRows = sorted.map((c) => {
 </Dashboard>
 
 <style>
-  .subtitle {
-    color: var(--color-text-muted);
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
-  }
-
   .section { margin-bottom: 1.5rem; }
   .section h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; }
 

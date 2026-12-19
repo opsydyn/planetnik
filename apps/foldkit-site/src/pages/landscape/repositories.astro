@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from "astro:content";
 import Dashboard from "../../layouts/Dashboard.astro";
 import LandscapeRepositoriesView from "../../views/LandscapeRepositoriesView.astro";
+import { landscapeRepositoriesLead } from "@planetnik/report-data/lib/insights/landscape";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 import { getLandscapeRepositoryHref } from "@planetnik/report-data/lib/landscape";
 import { route } from "@planetnik/report-data/lib/route";
@@ -45,11 +46,13 @@ const rows = sortedRepositories.map((repository) => ({
 	latestCommitDate: repository.data.latestCommitDate,
 	tags: repository.data.tags.map((tag) => tag.name).join(" • ") || "—",
 }));
+const lead = landscapeRepositoriesLead(sortedRepositories.map((repository) => repository.data));
 ---
 
-<Dashboard title="Landscape Repositories" projectName={projectName}>
+<Dashboard title="Landscape Repositories" projectName={projectName} description={lead}>
   <LandscapeRepositoriesView
     subtitle="Portfolio view of repository size, recent activity, contributor spread, and tag coverage."
+    lead={lead}
     cards={[
       { label: "Repositories", value: totalRepositories.toLocaleString() },
       { label: "Active (30d)", value: active30d.toLocaleString() },

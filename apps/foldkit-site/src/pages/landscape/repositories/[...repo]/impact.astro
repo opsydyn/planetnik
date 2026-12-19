@@ -1,6 +1,7 @@
 ---
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import RepositoryImpactView from "../../../../views/RepositoryImpactView.astro";
+import { impactLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import {
@@ -232,12 +233,20 @@ const cards = impact
 			},
 		]
 	: [];
+const topOpportunity = impact ? [...impact.impact_opportunities].sort((a, b) => b.impact_score - a.impact_score)[0] : undefined;
+const lead = impact
+	? impactLead({
+			opportunities: impact.impact_opportunities.length,
+			top: topOpportunity ? { name: topOpportunity.name, kind: topOpportunity.kind, score: topOpportunity.impact_score, action: topOpportunity.suggested_action } : undefined,
+		})
+	: undefined;
 ---
 
-<Dashboard title={`${repoName} Impact`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
+<Dashboard title={`${repoName} Impact`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }} description={lead}>
 	{impact ? (
 		<RepositoryImpactView
 			heading="Impact"
+			lead={lead}
 			subtitle={"Activity and structural impact."}
 			cards={cards}
 			dimensionChartData={dimensionChartData}

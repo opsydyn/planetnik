@@ -1,5 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { fileSizeLead } from "@planetnik/report-data/lib/insights/code";
 import Distribution from "../../apps/distribution/app";
 import HorizontalBar from "../../apps/horizontalBar/app";
 import DataGrid from "../../apps/dataGrid/app";
@@ -54,11 +56,14 @@ const fileSizeRows = sorted.map((f) => ({
 	extension: `.${f.data.extension}`,
 	linesOfCode: f.data.linesOfCode,
 }));
+
+const lead = fileSizeLead(sorted.map((f) => ({ name: f.data.relativePath, linesOfCode: f.data.linesOfCode })));
 ---
 
-<Dashboard title="File Size" projectName={projectName}>
+<Dashboard title="File Size" projectName={projectName} description={lead}>
   <h1>File Size</h1>
-  <p class="subtitle">{sorted.length} files, {totalLoc.toLocaleString()} total lines of code</p>
+  <p class="subtitle">{sorted.length.toLocaleString()} files, {totalLoc.toLocaleString()} total lines of code</p>
+  <LeadInsight text={lead} />
 
   <section class="section">
     <h3>Size Distribution</h3>

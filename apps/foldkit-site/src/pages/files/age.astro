@@ -1,5 +1,7 @@
 ---
 import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { fileAgeLead } from "@planetnik/report-data/lib/insights/code";
 import { getCollection, getEntry } from "astro:content";
 import Breakdown from "../../apps/breakdown/app";
 import DataGrid from "../../apps/dataGrid/app";
@@ -51,25 +53,28 @@ const ageDetailRows = ageCategories
 				};
 	})
 	.filter((row): row is NonNullable<typeof row> => row !== null);
+
+const lead = fileAgeLead({ ageDays: ageInDays, activeDays });
 ---
 
-<Dashboard title="File Age" projectName={projectName}>
+<Dashboard title="File Age" projectName={projectName} description={lead}>
   <h1>File Age &amp; Freshness</h1>
+  <LeadInsight text={lead} />
 
   <div class="cards">
-    {ageInDays !== null && (
+    {ageInDays !== null && ageInDays > 0 && (
       <div class="card">
         <div class="card-value">{ageInDays.toLocaleString()}</div>
         <div class="card-label">Age (Days)</div>
       </div>
     )}
-    {activeDays !== null && (
+    {activeDays !== null && activeDays > 0 && (
       <div class="card">
         <div class="card-value">{activeDays.toLocaleString()}</div>
         <div class="card-label">Active Days</div>
       </div>
     )}
-    {weeks !== null && (
+    {weeks !== null && weeks > 0 && (
       <div class="card">
         <div class="card-value">{weeks.toLocaleString()}</div>
         <div class="card-label">Weeks</div>

@@ -1,5 +1,7 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import DataGrid from "../apps/dataGrid/app";
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
@@ -20,6 +22,8 @@ interface ExternalLink {
 interface Props {
 	heading: string;
 	subtitle: string;
+	/** What the page found, said first: see `repositoryDashboardLead`. */
+	lead?: string | undefined;
 	backHref?: string;
 	backLabel?: string;
 	cards: ReadonlyArray<MetricCard>;
@@ -32,6 +36,7 @@ const props = Astro.props as Props;
 const {
 	heading,
 	subtitle,
+	lead,
 	backHref,
 	backLabel = "Back to repositories",
 	cards,
@@ -50,6 +55,7 @@ const {
 	<div>
 		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<LeadInsight text={lead} />
 	</div>
 	{links.length > 0 ? (
 		<div class="link-list">
@@ -63,7 +69,7 @@ const {
 </header>
 
 <section class="stats-grid">
-	{cards.map((card) => (
+	{shownTiles(cards).map((card) => (
 		<article class="stat-card">
 			<div class="stat-value">{card.value}</div>
 			<div class="stat-label"><Term label={card.label} definition={card.definition} /></div>

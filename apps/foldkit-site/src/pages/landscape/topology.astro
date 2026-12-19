@@ -2,6 +2,8 @@
 import { getEntry } from "astro:content";
 import LandscapeTopologyExplorer from "../../apps/landscapeTopology/app";
 import Dashboard from "../../layouts/Dashboard.astro";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { topologyCounts, topologyLead } from "@planetnik/report-data/lib/insights/repository";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 import { buildContributorForceGraph } from "@planetnik/report-data/lib/forceGraph";
 import { route } from "@planetnik/report-data/lib/route";
@@ -60,13 +62,23 @@ const sections = (topology?.data.periods ?? [])
 		};
 	})
 	.filter((s): s is NonNullable<typeof s> => s !== null);
+
+const leadPeriods = Object.values(topology?.data.periodsByKey ?? {});
+const leadPeriod =
+	leadPeriods.find((period) => period.periodKey === "all_time") ??
+	leadPeriods.reduce<(typeof leadPeriods)[number] | undefined>(
+		(busiest, period) => (busiest === undefined || period.connectionCount > busiest.connectionCount ? period : busiest),
+		undefined,
+	);
+const lead = leadPeriod ? topologyLead(topologyCounts(leadPeriod.connections)) : undefined;
 ---
 
-<Dashboard title="Landscape Team Topology" projectName={projectName}>
+<Dashboard title="Landscape Team Topology" projectName={projectName} description={lead}>
   <h1>Team Topology</h1>
   <p class="subtitle">
     Cross-repository contributor coordination derived from shared-file work in the selected period.
   </p>
+  <LeadInsight text={lead} />
 
   {sections.length === 0 ? (
     <div class="empty">

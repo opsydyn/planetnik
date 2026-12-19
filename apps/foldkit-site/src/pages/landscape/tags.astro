@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import LandscapeTagsView from "../../views/LandscapeTagsView.astro";
+import { landscapeTagsLead } from "@planetnik/report-data/lib/insights/landscape";
 import Dashboard from "../../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 import { route } from "@planetnik/report-data/lib/route";
@@ -38,11 +39,18 @@ const untaggedRows =
 	tagMatrix?.data.repositories
 		.filter((repository) => repository.isUntagged)
 		.map((repository) => repository.name) ?? [];
+const lead = landscapeTagsLead({
+	tags: tags?.data.tagCount ?? 0,
+	groups: tags?.data.groupCount ?? 0,
+	repositories: tagMatrix?.data.repositories.length ?? 0,
+	untagged: tags?.data.untaggedRepositoryCount ?? 0,
+});
 ---
 
-<Dashboard title="Landscape Tags" projectName={projectName}>
+<Dashboard title="Landscape Tags" projectName={projectName} description={lead}>
 	<LandscapeTagsView
 		subtitle="Repository tags and grouping overlays across the landscape."
+		lead={lead}
 		cards={[
 			{ label: "Tag Groups", value: tags?.data.groupCount.toLocaleString() ?? "0" },
 			{ label: "Tags", value: tags?.data.tagCount.toLocaleString() ?? "0" },

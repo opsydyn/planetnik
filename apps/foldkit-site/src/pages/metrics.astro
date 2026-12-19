@@ -1,5 +1,8 @@
 ---
 import { getCollection, getEntry } from "astro:content";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { metricsLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import Breakdown from "../apps/breakdown/app";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
@@ -144,30 +147,36 @@ const mainLocByExtensionData = metrics
 const totalAnalysisTime = getMetric("TOTAL_ANALYSIS_TIME_IN_MILLIS");
 const duplicatedLines = getMetric("DUPLICATION_NUMBER_OF_DUPLICATED_LINES");
 const testVsMainPercentage = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
+
+const lead = metricsLead({
+	mainLinesOfCode: getMetric("LINES_OF_CODE_MAIN"),
+	testLinesOfCode: getMetric("LINES_OF_CODE_TEST"),
+});
+const tiles = shownTiles([
+	{ label: "Main LOC", value: getMetric("LINES_OF_CODE_MAIN").toLocaleString() },
+	{
+		label: "Test LOC",
+		value: getMetric("LINES_OF_CODE_TEST").toLocaleString(),
+		detail: `${testVsMainPercentage.toFixed(1)}% of main`,
+	},
+	{ label: "Duplicated Lines", value: duplicatedLines.toLocaleString() },
+	{ label: "Analysis Time", value: formatMilliseconds(totalAnalysisTime) },
+]);
 ---
 
-<Dashboard title="Metrics" projectName={projectName}>
+<Dashboard title="Metrics" projectName={projectName} description={lead}>
   <h1>Metrics</h1>
   <p class="subtitle">{metrics.length} metrics</p>
+  <LeadInsight text={lead} />
 
   <div class="cards">
-    <div class="card">
-      <div class="card-value">{getMetric("LINES_OF_CODE_MAIN").toLocaleString()}</div>
-      <div class="card-label">Main LOC</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{getMetric("LINES_OF_CODE_TEST").toLocaleString()}</div>
-      <div class="card-label">Test LOC</div>
-      <div class="card-detail">{testVsMainPercentage.toFixed(1)}% of main</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{duplicatedLines.toLocaleString()}</div>
-      <div class="card-label">Duplicated Lines</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{formatMilliseconds(totalAnalysisTime)}</div>
-      <div class="card-label">Analysis Time</div>
-    </div>
+    {tiles.map((tile) => (
+      <div class="card">
+        <div class="card-value">{tile.value}</div>
+        <div class="card-label">{tile.label}</div>
+        {tile.detail ? <div class="card-detail">{tile.detail}</div> : null}
+      </div>
+    ))}
   </div>
 
   {(locBreakdownData.length > 0 || mainLocByExtensionData.length > 0) && (

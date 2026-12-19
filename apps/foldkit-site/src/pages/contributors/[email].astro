@@ -1,5 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { contributorDetailLead } from "@planetnik/report-data/lib/insights/repository";
 import CommitHeatmap from "../../apps/commitHeatmap/app";
 import Breakdown from "../../apps/breakdown/app";
 import HorizontalBar from "../../apps/horizontalBar/app";
@@ -85,9 +87,18 @@ const commitShare = contributorSummary?.data.percentage ?? null;
 const dominantImpactLabel = contributorImpact
 	? contributorImpact.data.dominant_dimension.replace(/_/g, " ")
 	: null;
+
+const lead = contributorDetailLead({
+	commits: contributor.data.commitsCount,
+	activeDays,
+	firstCommitDate: contributor.data.firstCommitDate,
+	latestCommitDate: contributor.data.latestCommitDate,
+	commits30d: contributor.data.commitsCount30Days,
+	commits90d: contributor.data.commitsCount90Days,
+});
 ---
 
-<Dashboard title={contributorName} projectName={projectName}>
+<Dashboard title={contributorName} projectName={projectName} description={lead}>
   <a
     id="contributor-back-link"
     class="back-link"
@@ -129,6 +140,7 @@ const dominantImpactLabel = contributorImpact
       {contributor.data.isRookie && <span class="badge rookie">rookie</span>}
     </div>
   </header>
+  <LeadInsight text={lead} />
 
   <section class="stats-grid">
     <article class="stat-card">

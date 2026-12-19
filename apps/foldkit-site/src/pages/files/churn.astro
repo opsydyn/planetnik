@@ -1,5 +1,7 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { fileChurnLead } from "@planetnik/report-data/lib/insights/code";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getCollection, getEntry } from "astro:content";
 import HorizontalBar from "../../apps/horizontalBar/app";
@@ -54,25 +56,37 @@ const churnRows = filesWithHistory.map((f) => ({
 	firstChange: f.data.firstDate ?? "—",
 	lastChange: f.data.latestDate ?? "—",
 }));
+
+const mostChangedFile = filesWithHistory[0]?.data;
+const lead = fileChurnLead(
+	mostChangedFile
+		? {
+				path: mostChangedFile.relativePath,
+				commits: mostChangedFile.commitsCount ?? 0,
+				contributors: mostChangedFile.contributorsCount,
+			}
+		: undefined,
+);
 ---
 
-<Dashboard title="File Churn" projectName={projectName}>
+<Dashboard title="File Churn" projectName={projectName} description={lead}>
   <h1>File Change Frequency</h1>
+  <LeadInsight text={lead} />
 
   <div class="cards">
-    {activeDays !== null && (
+    {activeDays !== null && activeDays > 0 && (
       <div class="card">
         <div class="card-value">{activeDays.toLocaleString()}</div>
         <div class="card-label">Active Days</div>
       </div>
     )}
-    {weeks !== null && (
+    {weeks !== null && weeks > 0 && (
       <div class="card">
         <div class="card-value">{weeks.toLocaleString()}</div>
         <div class="card-label">Weeks Span</div>
       </div>
     )}
-    {estimatedWorkingDays !== null && (
+    {estimatedWorkingDays !== null && estimatedWorkingDays > 0 && (
       <div class="card">
         <div class="card-value">{estimatedWorkingDays.toLocaleString()}</div>
         <div class="card-label"><Term label="Est. Working Days" definition={definitions.workingDays} /></div>

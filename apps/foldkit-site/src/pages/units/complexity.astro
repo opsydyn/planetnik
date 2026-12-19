@@ -6,6 +6,8 @@ import Breakdown from "../../apps/breakdown/app"
 import Scatter from "../../apps/scatter/app"
 import Dashboard from "../../layouts/Dashboard.astro"
 import { complexityFlags, type Unit } from "../../lib/complexityData"
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight"
+import { unitComplexityLead } from "@planetnik/report-data/lib/insights/code"
 
 // The island version: four Effect UI islands composed by Astro. Its
 // server-rendered counterpart at /units/complexity-ssr prepares its data with
@@ -23,11 +25,13 @@ const units = await getCollection("units")
 const projectName = summary?.data.metadata.name ?? "Unknown"
 
 const data = complexityFlags(units.map((unit) => unit.data as Unit), projectName)
+const lead = unitComplexityLead(units.map((unit) => ({ name: unit.data.shortName, mcCabeIndex: unit.data.mcCabeIndex })))
 ---
 
-<Dashboard title="Conditional Complexity" projectName={projectName}>
+<Dashboard title="Conditional Complexity" projectName={projectName} description={lead}>
   <h1>Conditional Complexity</h1>
   <p class="subtitle">{data.unitCount.toLocaleString()} units analyzed</p>
+  <LeadInsight text={lead} />
 
   <section class="section">
     <h3>Complexity Risk</h3>

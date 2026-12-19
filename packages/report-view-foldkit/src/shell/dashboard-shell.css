@@ -561,6 +561,31 @@ main h2 {
 	color: var(--color-text);
 }
 
+/* A page's lead insight (shell/LeadInsight.astro): what the page found, in a
+   sentence or two, under its heading and the line that says what the page is,
+   before its tiles. */
+main h1:has(+ .lead-insight) {
+	margin-bottom: 0.5rem;
+}
+
+.lead-insight {
+	max-width: 64ch;
+	margin: 0.75rem 0 1.5rem;
+	color: var(--color-text);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+main h1 + .lead-insight {
+	margin-top: 0;
+}
+
+/* Last in a page header, the header's own margin spaces it from the tiles. */
+.lead-insight:last-child {
+	margin-bottom: 0;
+}
+
 @media (min-width: 768px) {
 	.topbar {
 		display: none;

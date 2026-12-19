@@ -9,6 +9,9 @@ import LineChart from "../apps/lineChart/app";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { commitsLead, latestDate } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 
 const summary = await getEntry("analysis", "summary");
 const contributors = await getCollection("contributors");
@@ -85,50 +88,39 @@ const extensionBarData = [...commitsPerExtension]
 		label: `.${e.data.extension}`,
 		value: e.data.commitsCount,
 	}));
+
+const lead = commitsLead({
+	totalCommits,
+	contributors: totalContributors,
+	commits30d: contributors.reduce((sum, c) => sum + c.data.commits30Days, 0),
+	commits90d: contributors.reduce((sum, c) => sum + c.data.commits90Days, 0),
+	contributors30d: activeContributors30,
+	contributors90d: activeContributors90,
+	latestCommitDate: latestDate(contributors.map((c) => c.data.lastCommit)),
+});
+const tiles = shownTiles([
+	{ label: "Total Commits", value: totalCommits.toLocaleString() },
+	{ label: "All-Time Contributors", value: totalContributors.toLocaleString() },
+	{ label: "Active (30d)", value: activeContributors30.toLocaleString() },
+	{ label: "Active (90d)", value: activeContributors90.toLocaleString() },
+	{ label: "Active (1yr)", value: activeContributors365.toLocaleString() },
+	{ label: "Repo Age (Days)", value: ageDays === null ? "" : ageDays.toLocaleString() },
+	{ label: "Rookies", definition: definitions.rookies, value: rookieCount.toLocaleString() },
+	{ label: "Active Days", value: activeDays === null ? "" : activeDays.toLocaleString() },
+]);
 ---
 
-<Dashboard title="Commits" projectName={projectName}>
+<Dashboard title="Commits" projectName={projectName} description={lead}>
   <h1>Commits</h1>
+  <LeadInsight text={lead} />
 
   <div class="cards">
-    <div class="card">
-      <div class="card-value">{totalCommits.toLocaleString()}</div>
-      <div class="card-label">Total Commits</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{totalContributors}</div>
-      <div class="card-label">All-Time Contributors</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{activeContributors30}</div>
-      <div class="card-label">Active (30d)</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{activeContributors90}</div>
-      <div class="card-label">Active (90d)</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{activeContributors365}</div>
-      <div class="card-label">Active (1yr)</div>
-    </div>
-    {ageDays !== null && (
+    {tiles.map((tile) => (
       <div class="card">
-        <div class="card-value">{ageDays.toLocaleString()}</div>
-        <div class="card-label">Repo Age (Days)</div>
+        <div class="card-value">{tile.value}</div>
+        <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
       </div>
-    )}
-    {rookieCount > 0 && (
-      <div class="card">
-        <div class="card-value">{rookieCount}</div>
-        <div class="card-label"><Term label="Rookies" definition={definitions.rookies} /></div>
-      </div>
-    )}
-    {activeDays !== null && (
-      <div class="card">
-        <div class="card-value">{activeDays.toLocaleString()}</div>
-        <div class="card-label">Active Days</div>
-      </div>
-    )}
+    ))}
   </div>
 
   {yearlyData.length > 0 && (
