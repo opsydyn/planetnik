@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import {
   getLandscapeRepoRouteParam,
   getLandscapeRepositoryCodeCityHref,
+  emptyRepositoryTopologyRedirects,
   getLandscapeRepositoryHref,
   landscapeRepositoryRedirects,
   mapLandscapeRepositoryRoute,
@@ -102,5 +103,18 @@ describe("redirects from the single-repository pages in a landscape build", () =
       expect(target(shared)).toBeUndefined()
       expect(target(`${shared}/`.replace("//", "/"))).toBeUndefined()
     }
+  })
+})
+
+describe("emptyRepositoryTopologyRedirects", () => {
+  test("sends a repository's missing topology page to the landscape's, with and without the slash", () => {
+    expect(emptyRepositoryTopologyRedirects(["alan/xmas-advent"])).toEqual([
+      "/landscape/repositories/alan/xmas-advent/topology /landscape/topology/ 302",
+      "/landscape/repositories/alan/xmas-advent/topology/ /landscape/topology/ 302",
+    ])
+  })
+
+  test("writes nothing when every repository has a topology", () => {
+    expect(emptyRepositoryTopologyRedirects([])).toEqual([])
   })
 })

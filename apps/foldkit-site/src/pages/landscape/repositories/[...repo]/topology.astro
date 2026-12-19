@@ -3,7 +3,7 @@ import { getCollection, getEntry } from "astro:content";
 import RepositoryTopologyView from "../../../../views/RepositoryTopologyView.astro";
 import { topologyCounts, topologyLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
-import { getLandscapeRepoRouteParam, getLandscapeRepositoryContributorsHref, readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
+import { LANDSCAPE_PEOPLE_DEPENDENCY_FILES, getLandscapeRepoRouteParam, getLandscapeRepositoryContributorsHref, landscapeRepositoryHasTopology, readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import { route } from "@planetnik/report-data/lib/route";
 
 type PeopleDep = { from: string; to: string; count: number; files: string[] };
@@ -51,18 +51,13 @@ interface RepoAnalysisSummary {
 	};
 }
 
-const periodFiles = {
-	"All Time": "people_dependencies.json",
-	"1 Year": "people_dependencies_365d.json",
-	"6 Months": "people_dependencies_180d.json",
-	Quarter: "people_dependencies_90d.json",
-	Month: "people_dependencies_30d.json",
-} as const;
+const periodFiles = LANDSCAPE_PEOPLE_DEPENDENCY_FILES;
 
 export async function getStaticPaths() {
 	const repositories = await getCollection("landscapeRepositories");
 
-	return repositories.map((repository) => ({
+	// A repository whose people dependency data links nobody gets no page: _redirects sends its address to the landscape's topology.
+	return repositories.filter((repository) => landscapeRepositoryHasTopology(repository.data.repoKey)).map((repository) => ({
 		params: { repo: getLandscapeRepoRouteParam(repository.data.repoKey) },
 		props: {
 			repositoryId: repository.id,

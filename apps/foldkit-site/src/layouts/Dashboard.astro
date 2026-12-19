@@ -31,6 +31,7 @@ import {
 	getLandscapeRepositoryImpactHref,
 	getLandscapeRepositoryMetricsHref,
 	getLandscapeRepositoryUnitPageHref,
+	landscapeRepositoryHasTopology,
 } from "@planetnik/report-data/lib/landscape";
 import { shouldBypassClientRouter } from "@planetnik/report-data/lib/reloadRoutes";
 import { countReadyDatasets } from "@planetnik/report-data/lib/datasets/catalogSource";
@@ -285,7 +286,9 @@ function getLandscapeRepoNavSections(
 			iconName: "users-three",
 			items: [
 				{ href: `${repoHref}/contributors`, label: "Contributors" },
-				{ href: `${repoHref}/topology`, label: "Team Topology" },
+				...(landscapeRepositoryHasTopology(repoKey)
+					? [{ href: `${repoHref}/topology`, label: "Team Topology" }]
+					: []),
 			],
 		},
 		{

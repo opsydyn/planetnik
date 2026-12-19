@@ -89,6 +89,18 @@ export function singleRepositoryPageRedirects(): string[] {
   })
 }
 
+/**
+ * Every repository gets a Team Topology page only where its people dependency data links someone; the
+ * others are not built. Their addresses go to the landscape's topology, which covers every repository.
+ */
+export function emptyRepositoryTopologyRedirects(repoKeys: ReadonlyArray<string>): string[] {
+  const to = `${route("/landscape/topology")}/`
+  return repoKeys.flatMap((repoKey) => {
+    const from = `${getLandscapeRepositoryHref(repoKey)}/topology`
+    return [`${from} ${to} 302`, `${from}/ ${to} 302`]
+  })
+}
+
 export function getLandscapeRepositoryHref(repoKey: string): string {
   return route(`/landscape/repositories/${getLandscapeRepoRouteParam(repoKey)}`)
 }
