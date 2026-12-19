@@ -69,20 +69,23 @@ export const Breakdown = Html.component({
 
     if (parts.length === 0) return h.figure.attrs({ "data-chart": "breakdown", hidden: "" })
 
-    const table = h.table
+    const table = h.div
       .class("chart-data-table")
-      .attr("data-chart-table", "true")
       .children(
-        h.caption.children(title),
-        h.tbody.children(
-          ...props.data.map((item) =>
-            h.tr.children(
-              h.th.attr("scope", "row").children(item.label),
-              h.td.children(item.value.toLocaleString("en")),
-              h.td.children(shareText(item.value, total)),
+        h.table
+          .attr("data-chart-table", "true")
+          .children(
+            h.caption.children(title),
+            h.tbody.children(
+              ...props.data.map((item) =>
+                h.tr.children(
+                  h.th.attr("scope", "row").children(item.label),
+                  h.td.children(item.value.toLocaleString("en")),
+                  h.td.children(shareText(item.value, total)),
+                ),
+              ),
             ),
           ),
-        ),
       )
 
     const figure = (form: string, ...content: ReadonlyArray<View.Input<never>>) =>

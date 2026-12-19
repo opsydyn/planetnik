@@ -153,20 +153,23 @@ export const Treemap = Html.component({
         .class("chart-treemap")
         .attrs({ role: "group", "aria-label": accessibleName(title, description) })
         .children(...marks),
-      h.table
+      h.div
         .class("chart-data-table")
-        .attr("data-chart-table", "true")
         .children(
-          h.caption.children(title),
-          h.tbody.children(
-            ...tiles.map((tile) =>
-              h.tr.children(
-                h.th.attr("scope", "row").children(tile.label),
-                grouped ? h.td.children(tile.group ?? "") : null,
-                h.td.children(tile.value.toLocaleString("en")),
+          h.table
+            .attr("data-chart-table", "true")
+            .children(
+              h.caption.children(title),
+              h.tbody.children(
+                ...tiles.map((tile) =>
+                  h.tr.children(
+                    h.th.attr("scope", "row").children(tile.label),
+                    grouped ? h.td.children(tile.group ?? "") : null,
+                    h.td.children(tile.value.toLocaleString("en")),
+                  ),
+                ),
               ),
             ),
-          ),
         ),
     )
   },

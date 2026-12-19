@@ -358,7 +358,7 @@ function isActiveLink(href: string): boolean {
     <!-- Mobile top bar -->
     <header class="topbar">
       <Image src={route("/planetnik-logo-2.webp")} alt="Planetnik" width={160} height={160} class="topbar-logo" />
-      <span class="topbar-project">Report for <strong>{projectName}</strong></span>
+      <span class="topbar-project">{reportMode === "landscape" ? "Landscape for " : "Report for "}<strong>{projectName}</strong></span>
       <button class="menu-toggle" id="menu-open" aria-label="Open navigation">
         <SystemIcon name="list" size={22} />
       </button>
@@ -372,7 +372,7 @@ function isActiveLink(href: string): boolean {
       <div class="nav-header">
         <div class="nav-header-content">
           <a href={rootHref} class="nav-logo-link">
-            <Image src={route("/planetnik-logo-2.webp")} alt="Planetnik" width={320} height={320} class="nav-logo" />
+            <Image src={route("/planetnik-logo-2.webp")} alt="Planetnik" width={96} height={96} class="nav-logo" />
           </a>
           <div class="project-name">
             {reportMode === "landscape" ? "Landscape for " : "Report for "}

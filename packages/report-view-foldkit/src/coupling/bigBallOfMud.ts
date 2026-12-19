@@ -433,27 +433,30 @@ export const BigBallOfMud = Html.component({
               ),
           ),
         ),
-        h.table
+        h.div
           .class("chart-data-table")
-          .attr("data-chart-table", "true")
           .children(
-            h.caption.children(title),
-            h.thead.children(
-              h.tr.children(
-                h.th.attr("scope", "col").children("Component"),
-                h.th.attr("scope", "col").children("Risk"),
-                h.th.attr("scope", "col").children("Tier"),
-              ),
-            ),
-            h.tbody.children(
-              ...snapshots.map((snapshot) =>
-                h.tr.children(
-                  h.th.attr("scope", "row").children(snapshot.component),
-                  h.td.children(snapshot.systemicRisk.toFixed(1)),
-                  h.td.children(snapshot.riskTier),
+            h.table
+              .attr("data-chart-table", "true")
+              .children(
+                h.caption.children(title),
+                h.thead.children(
+                  h.tr.children(
+                    h.th.attr("scope", "col").children("Component"),
+                    h.th.attr("scope", "col").children("Risk"),
+                    h.th.attr("scope", "col").children("Tier"),
+                  ),
+                ),
+                h.tbody.children(
+                  ...snapshots.map((snapshot) =>
+                    h.tr.children(
+                      h.th.attr("scope", "row").children(snapshot.component),
+                      h.td.children(snapshot.systemicRisk.toFixed(1)),
+                      h.td.children(snapshot.riskTier),
+                    ),
+                  ),
                 ),
               ),
-            ),
           ),
       )
   },

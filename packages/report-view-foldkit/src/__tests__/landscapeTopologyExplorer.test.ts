@@ -62,11 +62,24 @@ describe("landscape topology explorer, server-rendered", () => {
     expect(html).toMatch(/class="topo-period-btn"[^>]*>Last Year<span class="topo-period-count">12</)
   })
 
+  test("turns off a period with no links, so it cannot open an empty graph, and starts on one that has some", async () => {
+    const quiet: Props = {
+      sections: [section("last_30_days", "Past 30 Days", { connectionCount: 0 }), section("all_time", "All Time")],
+    }
+    const html = await serverRender(HtmlServer.renderToHtml(LandscapeTopologyExplorer, quiet))
+    expect(html).toMatch(
+      /<button class="topo-period-btn"[^>]*\sdisabled[^>]*>Past 30 Days<span class="topo-period-count">0</,
+    )
+    expect(html).toMatch(/<button class="topo-period-btn active"[^>]*>All Time</)
+    expect(html).not.toMatch(/<button class="topo-period-btn active"[^>]*\sdisabled/)
+  })
+
   test("summarises the period", async () => {
     const html = await serverRender(HtmlServer.renderToHtml(LandscapeTopologyExplorer, props))
     expect(html).toContain('<div class="topo-card-value">1,234</div><div class="topo-card-label">Contributors</div>')
     expect(html).toContain('<div class="topo-card-value">3.5</div><div class="topo-card-label">Mean Coordination</div>')
-    expect(html).toContain('<div class="topo-card-value">Ann Example</div>')
+    // A name is set smaller than a number, so a long one wraps onto fewer lines.
+    expect(html).toContain('<div class="topo-card-value topo-card-value--name">Ann Example</div>')
   })
 
   test("says when the graph shows only the strongest links", async () => {

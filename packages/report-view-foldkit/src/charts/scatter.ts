@@ -170,27 +170,30 @@ export const Scatter = Html.component({
                 ),
             )
           : null,
-        h.table
+        h.div
           .class("chart-data-table")
-          .attr("data-chart-table", "true")
           .children(
-            h.caption.children(title),
-            h.thead.children(
-              h.tr.children(
-                h.th.attr("scope", "col").children("Name"),
-                h.th.attr("scope", "col").children(props.xLabel),
-                h.th.attr("scope", "col").children(props.yLabel),
-              ),
-            ),
-            h.tbody.children(
-              ...data.map((point) =>
-                h.tr.children(
-                  h.th.attr("scope", "row").children(point.label),
-                  h.td.children(point.x.toLocaleString("en")),
-                  h.td.children(point.y.toLocaleString("en")),
+            h.table
+              .attr("data-chart-table", "true")
+              .children(
+                h.caption.children(title),
+                h.thead.children(
+                  h.tr.children(
+                    h.th.attr("scope", "col").children("Name"),
+                    h.th.attr("scope", "col").children(props.xLabel),
+                    h.th.attr("scope", "col").children(props.yLabel),
+                  ),
+                ),
+                h.tbody.children(
+                  ...data.map((point) =>
+                    h.tr.children(
+                      h.th.attr("scope", "row").children(point.label),
+                      h.td.children(point.x.toLocaleString("en")),
+                      h.td.children(point.y.toLocaleString("en")),
+                    ),
+                  ),
                 ),
               ),
-            ),
           ),
       )
   },

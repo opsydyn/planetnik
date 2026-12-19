@@ -379,29 +379,32 @@ export const SecurityBall = Html.component({
               ),
           ),
         ),
-        h.table
+        h.div
           .class("chart-data-table")
-          .attr("data-chart-table", "true")
           .children(
-            h.caption.children(title),
-            h.thead.children(
-              h.tr.children(
-                h.th.attr("scope", "col").children("Repository"),
-                h.th.attr("scope", "col").children("Open"),
-                h.th.attr("scope", "col").children("Total"),
-                h.th.attr("scope", "col").children("Critical"),
-              ),
-            ),
-            h.tbody.children(
-              ...repos.map((repo) =>
-                h.tr.children(
-                  h.th.attr("scope", "row").children(repo.repo),
-                  h.td.children(String(repo.openAlerts)),
-                  h.td.children(String(repo.totalAlerts)),
-                  h.td.children(String(repo.critical)),
+            h.table
+              .attr("data-chart-table", "true")
+              .children(
+                h.caption.children(title),
+                h.thead.children(
+                  h.tr.children(
+                    h.th.attr("scope", "col").children("Repository"),
+                    h.th.attr("scope", "col").children("Open"),
+                    h.th.attr("scope", "col").children("Total"),
+                    h.th.attr("scope", "col").children("Critical"),
+                  ),
+                ),
+                h.tbody.children(
+                  ...repos.map((repo) =>
+                    h.tr.children(
+                      h.th.attr("scope", "row").children(repo.repo),
+                      h.td.children(String(repo.openAlerts)),
+                      h.td.children(String(repo.totalAlerts)),
+                      h.td.children(String(repo.critical)),
+                    ),
+                  ),
                 ),
               ),
-            ),
           ),
       )
   },

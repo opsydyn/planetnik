@@ -74,7 +74,7 @@ describe("breakdown, server-rendered", () => {
     const data = Array.from({ length: 12 }, (_, index) => ({ label: `.l${index}`, value: 12 - index }))
     const html = await render({ title: "Languages", data })
 
-    expect(html).toContain('data-chart-table="true"')
+    expect(html).toContain('<div class="chart-data-table"><table data-chart-table="true">')
     expect(html).toContain('<th scope="row">.l11</th>')
   })
 
