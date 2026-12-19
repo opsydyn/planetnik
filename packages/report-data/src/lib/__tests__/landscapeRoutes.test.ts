@@ -5,6 +5,7 @@ import {
   getLandscapeRepositoryHref,
   landscapeRepositoryRedirects,
   mapLandscapeRepositoryRoute,
+  singleRepositoryPageRedirects,
 } from "../landscapeRoutes.js"
 
 describe("landscape repository addresses", () => {
@@ -57,5 +58,49 @@ describe("redirects from the old repository addresses", () => {
     expect(rules.filter((rule) => rule.includes("*"))).toHaveLength(100)
     expect(rules.filter((rule) => !rule.includes("*"))).toHaveLength(102)
     expect(dropped).toEqual(["owner/repo-100", "owner/repo-101"])
+  })
+})
+
+describe("redirects from the single-repository pages in a landscape build", () => {
+  const rules = singleRepositoryPageRedirects()
+  const source = (rule: string) => rule.split(" ")[0]!
+  const target = (from: string) => rules.find((rule) => source(rule) === from)?.split(" ")[1]
+
+  test("send a page every repository has to the list of repositories", () => {
+    expect(target("/hotspots")).toBe("/landscape/repositories/")
+    expect(target("/units/complexity")).toBe("/landscape/repositories/")
+    expect(target("/code-city")).toBe("/landscape/repositories/")
+  })
+
+  test("send a page the landscape has its own version of to that version", () => {
+    expect(target("/contributors")).toBe("/landscape/contributors/")
+    expect(target("/topology")).toBe("/landscape/topology/")
+  })
+
+  test("send a page no repository has to the landscape dashboard", () => {
+    expect(target("/overview")).toBe("/landscape/")
+    expect(target("/trends")).toBe("/landscape/")
+  })
+
+  test("match each address with and without its trailing slash", () => {
+    expect(rules).toContain("/overview /landscape/ 302")
+    expect(rules).toContain("/overview/ /landscape/ 302")
+    const pages = rules.map(source).filter((path) => !path.endsWith("/"))
+    expect(rules.map(source).toSorted()).toEqual([...pages, ...pages.map((page) => `${page}/`)].toSorted())
+  })
+
+  test("are temporary, since the same address is a page in a single-repository build", () => {
+    expect(rules.filter((rule) => !rule.endsWith(" 302"))).toEqual([])
+  })
+
+  test("are static, so they can go before the repositories' wildcard rules", () => {
+    expect(rules.filter((rule) => /[*:]/.test(source(rule)))).toEqual([])
+  })
+
+  test("leave alone the pages both kinds of build share", () => {
+    for (const shared of ["/", "/about", "/guide", "/technology", "/explore", "/coming-soon", "/landscape"]) {
+      expect(target(shared)).toBeUndefined()
+      expect(target(`${shared}/`.replace("//", "/"))).toBeUndefined()
+    }
   })
 })
