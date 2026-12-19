@@ -1,5 +1,6 @@
 ---
 import RepositoryMetricsView from "../../../../views/RepositoryMetricsView.astro";
+import { metricsLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import {
@@ -194,11 +195,16 @@ const viewGroups = sortedGroups.map(([group, items]) => ({
 		value: item.value.toLocaleString(),
 	})),
 }));
+const lead = metricsLead({
+	mainLinesOfCode: getMetricStrict("LINES_OF_CODE_MAIN"),
+	testLinesOfCode: getMetricStrict("LINES_OF_CODE_TEST"),
+});
 ---
 
-<Dashboard title={`${repoName} Metrics`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
+<Dashboard title={`${repoName} Metrics`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }} description={lead}>
 	<RepositoryMetricsView
 		heading="Metrics"
+		lead={lead}
 		subtitle={`${metrics.length} metrics.`}
 		cards={cards}
 		locBreakdown={locBreakdown}

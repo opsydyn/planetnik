@@ -7,9 +7,13 @@ import HorizontalBar from "../apps/horizontalBar/app";
 import DataGrid from "../apps/dataGrid/app";
 import Dashboard from "../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { duplicationLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 
 const summary = await getEntry("analysis", "summary");
 const duplicates = await getCollection("duplicates");
+const metrics = await getCollection("metrics");
 const projectName = summary?.data.metadata.name ?? "Unknown";
 
 const dupLines = summary?.data.duplication.duplicatedLines ?? 0;
@@ -70,25 +74,45 @@ const duplicationRows = sorted.map((d, index) => ({
 		)
 		.join("\n"),
 }));
+
+const [mostDuplicatedPath, mostDuplicatedBlocks] = [...fileDupCount.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+// The exported list stops at 10,000 blocks; the metric counts them all.
+const blockCount =
+	metrics.find((metric) => metric.data.id === "DUPLICATION_NUMBER_OF_DUPLICATES")?.data.value ?? sorted.length;
+const isTruncated = blockCount > sorted.length;
+const lead = duplicationLead({
+	percentage: dupPct,
+	duplicatedLines: dupLines,
+	blocks: blockCount,
+	mostDuplicatedFile:
+		mostDuplicatedPath === undefined || mostDuplicatedBlocks === undefined
+			? undefined
+			: {
+					name: mostDuplicatedPath.split("/").pop() ?? mostDuplicatedPath,
+					blocks: isTruncated ? undefined : mostDuplicatedBlocks,
+				},
+});
+const tiles = shownTiles([
+	{ label: "Duplication", definition: definitions.duplication, value: `${dupPct.toFixed(1)}%` },
+	{ label: "Duplicated Lines", value: dupLines.toLocaleString() },
+	{ label: "Duplicate Blocks", value: blockCount.toLocaleString() },
+]);
 ---
 
-<Dashboard title="Duplication" projectName={projectName}>
+<Dashboard title="Duplication" projectName={projectName} description={lead}>
   <h1>Duplication</h1>
+  <LeadInsight text={lead} />
 
-  <div class="cards">
-    <div class="card">
-      <div class="card-value">{dupPct.toFixed(1)}%</div>
-      <div class="card-label"><Term label="Duplication" definition={definitions.duplication} /></div>
+  {tiles.length > 0 && (
+    <div class="cards">
+      {tiles.map((tile) => (
+        <div class="card">
+          <div class="card-value">{tile.value}</div>
+          <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
+        </div>
+      ))}
     </div>
-    <div class="card">
-      <div class="card-value">{dupLines.toLocaleString()}</div>
-      <div class="card-label">Duplicated Lines</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{sorted.length.toLocaleString()}</div>
-      <div class="card-label">Duplicate Blocks</div>
-    </div>
-  </div>
+  )}
 
   <section class="section">
     <h3>Block Size Distribution</h3>

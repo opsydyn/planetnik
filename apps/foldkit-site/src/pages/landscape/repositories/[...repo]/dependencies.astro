@@ -1,5 +1,6 @@
 ---
 import RepositoryDependenciesView from "../../../../views/RepositoryDependenciesView.astro";
+import { dependenciesLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import {
@@ -91,11 +92,23 @@ const cards = [
 		detail: null,
 	},
 ];
+const incoming = new Map<string, number>();
+for (const dep of allDeps) incoming.set(dep.toComponent, (incoming.get(dep.toComponent) ?? 0) + dep.count);
+const [mostDependedOnName, mostDependedOnReferences] = [...incoming].sort((a, b) => b[1] - a[1])[0] ?? [];
+const lead = dependenciesLead({
+	links: allDeps.length,
+	decompositions: sections.length,
+	mostDependedOn:
+		mostDependedOnName === undefined || mostDependedOnReferences === undefined
+			? undefined
+			: { name: mostDependedOnName, references: mostDependedOnReferences },
+});
 ---
 
-<Dashboard title={`${repoName} Dependencies`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
+<Dashboard title={`${repoName} Dependencies`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }} description={lead}>
 	<RepositoryDependenciesView
 		heading="Dependencies"
+		lead={lead}
 		subtitle={"Static dependencies between this repository's components."}
 		cards={cards}
 		sections={sections}

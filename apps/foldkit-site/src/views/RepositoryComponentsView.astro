@@ -1,5 +1,7 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import Scatter from "../apps/scatter/app";
@@ -35,6 +37,8 @@ interface ScatterItem {
 interface Props {
 	heading: string;
 	subtitle: string;
+	/** What the page found, said first: see `componentsLead`. */
+	lead?: string | undefined;
 	backHref?: string;
 	cards: ReadonlyArray<ComponentCard>;
 	componentCoverageData: ReadonlyArray<DonutItem>;
@@ -50,6 +54,7 @@ const props = Astro.props as Props;
 const {
 	heading,
 	subtitle,
+	lead,
 	backHref,
 	cards,
 	componentCoverageData,
@@ -82,6 +87,7 @@ const busFactorDataForChart: Array<{ x: number; y: number; label: string }> = Ar
 	<div class="page-header">
 		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<LeadInsight text={lead} />
 	</div>
 
 	{!hasComponents ? (
@@ -92,7 +98,7 @@ const busFactorDataForChart: Array<{ x: number; y: number; label: string }> = Ar
 	) : (
 		<>
 			<div class="cards">
-				{cards.map((card: ComponentCard) => (
+				{shownTiles(cards).map((card: ComponentCard) => (
 					<div class="card" data-accent={card.accentColor ? "" : undefined} style={card.accentColor ? `--card-accent: ${card.accentColor}` : undefined}>
 						<div class="card-value">
 							{card.value}

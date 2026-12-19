@@ -1,5 +1,7 @@
 ---
 import HorizontalBar from "../apps/horizontalBar/app";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import type { Row as HorizontalBarItem } from "@planetnik/report-view-foldkit/charts/horizontalBar";
 import DataGrid from "../apps/dataGrid/app";
 import type { GridRow } from "@planetnik/report-view-foldkit/tables/grid";
@@ -12,6 +14,8 @@ interface MetricCard {
 interface Props {
 	heading?: string;
 	subtitle: string;
+	/** What the page found, said first: see `landscapeRepositoriesLead`. */
+	lead?: string | undefined;
 	cards: ReadonlyArray<MetricCard>;
 	topRepositoryBars: ReadonlyArray<HorizontalBarItem>;
 	rows: ReadonlyArray<GridRow>;
@@ -24,6 +28,7 @@ const props = Astro.props as Props;
 const {
 	heading = "Repositories",
 	subtitle,
+	lead,
 	cards,
 	topRepositoryBars,
 	rows,
@@ -36,9 +41,10 @@ const {
 <p class="subtitle">
 	{subtitle}
 </p>
+<LeadInsight text={lead} />
 
 <div class="cards">
-	{cards.map((card) => (
+	{shownTiles(cards).map((card) => (
 		<div class="card">
 			<div class="card-value">{card.value}</div>
 			<div class="card-label">{card.label}</div>

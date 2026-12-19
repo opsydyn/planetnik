@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import RepositoryContributorsView from "../../../../views/RepositoryContributorsView.astro";
+import { contributorsLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { getContributorContactAddress, getContributorDisplayName } from "@planetnik/report-data/lib/contributors";
 import { getLandscapeRepoRouteParam, getLandscapeRepositoryContributorHref, readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
@@ -143,16 +144,24 @@ const description =
 const botCount = sortedContributors.filter((c) => c.isBot).length;
 const humanCount = Math.max(rows.length - botCount, 0);
 const topContributor = rows[0]?.contributor ?? "—";
+const lead = contributorsLead({
+	contributors: rows.length,
+	bots: botCount,
+	totalCommits: sortedContributors.reduce((sum, c) => sum + c.commitsCount, 0),
+	top: rows[0] ? { name: rows[0].contributor, commits: rows[0].commitsCount } : undefined,
+});
 ---
 
 <Dashboard
 	title={`${repoName} Contributors`}
 	projectName={projectName}
 	repoScope={{ repoKey, repoName }}
+	description={lead}
 >
 	<RepositoryContributorsView
 		repoName={repoName}
 		description={description}
+		lead={lead}
 		totalCount={rows.length}
 		humanCount={humanCount}
 		botCount={botCount}

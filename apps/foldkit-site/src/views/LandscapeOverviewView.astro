@@ -1,5 +1,7 @@
 ---
 import Breakdown from "../apps/breakdown/app";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import type { Item as DonutItem } from "@planetnik/report-view-foldkit/charts/breakdown";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import { formatReportDate } from "@planetnik/report-data/lib/reportDates";
@@ -28,6 +30,8 @@ interface LanguageInventoryRow {
 interface Props {
 	heading?: string;
 	subtitle: string;
+	/** What the page found, said first: see `landscapeDashboardLead`. */
+	lead?: string | undefined;
 	cards: ReadonlyArray<MetricCard>;
 	languageMix: ReadonlyArray<DonutItem>;
 	topRepositories: ReadonlyArray<TopRepositoryRow>;
@@ -39,6 +43,7 @@ interface Props {
 const {
 	heading = "Landscape Dashboard",
 	subtitle,
+	lead,
 	cards,
 	languageMix,
 	topRepositories,
@@ -50,9 +55,10 @@ const {
 
 <h1>{heading}</h1>
 <p class="subtitle">{subtitle}</p>
+<LeadInsight text={lead} />
 
 <div class="cards">
-	{cards.map((card) => (
+	{shownTiles(cards).map((card) => (
 		<div class="card">
 			<div class="card-value">{card.value}</div>
 			<div class="card-label">{card.label}</div>

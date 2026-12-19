@@ -1,0 +1,16 @@
+---
+/**
+ * The one thing a page found, said first: under its heading, before its tiles
+ * and charts. Each page computes it from its own data with a function from
+ * `@planetnik/report-data/lib/insights`, and folds into it what its empty
+ * tiles would have said ("No commits since 14 Jun 2024"). With no text it
+ * renders nothing.
+ */
+interface Props {
+	text: string | undefined;
+}
+
+const { text } = Astro.props as Props;
+---
+
+{text ? <p class="lead-insight">{text}</p> : null}

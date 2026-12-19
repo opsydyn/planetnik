@@ -1,5 +1,6 @@
 ---
 import TopologyGraph from "../apps/topologyGraph/app";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
 import { getContributorRouteParam } from "@planetnik/report-data/lib/contributors";
 
 type ContributorImpactDimensionKey =
@@ -35,6 +36,8 @@ type PeopleDep = { from: string; to: string; count: number; files: string[] };
 interface Props {
 	heading: string;
 	subtitle: string;
+	/** What the page found, said first: see `topologyLead`. */
+	lead?: string | undefined;
 	periods: Record<string, PeopleDep[]>;
 	impactPeriods: Record<string, ContributorImpactContributor[]>;
 	contributorHrefBase?: string | null;
@@ -44,6 +47,7 @@ interface Props {
 const {
 	heading,
 	subtitle,
+	lead,
 	periods,
 	impactPeriods,
 	contributorHrefBase = null,
@@ -63,6 +67,7 @@ const contributorHrefs = contributorHrefBase
 <div>
 	<h1>{heading}</h1>
 	<p class="subtitle">{subtitle}</p>
+	<LeadInsight text={lead} />
 	<TopologyGraph
 		client:load
 		periods={periods}

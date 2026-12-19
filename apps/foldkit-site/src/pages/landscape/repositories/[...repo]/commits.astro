@@ -2,6 +2,7 @@
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { seriesColor } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryCommitsView from "../../../../views/RepositoryCommitsView.astro";
+import { commitsLead, latestDate } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import {
 	readLandscapeRepoJson,
@@ -20,6 +21,7 @@ interface RepoContributor {
 	commitsCount30Days: number;
 	commitsCount90Days: number;
 	commitsCount365Days: number;
+	latestCommitDate?: string;
 	isRookie?: boolean;
 }
 
@@ -130,11 +132,21 @@ const extensionRows = sortedExtensions.map((entry) => ({
 	commitsCount30Days: entry.commitsCount30Days ? entry.commitsCount30Days.toLocaleString() : "—",
 	commitsCount90Days: entry.commitsCount90Days ? entry.commitsCount90Days.toLocaleString() : "—",
 }));
+const lead = commitsLead({
+	totalCommits,
+	contributors: totalContributors,
+	commits30d: contributors.reduce((sum, c) => sum + c.commitsCount30Days, 0),
+	commits90d: contributors.reduce((sum, c) => sum + c.commitsCount90Days, 0),
+	contributors30d: activeContributors30,
+	contributors90d: activeContributors90,
+	latestCommitDate: latestDate(contributors.map((c) => c.latestCommitDate)),
+});
 ---
 
-<Dashboard title={`${repoName} Commits`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
+<Dashboard title={`${repoName} Commits`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }} description={lead}>
 	<RepositoryCommitsView
 		heading="Commits"
+		lead={lead}
 		subtitle={"Commit activity and contributor cadence."}
 		cards={cards}
 		timelineSeries={timelineSeries}

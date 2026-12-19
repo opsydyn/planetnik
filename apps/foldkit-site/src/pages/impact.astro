@@ -1,5 +1,8 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { impactLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { getEntry } from "astro:content";
 import { basename } from "node:path";
@@ -145,11 +148,51 @@ const playbookItems = [
 		label: "Open Goals & Controls",
 	},
 ] as const;
+
+const topOpportunity = impact
+	? [...impact.data.impact_opportunities].sort((a, b) => b.impact_score - a.impact_score)[0]
+	: undefined;
+const lead = impact
+	? impactLead({
+			opportunities: impact.data.impact_opportunities.length,
+			top: topOpportunity
+				? { name: topOpportunity.name, kind: topOpportunity.kind, score: topOpportunity.impact_score, action: topOpportunity.suggested_action }
+				: undefined,
+		})
+	: undefined;
+const tiles = impact
+	? shownTiles([
+			{ label: "Visible Commits", value: impact.data.visible_activity.commits.toLocaleString(), className: "card" },
+			{ label: "Changed Files", value: impact.data.visible_activity.changed_files.toLocaleString(), className: "card" },
+			{ label: "Changed Units", value: impact.data.visible_activity.changed_units.toLocaleString(), className: "card" },
+			{ label: "Contributors", value: impact.data.visible_activity.contributors.toLocaleString(), className: "card" },
+			{
+				label: "Structural Impact",
+				definition: definitions.impactOverall,
+				value: impact.data.structural_impact.summary.overall_score.toFixed(1),
+				className: "card card-impact",
+			},
+			{
+				label: "Dominant Dimension",
+				value: dimensionLabels[impact.data.structural_impact.summary.dominant_dimension],
+				className: "card",
+				text: true,
+			},
+			{ label: "Impact Opportunities", value: impact.data.impact_opportunities.length.toLocaleString(), className: "card" },
+			{
+				label: "Snacking Candidates",
+				definition: definitions.snackingCandidates,
+				value: impact.data.snacking_candidates.length.toLocaleString(),
+				className: "card card-snacking",
+			},
+		])
+	: [];
 ---
 
-<Dashboard title="Impact" projectName={projectName}>
+<Dashboard title="Impact" projectName={projectName} description={lead}>
   <h1>Impact</h1>
   <p class="subtitle">Activity is visible. Impact is structural.</p>
+  <LeadInsight text={lead} />
 
   {impact ? (
     <>
@@ -173,40 +216,12 @@ const playbookItems = [
       </section>
 
       <div class="cards">
-        <div class="card">
-          <div class="card-value">{impact.data.visible_activity.commits}</div>
-          <div class="card-label">Visible Commits</div>
-        </div>
-        <div class="card">
-          <div class="card-value">{impact.data.visible_activity.changed_files}</div>
-          <div class="card-label">Changed Files</div>
-        </div>
-        <div class="card">
-          <div class="card-value">{impact.data.visible_activity.changed_units}</div>
-          <div class="card-label">Changed Units</div>
-        </div>
-        <div class="card">
-          <div class="card-value">{impact.data.visible_activity.contributors}</div>
-          <div class="card-label">Contributors</div>
-        </div>
-        <div class="card card-impact">
-          <div class="card-value">{impact.data.structural_impact.summary.overall_score.toFixed(1)}</div>
-          <div class="card-label"><Term label="Structural Impact" definition={definitions.impactOverall} /></div>
-        </div>
-        <div class="card">
-          <div class="card-value card-value--text">
-            {dimensionLabels[impact.data.structural_impact.summary.dominant_dimension]}
+        {tiles.map((tile) => (
+          <div class={tile.className}>
+            <div class={tile.text ? "card-value card-value--text" : "card-value"}>{tile.value}</div>
+            <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
           </div>
-          <div class="card-label">Dominant Dimension</div>
-        </div>
-        <div class="card">
-          <div class="card-value">{impact.data.impact_opportunities.length}</div>
-          <div class="card-label">Impact Opportunities</div>
-        </div>
-        <div class="card card-snacking">
-          <div class="card-value">{impact.data.snacking_candidates.length}</div>
-          <div class="card-label"><Term label="Snacking Candidates" definition={definitions.snackingCandidates} /></div>
-        </div>
+        ))}
       </div>
 
       <section class="section">

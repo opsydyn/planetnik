@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import LandscapeContributorsView from "../../views/LandscapeContributorsView.astro";
+import { landscapeContributorsLead } from "@planetnik/report-data/lib/insights/landscape";
 import Dashboard from "../../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 import { getLandscapeContributorHref } from "@planetnik/report-data/lib/landscape";
@@ -46,11 +47,17 @@ const rows = people.map((contributor) => ({
 		.map((repository) => repository.name)
 		.join(" • "),
 }));
+const lead = landscapeContributorsLead({
+	contributors: totalContributors,
+	multiRepository: multiRepoCount,
+	active30d,
+});
 ---
 
-<Dashboard title="Landscape Contributors" projectName={projectName}>
+<Dashboard title="Landscape Contributors" projectName={projectName} description={lead}>
   <LandscapeContributorsView
     subtitle="Organisation-wide contributor footprint across repositories, recent activity, and cross-repository reach."
+    lead={lead}
     cards={[
       { label: "Contributors", value: totalContributors.toLocaleString() },
       { label: "Active (30d)", value: active30d.toLocaleString() },

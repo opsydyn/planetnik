@@ -9,6 +9,9 @@ import HorizontalBar from "../apps/horizontalBar/app";
 import DataGrid from "../apps/dataGrid/app";
 import Dashboard from "../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { hotspotsLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 
 const summary = await getEntry("analysis", "summary");
 const hotspots = await getCollection("hotspots");
@@ -160,13 +163,25 @@ const hotspotRows = sorted.map((item) => ({
 	suggestedAction: item.data.suggestedAction,
 	reasons: item.data.reasons.join(" • "),
 }));
+
+const lead = sorted.length > 0
+	? hotspotsLead({ total: sorted.length, severity: severityCounts, dominant: dominantCounts })
+	: undefined;
+const tiles = shownTiles([
+	{ label: "Ranked Hotspots", value: sorted.length, className: "card" },
+	{ label: "Critical", value: severityCounts.critical, className: "card card-critical" },
+	{ label: "High", value: severityCounts.high, className: "card card-high" },
+	{ label: "Knowledge-Led", definition: definitions.knowledgeLed, value: dominantCounts.knowledgeRisk, className: "card" },
+	{ label: "Coordination-Led", definition: definitions.coordinationLed, value: dominantCounts.coordinationCost, className: "card" },
+]);
 ---
 
-<Dashboard title="Hotspots" projectName={projectName}>
+<Dashboard title="Hotspots" projectName={projectName} description={lead}>
   <h1>Hotspots</h1>
   <p class="subtitle">
     Ranked files, units, and components using explicit structural, change, coordination, and knowledge risk signals.
   </p>
+  <LeadInsight text={lead} />
 
   {sorted.length === 0 ? (
     <div class="empty">
@@ -176,26 +191,12 @@ const hotspotRows = sorted.map((item) => ({
   ) : (
     <>
       <div class="cards">
-        <div class="card">
-          <div class="card-value">{sorted.length}</div>
-          <div class="card-label">Ranked Hotspots</div>
-        </div>
-        <div class="card card-critical">
-          <div class="card-value">{severityCounts.critical}</div>
-          <div class="card-label">Critical</div>
-        </div>
-        <div class="card card-high">
-          <div class="card-value">{severityCounts.high}</div>
-          <div class="card-label">High</div>
-        </div>
-        <div class="card">
-          <div class="card-value">{dominantCounts.knowledgeRisk}</div>
-          <div class="card-label"><Term label="Knowledge-Led" definition={definitions.knowledgeLed} /></div>
-        </div>
-        <div class="card">
-          <div class="card-value">{dominantCounts.coordinationCost}</div>
-          <div class="card-label"><Term label="Coordination-Led" definition={definitions.coordinationLed} /></div>
-        </div>
+        {tiles.map((tile) => (
+          <div class={tile.className}>
+            <div class="card-value">{tile.value}</div>
+            <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
+          </div>
+        ))}
       </div>
 
       {severityData.length > 1 && (

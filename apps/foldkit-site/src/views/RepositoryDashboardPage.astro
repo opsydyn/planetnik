@@ -7,6 +7,9 @@ import TechnologyIcon from "../components/icons/TechnologyIcon.astro";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { latestDate, repositoryDashboardLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 
 const summary = await getEntry("analysis", "summary");
 const filesMain = await getCollection("filesMain");
@@ -49,47 +52,48 @@ function getMetric(id: string): number | null {
 
 const testVsMainPct = getMetric("TEST_VS_MAIN_LINES_OF_CODE_PERCENTAGE");
 
+const lead = repositoryDashboardLead({
+	extensions: [...extMap].map(([extension, stats]) => ({ extension, linesOfCode: stats.loc })),
+	testLinesOfCode: filesTest.reduce((sum, file) => sum + file.data.linesOfCode, 0),
+	duplicatedLines: dupLines,
+	activity: {
+		commits30d: contributors.reduce((sum, contributor) => sum + contributor.data.commits30Days, 0),
+		commits90d: contributors.reduce((sum, contributor) => sum + contributor.data.commits90Days, 0),
+		latestCommitDate: latestDate(contributors.map((contributor) => contributor.data.lastCommit)),
+	},
+});
+// The analysis can report duplicated lines with a share of 0%; say the lines then.
+const tiles = shownTiles([
+	{ label: "Total Files", value: totalFiles.toLocaleString() },
+	{ label: "Lines of Code", value: totalLoc.toLocaleString() },
+	{ label: "Main Files", value: mainFiles.toLocaleString() },
+	{ label: "Test Files", value: testFiles.toLocaleString() },
+	{ label: "Units (Functions)", value: totalUnits.toLocaleString() },
+	{ label: "Contributors", value: totalContributors.toLocaleString() },
+	dupPercentage > 0
+		? {
+				label: "Duplication",
+				definition: definitions.duplication,
+				value: `${dupPercentage.toFixed(1)}%`,
+				detail: `${dupLines.toLocaleString()} duplicated lines`,
+			}
+		: { label: "Duplicated Lines", value: dupLines.toLocaleString() },
+	{ label: "Test vs Main LOC", value: testVsMainPct === null ? "" : `${testVsMainPct.toFixed(1)}%` },
+]);
 ---
 
-<Dashboard title="Dashboard" projectName={projectName}>
+<Dashboard title="Dashboard" projectName={projectName} description={lead}>
   <h1>{projectName} — Analysis Dashboard</h1>
+  <LeadInsight text={lead} />
 
   <div class="cards">
-    <div class="card">
-      <div class="card-value">{totalFiles.toLocaleString()}</div>
-      <div class="card-label">Total Files</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{totalLoc.toLocaleString()}</div>
-      <div class="card-label">Lines of Code</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{mainFiles.toLocaleString()}</div>
-      <div class="card-label">Main Files</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{testFiles.toLocaleString()}</div>
-      <div class="card-label">Test Files</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{totalUnits.toLocaleString()}</div>
-      <div class="card-label">Units (Functions)</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{totalContributors}</div>
-      <div class="card-label">Contributors</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{dupPercentage.toFixed(1)}%</div>
-      <div class="card-label"><Term label="Duplication" definition={definitions.duplication} /></div>
-      <div class="card-detail">{dupLines.toLocaleString()} duplicated lines</div>
-    </div>
-    {testVsMainPct !== null && (
+    {tiles.map((tile) => (
       <div class="card">
-        <div class="card-value">{testVsMainPct.toFixed(1)}%</div>
-        <div class="card-label">Test vs Main LOC</div>
+        <div class="card-value">{tile.value}</div>
+        <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
+        {tile.detail ? <div class="card-detail">{tile.detail}</div> : null}
       </div>
-    )}
+    ))}
   </div>
 
   {extensions.length > 0 && (

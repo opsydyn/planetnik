@@ -1,5 +1,7 @@
 ---
 import { getEntry } from "astro:content";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { temporalLead } from "@planetnik/report-data/lib/insights/code";
 import TemporalExplorer from "../../apps/temporalExplorer/app";
 import Dashboard from "../../layouts/Dashboard.astro";
 import { temporalSections } from "../../lib/temporalSections";
@@ -10,11 +12,13 @@ import "@planetnik/report-view-foldkit/styles/temporal.css";
 const summary = await getEntry("analysis", "summary");
 const projectName = summary?.data.metadata.name ?? "Unknown";
 const temporalSectionsData = await temporalSections();
+const lead = temporalLead(temporalSectionsData);
 ---
 
-<Dashboard title="Temporal Dependencies" projectName={projectName}>
+<Dashboard title="Temporal Dependencies" projectName={projectName} description={lead}>
   <h1>Temporal Dependencies</h1>
   <p class="subtitle">Files that change together frequently</p>
+  <LeadInsight text={lead} />
 
   {temporalSectionsData.length === 0 ? (
     <div class="empty">

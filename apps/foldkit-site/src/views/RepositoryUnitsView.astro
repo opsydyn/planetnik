@@ -1,5 +1,6 @@
 ---
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
 import Scatter from "../apps/scatter/app";
@@ -52,6 +53,8 @@ interface Props {
 	view: "size" | "complexity";
 	/** The page's own name: the repository's is in the breadcrumb. */
 	heading: string;
+	/** The view's lead insight, said under its tabs. */
+	lead?: string | undefined;
 	viewLinks: ViewLink[];
 	size?: {
 		unitCount: number;
@@ -68,7 +71,7 @@ interface Props {
 	};
 }
 
-const { view, heading, viewLinks, size, complexity } = Astro.props as Props;
+const { view, heading, lead, viewLinks, size, complexity } = Astro.props as Props;
 ---
 
 <div class="units-view">
@@ -89,6 +92,7 @@ const { view, heading, viewLinks, size, complexity } = Astro.props as Props;
 	{view === "size" && size && (
 		<div class="view-content">
 			<p class="subtitle">{size.unitCount.toLocaleString()} units, {size.totalLoc.toLocaleString()} total lines in units</p>
+			<LeadInsight text={lead} />
 			<section class="section">
 				<h3>Size Risk</h3>
 				<Breakdown
@@ -128,6 +132,7 @@ const { view, heading, viewLinks, size, complexity } = Astro.props as Props;
 	{view === "complexity" && complexity && (
 		<div class="view-content">
 			<p class="subtitle">{complexity.unitCount.toLocaleString()} units analyzed</p>
+			<LeadInsight text={lead} />
 			<section class="section">
 				<h3>Complexity Risk</h3>
 				<Breakdown

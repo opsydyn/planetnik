@@ -1,5 +1,7 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import Distribution from "../apps/distribution/app";
 import Breakdown from "../apps/breakdown/app";
@@ -34,6 +36,8 @@ interface ChartItem {
 
 interface Props {
 	heading: string;
+	/** What the page found, said first: see `hotspotsLead`. */
+	lead?: string | undefined;
 	subtitle: string;
 	backHref?: string;
 	backLabel?: string;
@@ -48,6 +52,7 @@ interface Props {
 
 const {
 	heading,
+	lead,
 	subtitle,
 	backHref,
 	backLabel = "Back to repository",
@@ -78,6 +83,7 @@ const topItemsHelpText =
 	<div>
 		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<LeadInsight text={lead} />
 	</div>
 </header>
 
@@ -89,7 +95,7 @@ const topItemsHelpText =
 ) : (
 	<>
 		<section class="stats-grid">
-			{cards.map((card) => (
+			{shownTiles(cards).map((card) => (
 				<article class="stat-card" data-accent={card.accentColor ? "" : undefined} style={card.accentColor ? `--card-accent: ${card.accentColor}` : undefined}>
 					<div class="stat-value">{card.value}</div>
 					<div class="stat-label"><Term label={card.label} definition={card.definition} /></div>

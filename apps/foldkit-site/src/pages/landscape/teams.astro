@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 import LandscapeTeamsView from "../../views/LandscapeTeamsView.astro";
+import { landscapeTeamsLead } from "@planetnik/report-data/lib/insights/landscape";
 import Dashboard from "../../layouts/Dashboard.astro";
 import { route } from "@planetnik/report-data/lib/route";
 
@@ -38,11 +39,13 @@ const cards = [
 			.toLocaleString(),
 	},
 ];
+const lead = landscapeTeamsLead(rows);
 ---
 
-<Dashboard title="Landscape Teams" projectName={projectName}>
+<Dashboard title="Landscape Teams" projectName={projectName} description={lead}>
 	<LandscapeTeamsView
 		subtitle="Team overlays for the landscape. This page is driven by teamsConfig in the landscape configuration."
+		lead={lead}
 		cards={cards}
 		rows={rows}
 	/>

@@ -1,5 +1,6 @@
 ---
 import CommitHeatmap from "../apps/commitHeatmap/app";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
 import { getContributorContactAddress } from "@planetnik/report-data/lib/contributors";
 import Breakdown from "../apps/breakdown/app";
 import HorizontalBar from "../apps/horizontalBar/app";
@@ -34,6 +35,8 @@ interface Props {
 	repoName: string;
 	backHref?: string;
 	contributorName: string;
+	/** What this contributor's work comes to, said under the heading. */
+	lead?: string | undefined;
 	email: string;
 	isActive: boolean;
 	isRookie: boolean;
@@ -62,6 +65,7 @@ const {
 	repoName,
 	backHref,
 	contributorName,
+	lead,
 	email,
 	isActive,
 	isRookie,
@@ -124,6 +128,7 @@ const heatmapEndDateLabel = heatmapEndDate ?? "the latest available snapshot"
 			{isRookie && <span class="badge rookie">rookie</span>}
 		</div>
 	</header>
+	<LeadInsight text={lead} />
 
 	<section class="stats-grid">
 		<article class="stat-card">

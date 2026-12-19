@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from "astro:content";
 import Dashboard from "../layouts/Dashboard.astro";
 import LandscapeOverviewView from "./LandscapeOverviewView.astro";
+import { landscapeDashboardLead } from "@planetnik/report-data/lib/insights/landscape";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 import { extensionOf, languageName } from "@planetnik/report-data/lib/languages";
 
@@ -19,12 +20,24 @@ const tags = await getEntry("landscapeTags", "tags");
 
 const projectName = reportContext?.data.title ?? "Landscape";
 const data = overview?.data;
+const lead = data
+  ? landscapeDashboardLead({
+      repositories: data.repositoryCount,
+      contributors: data.contributorCount,
+      languages: data.languages,
+      totalLinesOfCode: data.totals.totalLinesOfCode,
+      changed30d: data.totals.repositoryCount30Days,
+      changed90d: data.totals.repositoryCount90Days,
+      latestCommitDate: data.latestCommitDate,
+    })
+  : undefined;
 ---
 
-<Dashboard title="Landscape Dashboard" projectName={projectName} {...(canonicalPath === undefined ? {} : { canonicalPath })}>
+<Dashboard title="Landscape Dashboard" projectName={projectName} description={lead} {...(canonicalPath === undefined ? {} : { canonicalPath })}>
   {data ? (
     <LandscapeOverviewView
       heading={projectName}
+      lead={lead}
       subtitle={`Multi-repository landscape view across ${data.repositoryCount.toLocaleString()} repositories.`}
       cards={[
         { label: "Repositories", value: data.repositoryCount.toLocaleString() },

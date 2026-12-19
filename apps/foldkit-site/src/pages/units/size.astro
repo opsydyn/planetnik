@@ -1,5 +1,7 @@
 ---
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { unitSizeLead } from "@planetnik/report-data/lib/insights/code";
 import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
 import Distribution from "../../apps/distribution/app";
@@ -63,11 +65,14 @@ const unitSizeRows = sorted.map((u) => ({
 	mcCabeIndex: u.data.mcCabeIndex,
 	numberOfParameters: u.data.numberOfParameters,
 }));
+
+const lead = unitSizeLead(sorted.map((u) => ({ name: u.data.shortName, linesOfCode: u.data.linesOfCode })));
 ---
 
-<Dashboard title="Unit Size" projectName={projectName}>
+<Dashboard title="Unit Size" projectName={projectName} description={lead}>
   <h1>Unit Size</h1>
   <p class="subtitle">{sorted.length.toLocaleString()} units, {totalLoc.toLocaleString()} total lines in units</p>
+  <LeadInsight text={lead} />
 
   <section class="section">
     <h3>Size Risk</h3>

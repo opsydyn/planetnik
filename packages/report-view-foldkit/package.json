@@ -30,6 +30,7 @@
     "./shell/Breadcrumb": "./src/shell/Breadcrumb.astro",
     "./shell/breadcrumbTrail": "./src/shell/breadcrumbTrail.ts",
     "./shell/Term": "./src/shell/Term.astro",
+    "./shell/LeadInsight": "./src/shell/LeadInsight.astro",
     "./shell/glossary": "./src/shell/glossary.ts",
     "./shell/systemIconMarkup": "./src/shell/systemIconMarkup.ts",
     "./styles/dashboard-shell.css": "./src/shell/dashboard-shell.css"

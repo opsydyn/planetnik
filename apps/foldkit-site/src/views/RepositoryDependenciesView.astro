@@ -1,5 +1,7 @@
 ---
 import DependencyMatrix from "../apps/dependencyMatrix/app";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import type { DependencyLink } from "@planetnik/report-view-foldkit/charts/dependencyMatrix";
 import HorizontalBar from "../apps/horizontalBar/app";
 import DataGrid from "../apps/dataGrid/app";
@@ -28,6 +30,8 @@ interface DependencySection {
 interface Props {
 	heading: string;
 	subtitle: string;
+	/** What the page found, said first: see `dependenciesLead`. */
+	lead?: string | undefined;
 	backHref?: string;
 	backLabel?: string;
 	cards: ReadonlyArray<MetricCard>;
@@ -37,6 +41,7 @@ interface Props {
 const {
 	heading,
 	subtitle,
+	lead,
 	backHref,
 	backLabel = "Back to repository",
 	cards,
@@ -59,12 +64,13 @@ const outgoingHelpText =
 	<div>
 		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<LeadInsight text={lead} />
 	</div>
 </header>
 
-{cards.length > 0 && (
+{shownTiles(cards).length > 0 && (
 	<section class="stats-grid">
-		{cards.map((card) => (
+		{shownTiles(cards).map((card) => (
 			<article class="stat-card">
 				<div class="stat-value">{card.value}</div>
 				<div class="stat-label">{card.label}</div>

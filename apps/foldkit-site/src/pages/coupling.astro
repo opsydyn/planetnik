@@ -1,5 +1,8 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { couplingLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { colorOnScale, SEVERITY_SCALE } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
@@ -164,15 +167,44 @@ const couplingRows = model.snapshots.map((snapshot) => ({
 	knowledgeRisk: snapshot.knowledgeRisk,
 	explainability: snapshot.explainability.join(" • "),
 }));
+
+const lead = couplingLead({
+	components: model.aggregate.totalComponents,
+	overloaded: model.aggregate.overloadedComponents,
+	riskiest: model.snapshots[0] ? { name: model.snapshots[0].component, risk: model.snapshots[0].systemicRisk } : undefined,
+});
+const tiles = shownTiles([
+	{ label: "Components", value: model.aggregate.totalComponents.toLocaleString(), className: "card" },
+	{
+		label: "Overloaded",
+		definition: definitions.couplingOverloaded,
+		value: model.aggregate.overloadedComponents.toLocaleString(),
+		className: "card card-critical",
+	},
+	{
+		label: "Knowledge Exposed",
+		definition: definitions.couplingKnowledgeExposed,
+		value: model.aggregate.knowledgeExposedComponents.toLocaleString(),
+		className: "card card-warning",
+	},
+	{
+		label: "Average Risk",
+		definition: definitions.couplingAverageRisk,
+		value: model.aggregate.averageRisk.toFixed(1),
+		className: "card",
+	},
+	{ label: "Temporal Window", value: selectedTemporal?.periodLabel ?? "No temporal window", className: "card" },
+]);
 ---
 
-<Dashboard title="Balanced Coupling" projectName={projectName}>
+<Dashboard title="Balanced Coupling" projectName={projectName} description={lead}>
   <h1>Balanced Coupling</h1>
   <p class="subtitle">
     First-pass system coupling view built from the current logical component map, static dependencies,
     {selectedTemporal ? ` ${selectedTemporal.periodLabel.toLowerCase()} temporal coupling,` : ""} and component hotspots.
     {alertTest && <span class="subtitle-flag">Alert simulation enabled.</span>}
   </p>
+  <LeadInsight text={lead} />
 
   {model.snapshots.length === 0 ? (
     <div class="empty">
@@ -184,26 +216,12 @@ const couplingRows = model.snapshots.map((snapshot) => ({
   ) : (
     <>
       <div class="cards">
-        <div class="card">
-          <div class="card-value">{model.aggregate.totalComponents}</div>
-          <div class="card-label">Components</div>
-        </div>
-        <div class="card card-critical">
-          <div class="card-value">{model.aggregate.overloadedComponents}</div>
-          <div class="card-label"><Term label="Overloaded" definition={definitions.couplingOverloaded} /></div>
-        </div>
-        <div class="card card-warning">
-          <div class="card-value">{model.aggregate.knowledgeExposedComponents}</div>
-          <div class="card-label"><Term label="Knowledge Exposed" definition={definitions.couplingKnowledgeExposed} /></div>
-        </div>
-        <div class="card">
-          <div class="card-value">{model.aggregate.averageRisk.toFixed(1)}</div>
-          <div class="card-label"><Term label="Average Risk" definition={definitions.couplingAverageRisk} /></div>
-        </div>
-        <div class="card">
-          <div class="card-value">{selectedTemporal?.periodLabel ?? "No temporal window"}</div>
-          <div class="card-label">Temporal Window</div>
-        </div>
+        {tiles.map((tile) => (
+          <div class={tile.className}>
+            <div class="card-value">{tile.value}</div>
+            <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
+          </div>
+        ))}
       </div>
 
       <section class="section">

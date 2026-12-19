@@ -1,5 +1,8 @@
 ---
 import Term from "@planetnik/report-view-foldkit/shell/Term";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { componentsLead } from "@planetnik/report-data/lib/insights/repository";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import { getCollection, getEntry } from "astro:content";
@@ -127,10 +130,36 @@ if (unassigned.length > 0) {
 		risk: "",
 	});
 }
+
+const lead = components.length > 0
+	? componentsLead({
+			components: components.length,
+			singleOwner: singleOwnerComponents,
+			lowBackup: lowBackupComponents,
+			unassignedFiles: unassigned.length,
+		})
+	: undefined;
+const tiles = shownTiles([
+	{ label: "Components", value: components.length.toLocaleString(), className: "card" },
+	{
+		label: "Single-Owner Components",
+		definition: definitions.singleOwner,
+		value: singleOwnerComponents.toLocaleString(),
+		className: "card card-failed",
+	},
+	{
+		label: "Low-Backup Components",
+		definition: definitions.lowBackup,
+		value: lowBackupComponents.toLocaleString(),
+		className: "card card-tolerant",
+	},
+	{ label: "3+ Contributors", value: distributedComponents.toLocaleString(), className: "card card-ok" },
+]);
 ---
 
-<Dashboard title="Components" projectName={projectName}>
+<Dashboard title="Components" projectName={projectName} description={lead}>
   <h1>Logical Components</h1>
+  <LeadInsight text={lead} />
 
   {components.length === 0 ? (
     <div class="empty">
@@ -140,22 +169,12 @@ if (unassigned.length > 0) {
   ) : (
     <>
       <div class="cards">
-        <div class="card">
-          <div class="card-value">{components.length}</div>
-          <div class="card-label">Components</div>
-        </div>
-        <div class="card card-failed">
-          <div class="card-value">{singleOwnerComponents}</div>
-          <div class="card-label"><Term label="Single-Owner Components" definition={definitions.singleOwner} /></div>
-        </div>
-        <div class="card card-tolerant">
-          <div class="card-value">{lowBackupComponents}</div>
-          <div class="card-label"><Term label="Low-Backup Components" definition={definitions.lowBackup} /></div>
-        </div>
-        <div class="card card-ok">
-          <div class="card-value">{distributedComponents}</div>
-          <div class="card-label">3+ Contributors</div>
-        </div>
+        {tiles.map((tile) => (
+          <div class={tile.className}>
+            <div class="card-value">{tile.value}</div>
+            <div class="card-label"><Term label={tile.label} definition={tile.definition} /></div>
+          </div>
+        ))}
       </div>
 
       {componentCoverageData.length > 1 && (

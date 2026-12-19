@@ -1,5 +1,7 @@
 ---
 import Breakdown from "../apps/breakdown/app";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 
 interface ChartItem {
@@ -24,6 +26,8 @@ interface MetricGroup {
 interface Props {
 	heading: string;
 	subtitle: string;
+	/** What the page found, said first: see `metricsLead`. */
+	lead?: string | undefined;
 	backHref?: string;
 	backLabel?: string;
 	cards: ReadonlyArray<MetricCard>;
@@ -35,6 +39,7 @@ interface Props {
 const {
 	heading,
 	subtitle,
+	lead,
 	backHref,
 	backLabel = "Back to repository",
 	cards,
@@ -59,11 +64,12 @@ const mainLocByExtensionHelpText =
 	<div>
 		<h1>{heading}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<LeadInsight text={lead} />
 	</div>
 </header>
 
 <section class="stats-grid">
-	{cards.map((card) => (
+	{shownTiles(cards).map((card) => (
 		<article class="stat-card">
 			<div class="stat-value">{card.value}</div>
 			<div class="stat-label">{card.label}</div>

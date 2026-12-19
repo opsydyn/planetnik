@@ -6,6 +6,8 @@ import Treemap from "../apps/treemap/app";
 import TechnologyIcon from "../components/icons/TechnologyIcon.astro";
 import StaticReportTable from "../components/tables/StaticReportTable.astro";
 import Dashboard from "../layouts/Dashboard.astro";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { overviewLead } from "@planetnik/report-data/lib/insights/repository";
 import { chartHelp } from "@planetnik/report-data/lib/chartHelp";
 
 const summary = await getEntry("analysis", "summary");
@@ -61,10 +63,18 @@ const donutData = extensions.map(([ext, s]) => ({
 	label: `.${ext}`,
 	value: s.loc,
 }));
+
+const testLoc = getMetric("LINES_OF_CODE_TEST") ?? 0;
+const lead = overviewLead({
+	extensions: extensions.map(([extension, stats]) => ({ extension, linesOfCode: stats.loc })),
+	mainLinesOfCode: totalLoc,
+	testLinesOfCode: testLoc,
+});
 ---
 
-<Dashboard title="Source Code Overview" projectName={projectName}>
+<Dashboard title="Source Code Overview" projectName={projectName} description={lead}>
   <h1>Source Code Overview</h1>
+  <LeadInsight text={lead} />
 
   <div class="cards">
     <div class="card">
@@ -75,14 +85,18 @@ const donutData = extensions.map(([ext, s]) => ({
       <div class="card-value">{totalLoc.toLocaleString()}</div>
       <div class="card-label">Main LOC</div>
     </div>
-    <div class="card">
-      <div class="card-value">{filesTest.length.toLocaleString()}</div>
-      <div class="card-label">Test Files</div>
-    </div>
-    <div class="card">
-      <div class="card-value">{getMetric("LINES_OF_CODE_TEST")?.toLocaleString() ?? "—"}</div>
-      <div class="card-label">Test LOC</div>
-    </div>
+    {filesTest.length > 0 && (
+      <div class="card">
+        <div class="card-value">{filesTest.length.toLocaleString()}</div>
+        <div class="card-label">Test Files</div>
+      </div>
+    )}
+    {testLoc > 0 && (
+      <div class="card">
+        <div class="card-value">{testLoc.toLocaleString()}</div>
+        <div class="card-label">Test LOC</div>
+      </div>
+    )}
   </div>
 
   <section class="section">

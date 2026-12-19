@@ -2,6 +2,7 @@
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
 import { chartColors } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryControlsView from "../../../../views/RepositoryControlsView.astro";
+import { controlsLead } from "@planetnik/report-data/lib/insights/repository";
 import Dashboard from "../../../../layouts/Dashboard.astro";
 import { readLandscapeRepoJson } from "@planetnik/report-data/lib/landscape";
 import {
@@ -126,11 +127,17 @@ const cards = [
 	{ label: "OK", value: statusCounts.ok.toLocaleString(), detail: null, color: "#16a34a" },
 	...(statusCounts.ignored > 0 ? [{ label: "Ignored", value: statusCounts.ignored.toLocaleString(), detail: null }] : []),
 ];
+const lead = controlsLead({
+	total: controls.length,
+	...statusCounts,
+	failing: controls.filter((c) => c.status === "FAILED").map((c) => c.description || c.metricId),
+});
 ---
 
-<Dashboard title={`${repoName} Goals & Controls`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
+<Dashboard title={`${repoName} Goals & Controls`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }} description={lead}>
 	<RepositoryControlsView
 		heading="Goals & Controls"
+		lead={lead}
 		subtitle={"How the code measures up to its goals and controls."}
 		cards={cards}
 		statusChartData={statusChartData}

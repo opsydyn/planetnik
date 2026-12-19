@@ -1,5 +1,7 @@
 ---
 import { getCollection, getEntry } from "astro:content";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { dependenciesLead } from "@planetnik/report-data/lib/insights/repository";
 import DependencyMatrix from "../apps/dependencyMatrix/app";
 import HorizontalBar from "../apps/horizontalBar/app";
 import DataGrid from "../apps/dataGrid/app";
@@ -53,10 +55,25 @@ const dependencySections = [...groupedDependencies.entries()]
 				.map(([label, value]) => ({ label, value })),
 		};
 	});
+
+const incoming = new Map<string, number>();
+for (const dependency of dependencies) {
+	incoming.set(dependency.data.toComponent, (incoming.get(dependency.data.toComponent) ?? 0) + dependency.data.count);
+}
+const [mostDependedOnName, mostDependedOnReferences] = [...incoming].sort((a, b) => b[1] - a[1])[0] ?? [];
+const lead = dependenciesLead({
+	links: dependencies.length,
+	decompositions: dependencySections.length,
+	mostDependedOn:
+		mostDependedOnName === undefined || mostDependedOnReferences === undefined
+			? undefined
+			: { name: mostDependedOnName, references: mostDependedOnReferences },
+});
 ---
 
-<Dashboard title="Dependencies" projectName={projectName}>
+<Dashboard title="Dependencies" projectName={projectName} description={lead}>
   <h1>Static Component Dependencies</h1>
+  <LeadInsight text={lead} />
 
   {dependencySections.length === 0 ? (
     <div class="empty">

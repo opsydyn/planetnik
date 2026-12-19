@@ -1,6 +1,7 @@
 ---
 import { colorOnScale } from "@planetnik/report-view-foldkit/scaffold/palette";
 import RepositoryFilesView from "../../../../../views/RepositoryFilesView.astro";
+import { fileAgeLead, fileChurnLead, fileSizeLead, temporalLead } from "@planetnik/report-data/lib/insights/code";
 import Dashboard from "../../../../../layouts/Dashboard.astro";
 import {
 	getLandscapeRepositoryFilePageHref,
@@ -202,21 +203,38 @@ const churnRows = filesWithHistory.map((file) => ({
 }));
 
 // Temporal view: the explorer fetches the rows; the page names the periods.
-const temporalPeriods =
-	props.view === "temporal"
-		? landscapeTemporalSections(props.repoKey).map((section) => ({
-				periodKey: section.periodKey,
-				periodLabel: section.periodLabel,
-				periodDays: section.periodDays,
-				count: section.rows.length,
-			}))
-		: [];
+const temporalSectionsForView = props.view === "temporal" ? landscapeTemporalSections(props.repoKey) : [];
+const temporalPeriods = temporalSectionsForView.map((section) => ({
+	periodKey: section.periodKey,
+	periodLabel: section.periodLabel,
+	periodDays: section.periodDays,
+	count: section.rows.length,
+}));
+
+const mostChangedFile = filesWithHistory[0];
+const leads = {
+	size: () => fileSizeLead(sortedFilesBySize.map((file) => ({ name: file.relativePath, linesOfCode: file.linesOfCode }))),
+	age: () => fileAgeLead({ ageDays: ageInDays, activeDays }),
+	churn: () =>
+		fileChurnLead(
+			mostChangedFile
+				? {
+						path: mostChangedFile.relativePath,
+						commits: mostChangedFile.commitsCount ?? 0,
+						contributors: mostChangedFile.contributorsCount,
+					}
+				: undefined,
+		),
+	temporal: () => temporalLead(temporalSectionsForView),
+};
+const lead = leads[props.view]();
 ---
 
-<Dashboard title={`${repoName} ${viewMeta.pageTitle}`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }}>
+<Dashboard title={`${repoName} ${viewMeta.pageTitle}`} projectName={projectName} repoScope={{ repoKey: props.repoKey, repoName }} description={lead}>
 	<RepositoryFilesView
 		view={props.view}
 		heading={viewMeta.pageTitle}
+		lead={lead}
 		viewLinks={viewLinks}
 		size={{
 			fileCount: sortedFilesBySize.length,

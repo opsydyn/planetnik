@@ -1,5 +1,7 @@
 ---
 import { definitions } from "@planetnik/report-view-foldkit/shell/glossary";
+import LeadInsight from "@planetnik/report-view-foldkit/shell/LeadInsight";
+import { shownTiles } from "@planetnik/report-data/lib/insights/wording";
 import DataGrid from "../apps/dataGrid/app";
 
 type ContributorRow = {
@@ -22,6 +24,8 @@ type ContributorRow = {
 interface Props {
 	repoName: string;
 	description: string;
+	/** What the page found, said first: see `contributorsLead`. */
+	lead?: string | undefined;
 	backHref?: string;
 	totalCount: number;
 	humanCount: number;
@@ -33,6 +37,7 @@ interface Props {
 const {
 	repoName,
 	description,
+	lead,
 	backHref,
 	totalCount,
 	humanCount,
@@ -40,6 +45,13 @@ const {
 	topContributor,
 	rows,
 } = Astro.props as Props;
+
+const tiles = shownTiles([
+	{ label: "Contributors", value: totalCount.toLocaleString() },
+	{ label: "Humans", value: humanCount.toLocaleString() },
+	{ label: "Bots", value: botCount.toLocaleString() },
+	{ label: "Top Committer", value: topContributor },
+]);
 ---
 
 <div class="contributors-view">
@@ -51,26 +63,17 @@ const {
 		<div>
 			<h1>Contributors</h1>
 			<p class="subtitle">{description}</p>
+			<LeadInsight text={lead} />
 		</div>
 	</header>
 
 	<section class="stats-grid">
-		<article class="stat-card">
-			<div class="stat-value">{totalCount.toLocaleString()}</div>
-			<div class="stat-label">Contributors</div>
-		</article>
-		<article class="stat-card">
-			<div class="stat-value">{humanCount.toLocaleString()}</div>
-			<div class="stat-label">Humans</div>
-		</article>
-		<article class="stat-card">
-			<div class="stat-value">{botCount.toLocaleString()}</div>
-			<div class="stat-label">Bots</div>
-		</article>
-		<article class="stat-card">
-			<div class="stat-value">{topContributor || "—"}</div>
-			<div class="stat-label">Top Committer</div>
-		</article>
+		{tiles.map((tile) => (
+			<article class="stat-card">
+				<div class="stat-value">{tile.value}</div>
+				<div class="stat-label">{tile.label}</div>
+			</article>
+		))}
 	</section>
 
 	<DataGrid
