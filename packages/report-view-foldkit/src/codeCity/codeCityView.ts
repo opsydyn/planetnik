@@ -645,11 +645,28 @@ export const CodeCityView = Html.component({
         ),
       )
 
+    const lensButtons = h.div
+      .class("code-city__lens-buttons")
+      .attrs({ role: "toolbar", "aria-label": "Code City lenses" })
+      .children(
+        ...LENSES.map((lens) =>
+          h.button
+            .attrs({ type: "button", "aria-pressed": pressed(model.activeLens === lens.id) })
+            .on("click", Message.SelectedLens({ lens: lens.id }))
+            .children(lens.label),
+        ),
+      )
+
+    // One row: what the colour shows, how to view the city, and who it is
+    // explained for. The audience opens over the map, so the map never moves.
     const controls = h.header.class("code-city__controls").children(
-      h.div.children(
-        h.p.class("code-city__eyebrow").children("Active lens"),
-        h.p.class("code-city__active-lens").attr("aria-live", "polite").children(activeLensLabel),
-      ),
+      h.div
+        .class("code-city__lens")
+        .children(
+          h.p.class("code-city__eyebrow").attr("aria-hidden", "true").children("Colour by"),
+          lensButtons,
+          h.p.class("code-city__active-lens").attr("aria-live", "polite").children(activeLensLabel),
+        ),
       h.fieldset
         .class("code-city__view-buttons")
         .attr("aria-label", "Code City view")
@@ -662,7 +679,7 @@ export const CodeCityView = Html.component({
               disabled: mapAvailable ? undefined : "",
             })
             .on("click", Message.SelectedView({ mode: "map" }))
-            .children("Map view"),
+            .children("Map"),
           h.button
             .attrs({
               type: "button",
@@ -670,7 +687,7 @@ export const CodeCityView = Html.component({
               "aria-pressed": pressed(viewMode === "table"),
             })
             .on("click", Message.SelectedView({ mode: "table" }))
-            .children("Table view"),
+            .children("Table"),
           h.button
             .attrs({
               type: "button",
@@ -680,12 +697,10 @@ export const CodeCityView = Html.component({
               title: "Reset the camera to the overview (Home)",
             })
             .on("click", Message.RequestedReset())
-            .children("Reset overview", h.kbd.attr("aria-hidden", "true").children("Home")),
+            .children("Reset", h.kbd.attr("aria-hidden", "true").children("Home")),
         ),
-      // Who the city is explained for, and what its colour shows: closed by
-      // default, so the map comes straight after the view buttons.
       h.details.class("code-city__options").children(
-        h.summary.children("Options"),
+        h.summary.children("Audience"),
         h.div.class("code-city__options-body").children(
           h.fieldset
             .class("code-city__audience-switch")
@@ -698,18 +713,6 @@ export const CodeCityView = Html.component({
                   .children(label),
               ),
             ),
-          h.div
-            .class("code-city__lens-buttons")
-            .attrs({ role: "toolbar", "aria-label": "Code City lenses" })
-            .children(
-              ...LENSES.map((lens) =>
-                h.button
-                  .attrs({ type: "button", "aria-pressed": pressed(model.activeLens === lens.id) })
-                  .on("click", Message.SelectedLens({ lens: lens.id }))
-                  .children(lens.label),
-              ),
-            ),
-          legend,
         ),
       ),
     )
@@ -1001,6 +1004,15 @@ export const CodeCityView = Html.component({
         }),
       )
 
+    // What the city means, beside it: the side panel scrolls on its own, so
+    // the page around the map does not.
+    const explanation = [
+      audienceSection,
+      storyRail,
+      h.details.class("code-city__panel").children(h.summary.children("Shareable brief"), briefSection),
+      h.details.class("code-city__panel").children(h.summary.children("Legend"), legend, structureLegend),
+    ]
+
     const workspace = fallbackPrimary
       ? null
       : h.div.class("code-city__workspace").children(
@@ -1020,7 +1032,7 @@ export const CodeCityView = Html.component({
                     : "Select a district or building to inspect it. Selection does not move the camera.",
                 ),
             ),
-          inspectorPanel(model.selection !== null),
+          h.div.class("code-city__side").children(inspectorPanel(model.selection !== null), ...explanation),
         )
 
     const rows = rowsFor(props)
@@ -1104,11 +1116,8 @@ export const CodeCityView = Html.component({
         controls,
         workspace,
         fallbackPrimary && inspector !== null ? inspectorPanel(false) : null,
-        // What the city means, once the reader has seen it.
-        audienceSection,
-        storyRail,
-        briefSection,
-        structureLegend,
+        // With no map there is no side panel, so the explanation follows the controls.
+        ...(fallbackPrimary ? explanation : []),
         fallback,
         h.p.class("code-city__sr-status").attr("aria-live", "polite").children(model.focusAnnouncement),
       )

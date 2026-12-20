@@ -213,20 +213,44 @@ describe("code city, server-rendered", () => {
     expect(html).toContain('data-renderer-status="pending"')
   })
 
-  test("puts the map first, with the audience and lenses behind one Options disclosure", async () => {
+  test("keeps the lenses in the toolbar, with only the audience behind Options", async () => {
     const html = await serverRender(HtmlServer.renderToHtml(CodeCityView, props))
+    const controls = html.match(/<header class="code-city__controls">([\s\S]*?)<\/header>/)
     const options = html.match(/<details class="code-city__options">([\s\S]*?)<\/details>/)
 
+    expect(controls).not.toBeNull()
+    expect(controls![1]).toContain('aria-label="Code City lenses"')
     expect(options).not.toBeNull()
-    expect(options![1]).toContain("<summary>Options</summary>")
+    expect(options![1]).toContain("<summary>Audience</summary>")
     expect(options![1]).toContain('aria-label="Code City audience"')
-    expect(options![1]).toContain('aria-label="Code City lenses"')
-    expect(options![1]).toContain('aria-label="Lens legend"')
+    expect(options![1]).not.toContain('aria-label="Code City lenses"')
     expect(html).not.toMatch(/<small>[^<]*\.json/)
-    expect(html.indexOf('aria-label="Interactive Code City map"')).toBeLessThan(html.indexOf(">Copy brief<"))
-    expect(html.indexOf('aria-label="Interactive Code City map"')).toBeLessThan(
-      html.indexOf('id="code-city-audience-title"'),
-    )
+  })
+
+  test("puts the map and a side panel in one workspace, with the explanation in the panel", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(CodeCityView, props))
+    const workspaceAt = html.indexOf('class="code-city__workspace"')
+    const mapAt = html.indexOf('aria-label="Interactive Code City map"')
+    const sideAt = html.indexOf('class="code-city__side"')
+    const workspaceEnd = html.indexOf('id="code-city-fallback"')
+
+    expect(workspaceAt).toBeGreaterThan(-1)
+    expect(mapAt).toBeGreaterThan(workspaceAt)
+    expect(sideAt).toBeGreaterThan(mapAt)
+    for (const marker of [
+      'id="code-city-inspector-title"',
+      'id="code-city-audience-title"',
+      'id="code-city-story-title"',
+      ">Copy brief<",
+      'aria-label="Lens legend"',
+      'id="code-city-structure-legend-title"',
+    ]) {
+      const at = html.indexOf(marker)
+      expect(at).toBeGreaterThan(sideAt)
+      expect(at).toBeLessThan(workspaceEnd)
+    }
+    expect(html).toMatch(/<details class="code-city__panel"><summary>Shareable brief<\/summary>/)
+    expect(html).toMatch(/<details class="code-city__panel"><summary>Legend<\/summary>/)
   })
 
   test("lists every district and building in the table", async () => {

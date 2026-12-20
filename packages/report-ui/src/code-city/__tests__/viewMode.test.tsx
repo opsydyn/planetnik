@@ -184,8 +184,10 @@ describe("Code City fallback parity", () => {
     const reducedMotion = blockContents(stylesheet, "@media (prefers-reduced-motion: reduce)")
     const print = blockContents(stylesheet, "@media print")
 
-    expect(declarationsFor(tablet, ".code-city__audience-switch")).toContain("order: 2")
-    expect(declarationsFor(tablet, ".code-city__lens-buttons")).toContain("order: 3")
+    expect(declarationsFor(tablet, ".code-city__lens")).toContain("flex-basis: 100%")
+    expect(declarationsFor(tablet, ".code-city__workspace")).toContain("height: auto")
+    expect(declarationsFor(mobile, ".code-city__lens-buttons")).toContain("flex-wrap: nowrap")
+    expect(declarationsFor(mobile, ".code-city__lens-buttons")).toContain("overflow-x: auto")
     expect(declarationsFor(mobile, ".code-city__story-rail button")).toContain("min-height: 2.75rem")
     expect(declarationsFor(reducedMotion, ".code-city__story-rail")).toContain("animation: none !important")
     expect(declarationsFor(reducedMotion, ".code-city__story-evidence")).toContain("border-left: 2px solid")
