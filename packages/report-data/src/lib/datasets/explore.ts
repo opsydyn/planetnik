@@ -1,4 +1,5 @@
 import type { DatasetAvailability, DatasetDescriptor, DatasetMode } from "@planetnik/common"
+import { formatAnalysedDate } from "../reportDates.js"
 
 export type ExploreAudience = "onboarding" | "architecture-review" | "stakeholder"
 export type ExploreView = "overview" | "code-city" | "landing"
@@ -78,4 +79,34 @@ function hasDatasetReportView(dataset: DatasetDescriptor, view: DatasetReportVie
 
 export function getDatasetViewPath(dataset: DatasetDescriptor, view: DatasetReportView): string | null {
   return hasDatasetReportView(dataset, view) ? `/datasets/${dataset.slug}/${view}` : null
+}
+
+export type DatasetReportFacts = {
+  readonly analysed?: { readonly iso: string; readonly text: string }
+  readonly source?: { readonly label: "Commit" | "Ref"; readonly text: string; readonly full: string }
+}
+
+const COMMIT_SHA = /^[0-9a-f]{40}$/iu
+
+/**
+ * What a dataset report's header says about where its evidence came from:
+ * when it was analysed, and at which commit or ref. A full commit SHA is
+ * shortened to seven characters, as git shows it.
+ */
+export function getDatasetReportFacts(dataset: DatasetDescriptor): DatasetReportFacts {
+  const generatedAt = dataset.snapshot?.generatedAt
+  const analysedText = formatAnalysedDate(generatedAt)
+  const ref = dataset.provenance.sourceRef
+  return {
+    ...(generatedAt === undefined || analysedText === undefined
+      ? {}
+      : { analysed: { iso: generatedAt, text: analysedText } }),
+    ...(ref === undefined || ref === ""
+      ? {}
+      : {
+          source: COMMIT_SHA.test(ref)
+            ? { label: "Commit" as const, text: ref.slice(0, 7), full: ref }
+            : { label: "Ref" as const, text: ref, full: ref },
+        }),
+  }
 }
