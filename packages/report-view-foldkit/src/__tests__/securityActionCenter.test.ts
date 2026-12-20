@@ -129,4 +129,32 @@ describe("security action center, long lists", () => {
     const html = await render()
     expect(html).not.toContain("security-action-center__more")
   })
+
+  test("shows the first five advisory drilldowns and keeps the rest behind Show more", async () => {
+    const many: Props = {
+      items: [],
+      advisoryGroups: Array.from({ length: 8 }, (_, index) => group(`g${index}`)),
+    }
+    const html = await serverRender(HtmlServer.renderToHtml(SecurityActionCenter, many))
+    const [shown, rest] = html.split(
+      '<details class="security-action-center__more security-action-center__more--groups">',
+    )
+
+    expect(rest).toBeDefined()
+    expect(shown!.match(/<details class="security-advisory-group"/g)).toHaveLength(5)
+    expect(rest).toContain("<summary>Show 3 more advisories</summary>")
+    expect(rest!.match(/<details class="security-advisory-group"/g)).toHaveLength(3)
+  })
+
+  test("counts one repository and one package in the singular", async () => {
+    const one: Props = { items: [], advisoryGroups: [group("solo", { repoCount: 1, packageCount: 1 })] }
+    const html = await serverRender(HtmlServer.renderToHtml(SecurityActionCenter, one))
+    expect(html).toContain(">1 repo<")
+    expect(html).toContain(">1 package<")
+  })
+
+  test("needs no Show more for five advisory drilldowns or fewer", async () => {
+    const html = await render()
+    expect(html).not.toContain("security-action-center__more--groups")
+  })
 })
