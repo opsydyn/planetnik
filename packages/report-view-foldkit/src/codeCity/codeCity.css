@@ -820,7 +820,8 @@
 	flex: 1 1 18rem;
 }
 
-.code-city-fallback__filter button {
+.code-city-fallback__filter button,
+.code-city-fallback__pager button {
 	appearance: none;
 	border: 1px solid var(--color-border-strong, var(--color-border, #1f2a44));
 	border-radius: var(--radius-control, 0);
@@ -833,13 +834,32 @@
 	padding: 0.5rem 0.7rem;
 }
 
-.code-city-fallback__filter button:focus-visible {
+.code-city-fallback__filter button:focus-visible,
+.code-city-fallback__pager button:focus-visible {
 	outline: 3px solid var(--color-accent, #58a6ff);
 	outline-offset: 2px;
 }
 
 .code-city-fallback__scroll {
 	overflow-x: auto;
+}
+
+.code-city-fallback__pager {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.code-city-fallback__pager p {
+	margin: 0;
+	font-size: 0.78rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.code-city-fallback__pager button:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
 }
 
 .code-city-fallback table {
@@ -874,6 +894,18 @@
 
 .code-city-fallback tbody th {
 	font-weight: 500;
+}
+
+/* Paths have no spaces, so without a floor the path column shrinks to a character
+   or two and every row grows hundreds of pixels tall. */
+.code-city-fallback tbody th,
+.code-city-fallback td:nth-child(3) {
+	min-width: 14rem;
+	overflow-wrap: anywhere;
+}
+
+.code-city-fallback td:nth-child(3) code {
+	word-break: normal;
 }
 
 .code-city-fallback__actions {
@@ -1039,7 +1071,8 @@
 		background: #fff;
 	}
 
-	.code-city-fallback__actions button {
+	.code-city-fallback__actions button,
+	.code-city-fallback__pager button {
 		display: none;
 	}
 
