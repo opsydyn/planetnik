@@ -5,6 +5,7 @@ import {
 } from "@planetnik/common"
 import CodeCityView from "../../../apps/codeCityView/app";
 import { parseCodeCityUrlState } from "@planetnik/report-view-foldkit/codeCity/audienceUrl";
+import { missingDataText } from "@planetnik/report-view-foldkit/codeCity/coverageText";
 import { resolveCodeCityRouteState, type CodeCityRouteResolution, type CodeCityRouteState } from "@planetnik/report-view-foldkit/codeCity/routeState";
 import type { DatasetDescriptor } from "@planetnik/common"
 import DatasetReportHeader from "../../../components/datasets/DatasetReportHeader.astro"
@@ -79,27 +80,16 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url)
 
     {cityModel ? (
       <>
-        <section class="code-city-state code-city-state--summary" aria-labelledby="code-city-state-title">
-          <div>
-            <p class="report-eyebrow">Canonical model</p>
-            <h2 id="code-city-state-title">{dataset.title} Code City</h2>
+        <section class="code-city-state code-city-state--summary" aria-label="Code City summary">
+          <p>
+            {cityModel.coverage.counts.files.toLocaleString("en")} files in{" "}
+            {cityModel.coverage.counts.districts.toLocaleString("en")} components. Select a district or a building to see
+            its evidence.
+          </p>
+          {pageState.tag === "partial" && (
             <p>
-              Snapshot <code>{cityModel.snapshot.snapshotId ?? "current"}</code> contains
-              {" "}{cityModel.coverage.counts.files} files, {" "}{cityModel.coverage.counts.districts} contexts, and
-              {" "}{cityModel.coverage.counts.diagnostics} diagnostics.
-            </p>
-          </div>
-          {pageState.tag === "partial" ? (
-            <div class="code-city-coverage" role="note">
-              <strong>Partial evidence</strong>
-              <span>
-                Optional canonical shards are unavailable: <code>{cityModel.coverage.missingOptionalShards.join(", ")}</code>.
-                The table and available signals remain usable.
-              </span>
-            </div>
-          ) : (
-            <p class="code-city-coverage" role="note">
-              All optional Code City shards advertised by this snapshot are available.
+              This report has no {missingDataText(cityModel.coverage.missingOptionalShards)}, so the city leaves them
+              out. The table view lists every file.
             </p>
           )}
         </section>
@@ -122,7 +112,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url)
       <section class="code-city-state" aria-labelledby="code-city-state-title">
         <p class="report-eyebrow">No buildings</p>
         <h2 id="code-city-state-title">{dataset.title} has no buildings to map.</h2>
-        <p>The canonical snapshot is valid, but its <code>files_main</code> shard contains no usable files.</p>
+        <p>The snapshot is valid, but it lists no source files to map.</p>
         {overviewHref ? <a href={overviewHref}>Review the dataset Overview</a> : null}
       </section>
     ) : (
@@ -161,8 +151,7 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url)
     text-wrap: balance;
   }
 
-  .code-city-state p:not(.report-eyebrow),
-  .code-city-coverage span {
+  .code-city-state p:not(.report-eyebrow) {
     margin: 0;
     color: var(--color-text-secondary);
     font-size: 0.84rem;
@@ -178,30 +167,27 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url)
     text-transform: uppercase;
   }
 
+  /* Above the city, plain text: the city is the page. */
   .code-city-state--summary {
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.5fr);
-    align-items: start;
+    gap: 0.2rem;
     max-width: none;
-    background:
-      radial-gradient(circle at 100% 0, var(--color-accent-soft), transparent 44%),
-      var(--color-card);
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
-  .code-city-state--summary h2 {
-    margin-bottom: 0.6rem;
+  .code-city-state--summary p:not(.report-eyebrow) {
+    font-size: 0.875rem;
   }
 
-  .code-city-coverage {
-    display: grid;
-    gap: 0.35rem;
-    padding: 0.8rem;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-subtle);
-  }
-
-  .code-city-coverage strong {
-    color: var(--color-text);
-    font-size: 0.76rem;
+  /*
+   * On a screen tall enough for the city to fill the window, the header and
+   * summary take what they need and the city takes the rest.
+   */
+  @media (min-width: 1001px) and (min-height: 600px) {
+    .dataset-report-page:has(.code-city__workspace) {
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
   }
 
   .code-city-state a {
@@ -214,11 +200,5 @@ const initialPresentationState = parseCodeCityUrlState(Astro.url)
 
   .code-city-state a:hover {
     text-decoration: underline;
-  }
-
-  @media (max-width: 760px) {
-    .code-city-state--summary {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

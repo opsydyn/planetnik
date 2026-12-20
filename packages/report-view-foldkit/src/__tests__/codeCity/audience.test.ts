@@ -98,10 +98,18 @@ describe("resolveCodeCityAudience", () => {
   })
 
   test("presentation reports missing coverage without inventing a value", () => {
-    const model = modelFixture({ missingOptionalShards: ["impact"] })
+    const model = modelFixture({ missingOptionalShards: ["impact.json"] })
     const presentation = buildCodeCityAudiencePresentation(model, "stakeholder")
-    expect(presentation.coverageNote).toContain("impact")
-    expect(presentation.coverageNote).toContain("unavailable")
+    expect(presentation.coverageNote).toBe("This report has no impact scores.")
+  })
+
+  test("names missing coverage in words, not file names", () => {
+    const model = modelFixture({
+      missingOptionalShards: ["impact.json", "component_dependencies.json", "hotspots.json"],
+    })
+    expect(buildCodeCityAudiencePresentation(model, "onboarding").coverageNote).toBe(
+      "This report has no component dependencies, hotspots or impact scores.",
+    )
   })
 
   test("complete coverage has a stable truthful note", () => {
