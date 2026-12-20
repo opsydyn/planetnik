@@ -91,6 +91,8 @@ export const Model = Schema.Struct({
   dragFrom: Schema.Option(Schema.Struct({ x: Schema.Number, y: Schema.Number })),
   /** Screen pixels per layout unit, as the browser draws the graph: 1 until it is measured. */
   drawnScale: Schema.Number,
+  /** Whether the browser has measured the graph; until then the stylesheet picks the labels shown. */
+  measured: Schema.Boolean,
 })
 export type Model = typeof Model.Type
 
@@ -101,6 +103,7 @@ export const initialModel: Model = {
   panY: 0,
   dragFrom: Option.none(),
   drawnScale: 1,
+  measured: false,
 }
 
 const clampScale = (scale: number): number => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale))
@@ -126,7 +129,7 @@ export const update = (model: Model, message: Message): Model =>
         }),
       }),
     ReleasedCanvas: () => ({ ...model, dragFrom: Option.none() }),
-    MeasuredScale: ({ scale }) => ({ ...model, drawnScale: scale }),
+    MeasuredScale: ({ scale }) => ({ ...model, drawnScale: scale, measured: true }),
   })
 
 export type PlacedNode = ForceGraphNode & { readonly x: number; readonly y: number; readonly radius: number }
@@ -234,7 +237,12 @@ export type LabelPlacement = Readonly<{
  * would run further off the graph's `width`, as it does near the right edge
  * of a graph drawn small.
  */
-export const labelPlacement = (node: PlacedNode, labelScale: number, width: number): LabelPlacement => {
+export const labelPlacement = (
+  node: PlacedNode,
+  labelScale: number,
+  width: number,
+  side?: LabelPlacement["side"],
+): LabelPlacement => {
   const gap = LABEL_GAP_PX / labelScale
   const textWidth = (node.label.length * LABEL_CHAR_PX) / labelScale
   const top = node.y - LABEL_HEIGHT / 2 / labelScale
@@ -243,40 +251,79 @@ export const labelPlacement = (node: PlacedNode, labelScale: number, width: numb
   const leftEnd = node.x - node.radius - gap
   const rightOverflow = rightStart + textWidth - width
   const leftOverflow = textWidth - leftEnd
-  return rightOverflow > 0 && leftOverflow < rightOverflow
+  const onLeft = side === undefined ? rightOverflow > 0 && leftOverflow < rightOverflow : side === "left"
+  return onLeft
     ? { side: "left", x: leftEnd, box: { left: leftEnd - textWidth, right: leftEnd, top, bottom } }
     : { side: "right", x: rightStart, box: { left: rightStart, right: rightStart + textWidth, top, bottom } }
 }
 
+// The drawing scales a first paint plans for, smallest first: a phone draws a wide graph at about a third.
+const FIRST_PAINT_SCALES = [0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1] as const
+
+export type FirstPaintLabel = Readonly<{ minScale: number; placement: LabelPlacement }>
+
 /**
- * Which nodes carry a label: biggest first, each only if it does not overlap
- * a bigger node's label, as sigma thinned its labels by density. A small graph
- * may label every node that fits; a larger one, at most the biggest few. The
- * node under the pointer or keyboard focus is always labelled. `labelScale` is
- * how many screen pixels a layout unit takes, zoom included; a label's overlap
- * is checked on whichever side of its node `labelPlacement` puts it, and a
- * label too long for either side is left out rather than cut off at the edge.
+ * The labels a server-rendered graph carries, before the browser has measured
+ * how big it is drawn. Each gets the smallest scale it fits at, and the
+ * stylesheet shows it only when the graph is drawn at least that big. The
+ * choice is nested: a label chosen at one scale keeps its place at every
+ * bigger one, where it is smaller, so the labels shown never overlap. Each
+ * label keeps the side it was placed on at its smallest scale.
  */
+export const firstPaintLabels = (
+  nodes: ReadonlyArray<PlacedNode>,
+  width = CARD_WIDTH,
+  scales: ReadonlyArray<number> = FIRST_PAINT_SCALES,
+): ReadonlyMap<string, FirstPaintLabel> => {
+  const limit = nodes.length <= LABEL_ALL_UP_TO ? nodes.length : LABELLED_IN_LARGE
+  const bySize = nodes.toSorted((a, b) => b.size - a.size || a.id.localeCompare(b.id))
+  const chosen = new Map<string, FirstPaintLabel>()
+  for (const scale of scales) {
+    const placed = bySize
+      .filter((node) => chosen.has(node.id))
+      .map((node) => labelPlacement(node, scale, width, chosen.get(node.id)!.placement.side).box)
+    for (const node of bySize) {
+      if (chosen.size >= limit) break
+      if (chosen.has(node.id)) continue
+      const placement = labelPlacement(node, scale, width)
+      const { box } = placement
+      const fits = box.left >= 0 && box.right <= width
+      const overlaps = placed.some(
+        (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom,
+      )
+      if (!fits || overlaps) continue
+      placed.push(box)
+      chosen.set(node.id, { minScale: scale, placement })
+    }
+  }
+  return chosen
+}
+
+/**
+ * Which nodes carry a label once the graph is measured: the first paint's
+ * choice for every planned scale up to `labelScale`, then any more that fit
+ * at `labelScale` itself. Measuring only ever adds labels to what the first
+ * paint showed. Within each scale the biggest node goes first, and a label is
+ * left out if it would overlap one already chosen or run off the graph, as
+ * sigma thinned its labels by density. A small graph may label every node that
+ * fits; a larger one, at most the biggest few. The node under the pointer or
+ * keyboard focus is always labelled. `labelScale` is how many screen pixels a
+ * layout unit takes, zoom included.
+ */
+export const chosenLabels = (
+  nodes: ReadonlyArray<PlacedNode>,
+  labelScale = 1,
+  width = CARD_WIDTH,
+): ReadonlyMap<string, FirstPaintLabel> =>
+  firstPaintLabels(nodes, width, [...FIRST_PAINT_SCALES.filter((scale) => scale < labelScale), labelScale])
+
 export const labelledIds = (
   nodes: ReadonlyArray<PlacedNode>,
   hoveredId: string | undefined,
   labelScale = 1,
   width = CARD_WIDTH,
 ): ReadonlySet<string> => {
-  const limit = nodes.length <= LABEL_ALL_UP_TO ? nodes.length : LABELLED_IN_LARGE
-  const placed: Array<LabelPlacement["box"]> = []
-  const chosen = new Set<string>()
-  for (const node of nodes.toSorted((a, b) => b.size - a.size || a.id.localeCompare(b.id))) {
-    if (chosen.size >= limit) break
-    const { box } = labelPlacement(node, labelScale, width)
-    const fits = box.left >= 0 && box.right <= width
-    const overlaps = placed.some(
-      (other) => box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom,
-    )
-    if (!fits || overlaps) continue
-    placed.push(box)
-    chosen.add(node.id)
-  }
+  const chosen = new Set(chosenLabels(nodes, labelScale, width).keys())
   if (hoveredId !== undefined) chosen.add(hoveredId)
   return chosen
 }
@@ -347,7 +394,7 @@ export const ForceGraph = Html.component({
     const hovered = Option.getOrUndefined(model.hovered)
     // Labels sit inside the zoomed group, so their size on screen is the drawing's scale times the zoom.
     const labelScale = model.drawnScale * model.scale
-    const labelled = labelledIds(layout.nodes, hovered?.kind === "node" ? hovered.id : undefined, labelScale, width)
+    const chosen = chosenLabels(layout.nodes, labelScale, width)
 
     const edgeMarks = layout.edges.map((edge) => {
       const source = byId.get(edge.source)!
@@ -392,10 +439,16 @@ export const ForceGraph = Html.component({
       return node.href === undefined ? circle : h.el("a").attr("href", node.href).children(circle)
     })
 
+    // Until the graph is measured, the stylesheet shows each label once the drawing is big enough for it.
+    const firstPaint = model.measured ? null : firstPaintLabels(layout.nodes, width)
+    const hoveredId = hovered?.kind === "node" ? hovered.id : undefined
     const labels = layout.nodes
-      .filter((node) => labelled.has(node.id))
+      .filter((node) => (firstPaint === null ? chosen.has(node.id) || node.id === hoveredId : firstPaint.has(node.id)))
       .map((node) => {
-        const placement = labelPlacement(node, labelScale, width)
+        const first = firstPaint?.get(node.id)
+        // A label keeps the side it was chosen on, where its overlap was checked.
+        const placement =
+          first?.placement ?? labelPlacement(node, labelScale, width, chosen.get(node.id)?.placement.side)
         return h
           .el("text")
           .attrs({
@@ -408,6 +461,7 @@ export const ForceGraph = Html.component({
                 ? "chart-force__label is-hovered"
                 : "chart-force__label",
             "aria-hidden": "true",
+            style: first === undefined ? undefined : `--min-scale:${first.minScale}`,
           })
           .children(node.label)
       })

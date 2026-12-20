@@ -369,9 +369,14 @@
 
 /* Where the stylesheet can work out the drawing's scale, the labels are their real size from the first paint. */
 @supports (width: calc(tan(atan2(1px, 1px)) * 1px)) {
+  /*
+   * Before the graph is measured, each label carries the smallest drawing scale it fits at,
+   * and shows only when the graph is drawn at least that big: 1 at or above it, 0 below.
+   */
   .chart-force__label {
     font-size: calc(12px / (var(--drawn-scale) * var(--zoom, 1)));
     stroke-width: calc(3px / (var(--drawn-scale) * var(--zoom, 1)));
+    opacity: clamp(0, (var(--drawn-scale) * var(--zoom, 1) - var(--min-scale, 0)) * 1000 + 1, 1);
   }
 
   .chart-force__label.is-hovered {
