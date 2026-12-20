@@ -109,3 +109,24 @@ describe("security action center, filters", () => {
     expect(matchesFilter("critical", { severity: "CRITICAL" })).toBe(true)
   })
 })
+
+describe("security action center, long lists", () => {
+  test("shows the first six cards and keeps the rest behind Show more", async () => {
+    const many: Props = {
+      items: Array.from({ length: 9 }, (_, index) => item(`m${index}`)),
+      advisoryGroups: [],
+    }
+    const html = await serverRender(HtmlServer.renderToHtml(SecurityActionCenter, many))
+    const [shown, rest] = html.split('<details class="security-action-center__more">')
+
+    expect(rest).toBeDefined()
+    expect(shown!.match(/<article /g)).toHaveLength(6)
+    expect(rest).toContain("<summary>Show 3 more</summary>")
+    expect(rest!.match(/<article /g)).toHaveLength(3)
+  })
+
+  test("needs no Show more for six cards or fewer", async () => {
+    const html = await render()
+    expect(html).not.toContain("security-action-center__more")
+  })
+})

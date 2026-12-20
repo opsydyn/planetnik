@@ -163,10 +163,9 @@ const ariaSort = (sort: ReadonlyArray<GridSort>, field: string): "none" | "ascen
  */
 const disabledWhen = (disabled: boolean) => (disabled ? "" : undefined)
 
-const cell = (h: Html.H<Message>, column: GridColumnConfig, row: GridRow) => {
+/** What a cell shows, as a table cell or as a value behind a card's More details. */
+const cellContent = (h: Html.H<Message>, column: GridColumnConfig, row: GridRow) => {
   const text = formatCell(column, row)
-  // The column's name goes on each cell, for the stacked card a narrow screen shows.
-  const td = h.td.class(cellClass(column)).attrs({ style: columnStyle(column), "data-label": column.headerName })
 
   if (column.type === "link") {
     const href = column.hrefField === undefined ? null : row[column.hrefField]
@@ -175,34 +174,63 @@ const cell = (h: Html.H<Message>, column: GridColumnConfig, row: GridRow) => {
         ? h.a.class("report-grid__link").attr("href", href).children(text)
         : h.span.class("report-grid__link-fallback").children(text)
     const secondary = column.secondaryField === undefined ? null : row[column.secondaryField]
-    return td.children(
-      h.div
-        .class("report-grid__link-wrap")
-        .children(
-          body,
-          secondary == null || secondary === ""
-            ? null
-            : h.div.class("report-grid__secondary").children(String(secondary)),
-        ),
-    )
+    return h.div
+      .class("report-grid__link-wrap")
+      .children(
+        body,
+        secondary == null || secondary === ""
+          ? null
+          : h.div.class("report-grid__secondary").children(String(secondary)),
+      )
   }
 
-  if (column.type === "code") return td.children(h.code.class("report-grid__code").children(text))
+  if (column.type === "code") return h.code.class("report-grid__code").children(text)
 
   if (column.type === "status") {
-    return td.children(
-      h.span.class(`report-grid__status report-grid__status--${statusTone(row[column.field] ?? null)}`).children(text),
-    )
+    return h.span
+      .class(`report-grid__status report-grid__status--${statusTone(row[column.field] ?? null)}`)
+      .children(text)
   }
 
   // The title carries the full value, because these columns are the ones the
   // stylesheet truncates.
-  if (column.type === "path") return td.children(h.span.class("report-grid__path").attr("title", text).children(text))
+  if (column.type === "path") return h.span.class("report-grid__path").attr("title", text).children(text)
   if (column.type === "multiline") {
-    return td.children(h.div.class("report-grid__multiline-value").attr("title", text).children(text))
+    return h.div.class("report-grid__multiline-value").attr("title", text).children(text)
   }
 
-  return td.children(text)
+  return text
+}
+
+const cell = (h: Html.H<Message>, column: GridColumnConfig, row: GridRow) => {
+  const className =
+    column.phone === "details" ? `${cellClass(column)} report-grid__cell--phone-details` : cellClass(column)
+  // The column's name goes on each cell, for the stacked card a narrow screen shows.
+  return h.td
+    .class(className.trim())
+    .attrs({ style: columnStyle(column), "data-label": column.headerName })
+    .children(cellContent(h, column, row))
+}
+
+/**
+ * A phone's card keeps its main columns and puts the rest behind More details.
+ * The cell is hidden on a wider screen, where those columns have their own cells.
+ */
+const phoneMore = (h: Html.H<Message>, columns: ReadonlyArray<GridColumnConfig>, row: GridRow) => {
+  const detailed = columns.filter((column) => column.phone === "details")
+  if (detailed.length === 0) return null
+  return h.td
+    .class("report-grid-table__phone-more")
+    .children(
+      h.details.children(
+        h.summary.children("More details"),
+        h.dl.children(
+          ...detailed.map((column) =>
+            h.div.children(h.dt.children(column.headerName), h.dd.children(cellContent(h, column, row))),
+          ),
+        ),
+      ),
+    )
 }
 
 /**
@@ -423,7 +451,7 @@ export const DataGrid = Html.component({
             // A row may name a tone, which tints it as the React grid's rows were tinted.
             const tr =
               typeof tone === "string" && tone !== "" ? h.tr.class(`report-grid__row report-grid__row--${tone}`) : h.tr
-            return tr.children(...props.columns.map((column) => cell(h, column, row)))
+            return tr.children(...props.columns.map((column) => cell(h, column, row)), phoneMore(h, props.columns, row))
           })),
     )
 

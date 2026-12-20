@@ -186,3 +186,33 @@ describe("data grid, server-rendered", () => {
     expect(html).toMatch(/<tr><td[^>]*>calm</)
   })
 })
+
+describe("data grid, phone cards", () => {
+  const phoneColumns: ReadonlyArray<GridColumnConfig> = [
+    { field: "advisory", headerName: "Advisory" },
+    { field: "severity", headerName: "Severity" },
+    { field: "summary", headerName: "Summary", phone: "details" },
+    { field: "ecosystem", headerName: "Ecosystem", phone: "details" },
+  ]
+  const phoneRows: ReadonlyArray<GridRow> = [
+    { advisory: "GHSA-1", severity: "high", summary: "Prototype pollution", ecosystem: "npm" },
+  ]
+
+  test("moves a column marked for details behind More details on each card", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(DataGrid, { rows: phoneRows, columns: phoneColumns }))
+
+    expect(html).toMatch(/<td class="[^"]*report-grid__cell--phone-details[^"]*"[^>]*>Prototype pollution</)
+    const more = html.match(/<td class="report-grid-table__phone-more"[^>]*>([\s\S]*?)<\/td>/)
+    expect(more).not.toBeNull()
+    expect(more![1]).toContain("<summary>More details</summary>")
+    expect(more![1]).toMatch(/<dt>Summary<\/dt><dd>Prototype pollution<\/dd>/)
+    expect(more![1]).toMatch(/<dt>Ecosystem<\/dt><dd>npm<\/dd>/)
+    expect(more![1]).not.toContain("<dt>Severity</dt>")
+  })
+
+  test("adds nothing when no column is marked", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(DataGrid, { rows: rows(2), columns }))
+    expect(html).not.toContain("report-grid-table__phone-more")
+    expect(html).not.toContain("report-grid__cell--phone-details")
+  })
+})

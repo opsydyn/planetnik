@@ -486,6 +486,11 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 	}
 }
 
+/* A phone card's More details; a wider table gives those columns their own cells. */
+.report-grid-table__phone-more {
+	display: none;
+}
+
 /*
  * A narrow panel shows each row as a card rather than a table that scrolls
  * sideways with no sign that it does: the first column is the card's title,
@@ -554,6 +559,51 @@ html[data-theme="dark"] .report-grid-panel__toggle[aria-pressed="true"] {
 
 	.report-grid-table tbody td.report-grid-table__empty {
 		display: block;
+	}
+
+	/* Columns marked for details leave the card for its More details. */
+	.report-grid-table tbody td.report-grid__cell--phone-details {
+		display: none;
+	}
+
+	.report-grid-table tbody td.report-grid-table__phone-more {
+		display: block;
+		padding-top: 0.4rem;
+	}
+
+	.report-grid-table tbody td.report-grid-table__phone-more::before {
+		content: none;
+	}
+
+	.report-grid-table__phone-more summary {
+		inline-size: max-content;
+		color: var(--color-text-secondary);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.report-grid-table__phone-more dl {
+		display: grid;
+		gap: 0.2rem;
+		margin: 0.4rem 0 0;
+	}
+
+	.report-grid-table__phone-more dl > div {
+		display: grid;
+		grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+
+	.report-grid-table__phone-more dt {
+		color: var(--color-text-muted);
+		font-size: 0.8125rem;
+	}
+
+	.report-grid-table__phone-more dd {
+		margin: 0;
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 }
 
