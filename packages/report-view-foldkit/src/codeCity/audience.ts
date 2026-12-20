@@ -1,5 +1,7 @@
 import type { CodeCityModel } from "@planetnik/common"
 
+import { missingDataText } from "./coverageText.js"
+
 export type CodeCityAudienceId = "onboarding" | "architecture-review" | "stakeholder"
 
 export type CodeCityAudienceMetricId =
@@ -73,7 +75,7 @@ export function getCodeCityAudiencePresentation(audience: CodeCityAudienceId): C
 const coverageNoteFor = (model: CodeCityModel): string => {
   const missing = [...model.coverage.missingOptionalShards].sort()
   if (missing.length === 0) return COMPLETE_COVERAGE_NOTE
-  return `Signals unavailable: ${missing.join(", ")}.`
+  return `This report has no ${missingDataText(missing)}.`
 }
 
 export function buildCodeCityAudiencePresentation(
