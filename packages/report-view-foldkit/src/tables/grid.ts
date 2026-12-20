@@ -52,6 +52,11 @@ export const GridColumnConfig = Schema.Struct({
   sort: Schema.optional(Schema.Literals(["asc", "desc"])),
   /** What the column's term means, shown beside its header: see `shell/glossary.ts`. */
   description: Schema.optional(Schema.String),
+  /**
+   * Where the column goes on a phone's card: `details` moves it behind the
+   * card's More details, so a row of many columns stays a short card.
+   */
+  phone: Schema.optional(Schema.Literals(["details"])),
 })
 export type GridColumnConfig = typeof GridColumnConfig.Type
 

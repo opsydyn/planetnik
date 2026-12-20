@@ -865,14 +865,14 @@ const lead = hasData
               { field: "state", headerName: "State", type: "text", minWidth: 110, sort: "desc" },
               { field: "severity", headerName: "Severity", type: "text", minWidth: 110 },
               { field: "package", headerName: "Package", type: "text", minWidth: 180 },
-              { field: "ecosystem", headerName: "Ecosystem", type: "text", minWidth: 120 },
-              { field: "createdDate", headerName: "Opened", type: "date", minWidth: 120 },
-              { field: "publishedDate", headerName: "Published", type: "date", minWidth: 120 },
-              { field: "patchedVersion", headerName: "Patched Version", type: "code", minWidth: 180 },
-              { field: "vulnerableRange", headerName: "Affected Range", type: "code", minWidth: 220 },
-              { field: "summary", headerName: "Summary", type: "multiline", minWidth: 320 },
+              { field: "ecosystem", headerName: "Ecosystem", type: "text", minWidth: 120, phone: "details" },
+              { field: "createdDate", headerName: "Opened", type: "date", minWidth: 120, phone: "details" },
+              { field: "publishedDate", headerName: "Published", type: "date", minWidth: 120, phone: "details" },
+              { field: "patchedVersion", headerName: "Patched Version", type: "code", minWidth: 180, phone: "details" },
+              { field: "vulnerableRange", headerName: "Affected Range", type: "code", minWidth: 220, phone: "details" },
+              { field: "summary", headerName: "Summary", type: "multiline", minWidth: 320, phone: "details" },
             ]}
-      paginationPageSize={25}
+      paginationPageSize={10}
       client:visible
     />
         </div>
@@ -883,15 +883,16 @@ const lead = hasData
       title="Repository Security Health"
       description="A cleaner single-pane triage view of repository security pressure: open load first, then risk mix, remediation progress, and backlog age."
       searchPlaceholder="Search repositories"
+      paginationPageSize={10}
       rows={repoRows}
       columns={[
             { field: "repo", headerName: "Repository", type: "link", hrefField: "repoHref", sort: "asc" },
             { field: "riskLevel", headerName: "Risk Level", type: "status", minWidth: 190 },
             { field: "openAlerts", headerName: "Open", type: "number", sort: "desc" },
-            { field: "riskSummary", headerName: "Risk Mix", type: "text" },
-            { field: "progressSummary", headerName: "Progress", type: "text" },
-            { field: "mttr", headerName: "MTTR (days)", type: "text" },
-            { field: "oldestDays", headerName: "Oldest Open (days)", type: "text" },
+            { field: "riskSummary", headerName: "Risk Mix", type: "text", phone: "details" },
+            { field: "progressSummary", headerName: "Progress", type: "text", phone: "details" },
+            { field: "mttr", headerName: "MTTR (days)", type: "text", phone: "details" },
+            { field: "oldestDays", headerName: "Oldest Open (days)", type: "text", phone: "details" },
           ]}
       client:visible
     />
@@ -903,13 +904,14 @@ const lead = hasData
       title="Shared Vulnerable Packages"
       description="Packages with known vulnerabilities appearing in multiple repositories — highest supply chain risk."
       searchPlaceholder="Search packages"
+      paginationPageSize={10}
       rows={sharedRows}
       columns={[
               { field: "package", headerName: "Package", type: "text", sort: "asc" },
-              { field: "ecosystem", headerName: "Ecosystem", type: "text" },
+              { field: "ecosystem", headerName: "Ecosystem", type: "text", phone: "details" },
               { field: "severity", headerName: "Severity", type: "text" },
               { field: "repoCount", headerName: "Repos Affected", type: "number", sort: "desc" },
-              { field: "affectedRepos", headerName: "Repositories", type: "text" },
+              { field: "affectedRepos", headerName: "Repositories", type: "text", phone: "details" },
             ]}
       client:visible
     />

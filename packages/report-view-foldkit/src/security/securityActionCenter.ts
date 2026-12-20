@@ -123,6 +123,9 @@ const severityClass = (severity: string): string => {
   return `security-badge security-badge--${tier}`
 }
 
+/** Cards shown before Show more. */
+const CARDS_SHOWN = 6
+
 const hasValue = (value: string | undefined): value is string => value !== undefined && value !== "" && value !== "—"
 
 export const SecurityActionCenter = Html.component({
@@ -279,7 +282,20 @@ export const SecurityActionCenter = Html.component({
           ),
         ),
       filteredItems.length > 0
-        ? h.div.class("security-action-center__cards").children(...filteredItems.map(card))
+        ? h.div.class("security-action-center__cards").children(
+            ...filteredItems.slice(0, CARDS_SHOWN).map(card),
+            // The rest wait behind a toggle, so a long list stays a short page; it works before hydration.
+            filteredItems.length > CARDS_SHOWN
+              ? h.details
+                  .class("security-action-center__more")
+                  .children(
+                    h.summary.children(`Show ${filteredItems.length - CARDS_SHOWN} more`),
+                    h.div
+                      .class("security-action-center__cards")
+                      .children(...filteredItems.slice(CARDS_SHOWN).map(card)),
+                  )
+              : null,
+          )
         : h.div.class("security-action-center__empty").children("No actionable vulnerabilities match this filter."),
       h.div.children(
         intro(
