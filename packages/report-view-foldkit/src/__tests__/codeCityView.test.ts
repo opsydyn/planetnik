@@ -200,6 +200,20 @@ describe("code city, state", () => {
     )
     expect(state.selectionFilter).toBe(true)
   })
+
+  test("the table turns its pages, and narrowing to the selection starts again at the first", () => {
+    const state = story((s) => {
+      const turned = modelOf(s.send(Message.SelectedTablePage({ page: 2 })))
+      expect(turned.tablePage).toBe(2)
+      return modelOf(
+        s
+          .send(Message.SelectedTablePage({ page: 2 }))
+          .send(Message.SelectedEntity({ id: "district:app" }))
+          .send(Message.ToggledSelectionFilter()),
+      )
+    })
+    expect(state.tablePage).toBe(0)
+  })
 })
 
 describe("code city, server-rendered", () => {
@@ -258,5 +272,29 @@ describe("code city, server-rendered", () => {
     expect(html).toContain('<th scope="row">App</th>')
     expect(html).toContain("<code>packages/shared/src/index.ts</code>")
     expect(html).toContain('aria-label="Inspect district App"')
+    expect(html).not.toContain('aria-label="Code City table pages"')
+  })
+
+  test("shows a large city's table a page at a time", async () => {
+    const keys = Array.from({ length: 120 }, (_, index) => `f${String(index).padStart(3, "0")}`)
+    const large: CodeCityModel = {
+      ...model,
+      districts: [{ ...district("big", "Big", "big"), buildingIds: keys.map((key) => `file:${key}`) }],
+      buildings: keys.map((key) => ({
+        ...building(key, `big/${key}.ts`),
+        components: ["big"],
+        districtIds: ["district:big"],
+        primaryDistrictId: "district:big",
+      })),
+      edges: [],
+    }
+    const html = await serverRender(HtmlServer.renderToHtml(CodeCityView, { ...props, model: large }))
+    const rows = html.match(/<tbody>([\s\S]*?)<\/tbody>/)![1]!.match(/<tr/g) ?? []
+
+    expect(rows).toHaveLength(50)
+    expect(html).toContain('aria-label="Code City table pages"')
+    expect(html).toContain("Rows 1–50 of 121")
+    expect(html).toMatch(/<button[^>]*disabled[^>]*>Previous</)
+    expect(html).not.toMatch(/<button[^>]*disabled[^>]*>Next</)
   })
 })

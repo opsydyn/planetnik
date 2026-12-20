@@ -115,6 +115,7 @@ export const Message = UiSchema.TaggedEnum({
   ClickedCopyBrief: {},
   CopiedBrief: { audience: AudienceId, ok: Schema.Boolean },
   ToggledSelectionFilter: {},
+  SelectedTablePage: { page: Schema.Number },
 })
 export type Message = typeof Message.Type
 
@@ -131,6 +132,8 @@ export const Model = Schema.Struct({
   focusAnnouncement: Schema.String,
   briefCopyStatus: Schema.Literals(["idle", "success", "failure"]),
   selectionFilter: Schema.Boolean,
+  /** The table's page, counted from 0; the view keeps it within the rows it has. */
+  tablePage: Schema.Number,
   /** The renderer focuses `id` (or the overview, for null) each time `seq` grows. */
   focusRequest: Schema.Struct({ seq: Schema.Number, id: Schema.NullOr(Schema.String) }),
   /** The renderer resets its camera each time this grows. */
@@ -316,6 +319,8 @@ const selectionResultFor = (model: CodeCityModel, selection: CodeCitySelection) 
     resolveCodeCitySelection(model, selection),
   )
 
+const TABLE_PAGE_SIZE = 50
+
 const rowsFor = (props: Props) =>
   cached(derived(props.model).rows, props.evidenceBasePath, () =>
     buildCodeCityFallbackRows(props.model, props.evidenceBasePath),
@@ -417,6 +422,7 @@ export const CodeCityView = Html.component({
       focusAnnouncement: "",
       briefCopyStatus: "idle",
       selectionFilter: false,
+      tablePage: 0,
       focusRequest: { seq: 0, id: null },
       resetRequest: 0,
     }).run(ReadUrlState.make())
@@ -587,7 +593,8 @@ export const CodeCityView = Html.component({
         ),
       CopiedBrief: ({ audience, ok }): Model =>
         audience === model.audience ? { ...model, briefCopyStatus: ok ? "success" : "failure" } : model,
-      ToggledSelectionFilter: () => ({ ...model, selectionFilter: !model.selectionFilter }),
+      ToggledSelectionFilter: (): Model => ({ ...model, selectionFilter: !model.selectionFilter, tablePage: 0 }),
+      SelectedTablePage: ({ page }): Model => ({ ...model, tablePage: Math.max(0, Math.floor(page)) }),
     })
   },
   view: (h, model) => {
@@ -1040,6 +1047,29 @@ export const CodeCityView = Html.component({
     const hasSelectionFilter = selectionLabel !== null && selectedIds.size > 0
     const visibleRows =
       model.selectionFilter && hasSelectionFilter ? rows.filter((row) => selectedIds.has(row.id)) : rows
+    // A large city has thousands of rows, so the table shows one page of them at a time.
+    const pageCount = Math.max(1, Math.ceil(visibleRows.length / TABLE_PAGE_SIZE))
+    const page = Math.min(model.tablePage, pageCount - 1)
+    const firstRow = page * TABLE_PAGE_SIZE
+    const pageRows = visibleRows.slice(firstRow, firstRow + TABLE_PAGE_SIZE)
+    const rowRange = `Rows ${firstRow + 1}–${firstRow + pageRows.length} of ${visibleRows.length}`
+    const pager =
+      pageCount === 1
+        ? null
+        : h.nav
+            .class("code-city-fallback__pager")
+            .attr("aria-label", "Code City table pages")
+            .children(
+              h.button
+                .attrs({ type: "button", disabled: page > 0 ? undefined : "" })
+                .on("click", Message.SelectedTablePage({ page: page - 1 }))
+                .children("Previous"),
+              h.p.attr("aria-live", "polite").children(`${rowRange}, page ${page + 1} of ${pageCount}`),
+              h.button
+                .attrs({ type: "button", disabled: page < pageCount - 1 ? undefined : "" })
+                .on("click", Message.SelectedTablePage({ page: page + 1 }))
+                .children("Next"),
+            )
 
     const fallback = h.section
       .id("code-city-fallback")
@@ -1070,7 +1100,11 @@ export const CodeCityView = Html.component({
         ),
         h.div.class("code-city-fallback__scroll").children(
           h.table.children(
-            h.caption.children("Every district and building in the Code City snapshot"),
+            h.caption.children(
+              pageCount === 1
+                ? "Every district and building in the Code City snapshot"
+                : `Districts and buildings in the Code City snapshot, ${rowRange.toLowerCase()}`,
+            ),
             h.thead.children(
               h.tr.children(
                 ...["Entity", "District", "Path / kind", "Form", "Landmark", "LOC", "Health", "Impact", "Evidence"].map(
@@ -1079,7 +1113,7 @@ export const CodeCityView = Html.component({
               ),
             ),
             h.tbody.children(
-              ...visibleRows.map((row) =>
+              ...pageRows.map((row) =>
                 h.tr.key(row.id).children(
                   h.th.attr("scope", "row").children(row.entity),
                   h.td.children(row.district),
@@ -1107,6 +1141,7 @@ export const CodeCityView = Html.component({
             ),
           ),
         ),
+        pager,
       )
 
     return h.section
