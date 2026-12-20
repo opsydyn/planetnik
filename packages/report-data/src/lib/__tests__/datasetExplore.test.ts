@@ -5,6 +5,7 @@ import {
   getDatasetInitials,
   getDatasetModeLabel,
   getDatasetRecommendedView,
+  getDatasetReportFacts,
   getDatasetSearchText,
   getDatasetStatusLabel,
 } from "../datasets/explore"
@@ -75,5 +76,28 @@ describe("Explore presentation helpers", () => {
       getDatasetRecommendedView({ ...readyRepository, capabilities: ["summary", "filesMain"] }, "architecture-review"),
     ).toBe("code-city")
     expect(getDatasetRecommendedView({ ...readyRepository, capabilities: ["summary"] }, "stakeholder")).toBe("overview")
+  })
+})
+
+describe("getDatasetReportFacts", () => {
+  test("gives the analysed date and a short commit for a commit SHA", () => {
+    const dataset = {
+      ...readyRepository,
+      provenance: { ...readyRepository.provenance, sourceRef: "3cc8d784ad05f75a265012ee86638adaf93d8bf2" },
+    }
+    expect(getDatasetReportFacts(dataset)).toEqual({
+      analysed: { iso: "2026-09-03T10:00:00.000Z", text: "3 Sept 2026" },
+      source: { label: "Commit", text: "3cc8d78", full: "3cc8d784ad05f75a265012ee86638adaf93d8bf2" },
+    })
+  })
+
+  test("keeps a tag or branch as it is", () => {
+    expect(getDatasetReportFacts(readyRepository).source).toEqual({ label: "Ref", text: "v1.0.0", full: "v1.0.0" })
+  })
+
+  test("leaves out what the dataset does not have", () => {
+    const { sourceRef: _, ...provenance } = readyRepository.provenance
+    const { snapshot: __, ...rest } = readyRepository
+    expect(getDatasetReportFacts({ ...rest, provenance })).toEqual({})
   })
 })
