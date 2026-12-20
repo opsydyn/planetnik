@@ -40,10 +40,13 @@ export class FilesForDuplication {
     const analyzer = LanguageAnalyzerFactory.getInstance().getLanguageAnalyzer(sourceFile.extension)
     const cleanedContent = analyzer.cleanForDuplicationCalculations(sourceFile)
 
+    const lines = cleanedContent.getLines()
     this.pathToCleanedContent.set(sourceFile, cleanedContent)
     this._totalCleanedLinesOfCode += cleanedContent.fileLineIndexes.length
+    // The duplication metrics divide by these lines, per file, extension, component and system.
+    sourceFile.cleanedLinesForDuplication = lines.slice(0, cleanedContent.fileLineIndexes.length)
 
-    return this.lineIndexesExtractor.getLineIDs(cleanedContent.getLines())
+    return this.lineIndexesExtractor.getLineIDs(lines)
   }
 
   getFiles(): FileInfoForDuplication[] {

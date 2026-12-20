@@ -10,6 +10,7 @@ import { FileInfoForDuplication } from "../impl/FileInfoForDuplication.js"
 import { LineIndexesExtractor } from "../impl/LineIndexesExtractor.js"
 import { LineInfo } from "../impl/LineInfo.js"
 import { UnitDuplicatesExtractor } from "../UnitDuplicatesExtractor.js"
+import { DuplicationMetric } from "../../metrics/DuplicationMetric.js"
 
 describe("LineInfo", () => {
   beforeEach(() => {
@@ -163,6 +164,33 @@ describe("DuplicationEngine", () => {
     expect(engine.duplicates.length).toBeGreaterThan(0)
     expect(engine.numberOfDuplicatedLines).toBeGreaterThan(0)
     expect(engine.totalCleanedLinesOfCode).toBeGreaterThan(0)
+  })
+
+  test("records each file's cleaned lines, so the duplication percentage has a denominator", () => {
+    // The analyzer's percentage is duplicated lines over the files' cleaned lines. Left empty,
+    // the cleaned lines made every repository's percentage 0, whatever was duplicated.
+    const duplicatedBlock = [
+      "public void doSomething() {",
+      "  int x = 1;",
+      "  int y = 2;",
+      "  int z = x + y;",
+      "  System.out.println(z);",
+      "  return;",
+      "}",
+    ].join("\n")
+    const file1 = new SourceFile("a.java", `class A {\n${duplicatedBlock}\n  void unique1() {}\n}`)
+    const file2 = new SourceFile("b.java", `class B {\n${duplicatedBlock}\n  void unique2() {}\n}`)
+
+    const engine = new DuplicationEngine()
+    engine.findDuplicates([file1, file2], 6)
+
+    const cleaned = DuplicationUtils.getTotalNumberOfCleanedLines([file1, file2])
+    expect(cleaned).toBe(engine.totalCleanedLinesOfCode)
+    expect(file1.cleanedLinesForDuplication.length).toBeGreaterThan(0)
+    expect(engine.numberOfDuplicatedLines).toBeLessThanOrEqual(cleaned)
+    expect(
+      new DuplicationMetric("system", cleaned, engine.numberOfDuplicatedLines).getDuplicationPercentage(),
+    ).toBeGreaterThan(0)
   })
 
   test("detects duplication within a single file", () => {
