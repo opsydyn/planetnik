@@ -125,6 +125,7 @@ const severityClass = (severity: string): string => {
 
 /** Cards shown before Show more. */
 const CARDS_SHOWN = 6
+const GROUPS_SHOWN = 5
 
 const hasValue = (value: string | undefined): value is string => value !== undefined && value !== "" && value !== "—"
 
@@ -229,8 +230,8 @@ export const SecurityActionCenter = Html.component({
                       group.isExploitLikely === true ? badge("exploit", "Exploit likely") : null,
                       group.patchAvailableCount > 0 ? badge("patch", `${group.patchAvailableCount} patch-ready`) : null,
                       hasValue(group.epssPercentileLabel) ? badge("epss", `EPSS ${group.epssPercentileLabel}`) : null,
-                      badge("metric", `${group.repoCount} repos`),
-                      badge("metric", `${group.packageCount} packages`),
+                      badge("metric", `${group.repoCount} ${group.repoCount === 1 ? "repo" : "repos"}`),
+                      badge("metric", `${group.packageCount} ${group.packageCount === 1 ? "package" : "packages"}`),
                     ),
                 ),
               ),
@@ -297,14 +298,24 @@ export const SecurityActionCenter = Html.component({
               : null,
           )
         : h.div.class("security-action-center__empty").children("No actionable vulnerabilities match this filter."),
-      h.div.children(
-        intro(
-          "Grouped advisory drilldowns",
-          "Expand an advisory to inspect the affected repositories without hauling a giant repo list through a single table cell.",
-        ),
+      h.div.class("security-action-center__groups").children(
+        intro("Advisories by repository", "Open an advisory to see every repository it affects."),
         ...(filteredGroups.length > 0
-          ? filteredGroups.map(drilldown)
-          : [h.div.class("security-action-center__empty").children("No advisory drilldowns match this filter.")]),
+          ? [
+              ...filteredGroups.slice(0, GROUPS_SHOWN).map(drilldown),
+              // As with the cards, the rest wait behind a toggle that works before hydration.
+              filteredGroups.length > GROUPS_SHOWN
+                ? h.details
+                    .class("security-action-center__more security-action-center__more--groups")
+                    .children(
+                      h.summary.children(`Show ${filteredGroups.length - GROUPS_SHOWN} more advisories`),
+                      h.div
+                        .class("security-action-center__groups")
+                        .children(...filteredGroups.slice(GROUPS_SHOWN).map(drilldown)),
+                    )
+                : null,
+            ]
+          : [h.div.class("security-action-center__empty").children("No advisories match this filter.")]),
       ),
     )
   },

@@ -279,8 +279,10 @@
   overflow: hidden;
 }
 
-.security-advisory-group + .security-advisory-group {
-  margin-top: 0.85rem;
+/* Advisories in a column, with any past the first five behind Show more. */
+.security-action-center__groups {
+  display: grid;
+  gap: 0.85rem;
 }
 
 .security-advisory-group summary {
@@ -364,5 +366,35 @@
 
   .security-advisory-group__repo-meta {
     justify-content: start;
+  }
+}
+
+/*
+ * On a phone a closed advisory is one compact row: the title, a two-line
+ * summary and smaller badges, so a dozen of them stay a short list.
+ */
+@media (max-width: 640px) {
+  .security-advisory-group summary {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .security-advisory-group summary .security-advisory-group__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .security-advisory-group__counts {
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+  }
+
+  .security-advisory-group__counts .security-badge {
+    padding: 0.15rem 0.4rem;
+    font-size: 0.64rem;
   }
 }
