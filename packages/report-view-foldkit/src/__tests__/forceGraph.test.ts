@@ -6,6 +6,8 @@ import {
   type ForceGraphEdge,
   type ForceGraphNode,
   ForceGraph,
+  chosenLabels,
+  firstPaintLabels,
   initialModel,
   labelledIds,
   labelPlacement,
@@ -108,6 +110,52 @@ describe("force graph layout", () => {
     expect([...labelledIds(rows, undefined, 0.5)]).toEqual(["upper"])
   })
 
+  test("before it is measured, gives each label the smallest drawing scale it fits at", () => {
+    const at = (id: string, size: number, x: number, y: number) => ({ ...node(id, size), x, y, radius: 3 })
+    const rows = [at("upper", 16, 100, 100), at("lower", 12, 100, 130)]
+    const first = firstPaintLabels(rows, 902)
+    // Rows 30 units apart: the lower label fits only once a label is under 30 units tall.
+    expect(first.get("upper")?.minScale).toBe(0.2)
+    expect(first.get("lower")?.minScale).toBe(0.65)
+  })
+
+  test("only adds labels once measured, to those the first paint showed at that scale", () => {
+    const crowd = layoutGraph(
+      Array.from({ length: 30 }, (_, index) => node(`node-${index}`, 30 - index)),
+      Array.from({ length: 29 }, (_, index) => edge(`node-${index}`, `node-${index + 1}`, 1)),
+      902,
+      466,
+    ).nodes
+    const first = firstPaintLabels(crowd, 902)
+    for (const scale of [0.34, 0.61, 0.96, 1]) {
+      const shownFirst = [...first].filter(([, label]) => label.minScale <= scale).map(([id]) => id)
+      const measured = labelledIds(crowd, undefined, scale, 902)
+      for (const id of shownFirst) expect(measured.has(id)).toBe(true)
+    }
+  })
+
+  test("never shows overlapping first-paint labels, whatever scale the graph is drawn at", () => {
+    const crowd = layoutGraph(
+      Array.from({ length: 30 }, (_, index) => node(`node-${index}`, 30 - index)),
+      Array.from({ length: 29 }, (_, index) => edge(`node-${index}`, `node-${index + 1}`, 1)),
+      902,
+      466,
+    ).nodes
+    const first = firstPaintLabels(crowd, 902)
+    for (const scale of [0.2, 0.34, 0.5, 0.61, 0.8, 1]) {
+      const boxes = crowd
+        .filter((placed) => (first.get(placed.id)?.minScale ?? Infinity) <= scale)
+        .map((placed) => labelPlacement(placed, scale, 902, first.get(placed.id)!.placement.side).box)
+      for (const [index, box] of boxes.entries()) {
+        for (const other of boxes.slice(index + 1)) {
+          const overlaps =
+            box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom
+          expect(overlaps).toBe(false)
+        }
+      }
+    }
+  })
+
   test("puts a label on its node's left when the right would run off the graph", () => {
     const at = (id: string, x: number) => ({
       ...node(id, 10),
@@ -142,8 +190,17 @@ describe("force graph layout", () => {
       y: 100,
       radius: 3,
     })
-    // "right" sits near the edge, so its label turns left, over where "left"'s label is drawn.
-    expect([...labelledIds([at("left", 16, 700), at("right", 12, 880)], undefined, 1, 902)]).toEqual(["left"])
+    // "right" sits near the edge, so its label turns left. Each label keeps the side it was
+    // chosen on, and the overlap is checked there: where both are drawn, they are clear.
+    const nodesAt = [at("left", 16, 700), at("right", 12, 880)]
+    const chosen = chosenLabels(nodesAt, 1, 902)
+    expect(chosen.get("right")?.placement.side).toBe("left")
+    const [first, second] = nodesAt.map(
+      (placed) => labelPlacement(placed, 1, 902, chosen.get(placed.id)?.placement.side).box,
+    )
+    if (chosen.has("left") && chosen.has("right")) {
+      expect(first!.right <= second!.left || second!.right <= first!.left).toBe(true)
+    }
   })
 
   test("drops an overlapping label in a small graph too", () => {
@@ -191,6 +248,11 @@ describe("force graph, drawn smaller than its layout", () => {
     expect([moved.panX, moved.panY]).toEqual([40, 10])
   })
 
+  test("knows once it has been measured", () => {
+    expect(initialModel.measured).toBe(false)
+    expect(update(initialModel, Message.MeasuredScale({ scale: 0.5 })).measured).toBe(true)
+  })
+
   test("keeps its zoom and pan when it is measured again", () => {
     const zoomed = update(update(initialModel, Message.ClickedZoomIn()), Message.MeasuredScale({ scale: 0.75 }))
     expect([zoomed.scale, zoomed.drawnScale]).toEqual([1.5, 0.75])
@@ -220,6 +282,13 @@ describe("force graph, server-rendered", () => {
     // The canvas's size over the layout's is the drawing's scale: CSS works it out from these.
     expect(html).toContain(`--layout-w:${viewBox![1]}px;--layout-h:${viewBox![2]}px`)
     expect(html).toContain('style="--label-scale:1;--zoom:1"')
+  })
+
+  test("server-renders each label with the smallest drawing scale it shows at", async () => {
+    const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
+    const labels = html.match(/<text[^>]*class="chart-force__label"[^>]*>/g) ?? []
+    expect(labels.length).toBeGreaterThan(0)
+    for (const label of labels) expect(label).toMatch(/style="--min-scale:[0-9.]+"/)
   })
 
   test("hides its data table in a box that cannot grow, since a table stretches to fit its rows", async () => {
