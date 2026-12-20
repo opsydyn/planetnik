@@ -312,6 +312,19 @@
     var(--color-surface-subtle, var(--chart-card));
 }
 
+/*
+ * The canvas is a size container, so its labels can work out how big the SVG is drawn:
+ * the canvas's width and height over the layout's, the smaller of the two, as `meet` fits it.
+ * tan(atan2(a, b)) is a / b as a number, which calc cannot give for two lengths.
+ */
+.chart-force__canvas {
+  container-type: size;
+}
+
+.chart-force__canvas svg > g {
+  --drawn-scale: min(tan(atan2(100cqw, var(--layout-w, 100cqw))), tan(atan2(100cqh, var(--layout-h, 100cqh))));
+}
+
 .chart-force__canvas svg {
   display: block;
   width: 100%;
@@ -352,6 +365,18 @@
 
 .chart-force__label.is-hovered {
   font-size: calc(13px / var(--label-scale, 1));
+}
+
+/* Where the stylesheet can work out the drawing's scale, the labels are their real size from the first paint. */
+@supports (width: calc(tan(atan2(1px, 1px)) * 1px)) {
+  .chart-force__label {
+    font-size: calc(12px / (var(--drawn-scale) * var(--zoom, 1)));
+    stroke-width: calc(3px / (var(--drawn-scale) * var(--zoom, 1)));
+  }
+
+  .chart-force__label.is-hovered {
+    font-size: calc(13px / (var(--drawn-scale) * var(--zoom, 1)));
+  }
 }
 
 .chart-force__controls {

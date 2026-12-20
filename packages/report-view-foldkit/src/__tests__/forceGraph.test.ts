@@ -213,9 +213,13 @@ describe("force graph, server-rendered", () => {
     expect(html.match(/<line /g)).toHaveLength(2)
   })
 
-  test("draws labels at full size until the graph is measured in the browser", async () => {
+  test("gives the stylesheet the layout size and zoom, so labels are their real size before the graph is measured", async () => {
     const html = await serverRender(HtmlServer.renderToHtml(ForceGraph, { nodes, edges }))
-    expect(html).toContain('style="--label-scale:1"')
+    const viewBox = html.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/)
+    expect(viewBox).not.toBeNull()
+    // The canvas's size over the layout's is the drawing's scale: CSS works it out from these.
+    expect(html).toContain(`--layout-w:${viewBox![1]}px;--layout-h:${viewBox![2]}px`)
+    expect(html).toContain('style="--label-scale:1;--zoom:1"')
   })
 
   test("hides its data table in a box that cannot grow, since a table stretches to fit its rows", async () => {

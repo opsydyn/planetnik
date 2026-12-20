@@ -443,7 +443,8 @@ export const ForceGraph = Html.component({
       .children(
         h.div
           .class("chart-force__canvas")
-          .attr("style", `height:${graphHeight}px`)
+          // The stylesheet divides the canvas's size by these to draw labels at their real size before any script runs.
+          .attr("style", `height:${graphHeight}px;--layout-w:${width}px;--layout-h:${graphHeight}px`)
           .onMount(DrawnScale({ width, height: graphHeight }))
           .children(
             h.svg
@@ -469,8 +470,9 @@ export const ForceGraph = Html.component({
                   .el("g")
                   .attrs({
                     transform,
-                    // The labels' CSS divides their 12px by this, so they keep that size on screen.
-                    style: `--label-scale:${Math.round(labelScale * 10000) / 10000}`,
+                    // The labels' CSS divides their 12px by the drawing's scale times the zoom, so they keep
+                    // that size on screen. --label-scale is the measured scale, for browsers without the CSS one.
+                    style: `--label-scale:${Math.round(labelScale * 10000) / 10000};--zoom:${model.scale}`,
                   })
                   .children(...edgeMarks, ...nodeMarks, ...labels),
               ),
